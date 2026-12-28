@@ -1,0 +1,72 @@
+---
+# cea16 — 機体の条件（箱を扱う時間・走る速さ）を振る。計画 CEA/experiments/projects/16-vehicle-handling/plan.md。
+#   区画・台数・積載・基準のロボットと作業者・割当・ばらつき・反復は cea13（作業者の条件）の基準の水準と同じ値。
+#   このうち区画・基準のロボットと作業者・箱・割当・ばらつきは cea07（params/cea07_crate_buffer/setup.yaml）
+#   とも同じ値（配車は 2 台め（second_robot）だけが違う。cea07 は積載 1・2・5 箱、反復 5 回、仕立て 3 つ）。
+#   違うのは、ロボットの 4 つの値（人との交換・拠点で 1 箱を降ろす・畝の箱を積む時間、走る速さ）を水準ごとに
+#   差し替えること（vehicle:）と、水準ごとに運び方が 1 つに決まっていること、遅い 2 水準に 4・5 台を足すこと、
+#   ロボットを使わない基準（自分で運ぶだけ）を回さないこと、図を作らないこと。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
+  - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: M3, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3}
+
+kappa:
+  levels: [1, 5]                               # 積載 κ [箱]
+  robots: [1, 2, 3]                            # 台数 R [台]。区画ごとに全部を回す
+
+# 基準のロボット。exchange_time・unload_time_per_crate・ground_load_time は、水準ごとに vehicle.levels の値へ
+#   差し替える。人との交換（exchange_time）は History-gate だけが読む。畝の箱を積む時間（ground_load_time）は
+#   置き運用だけが読む。拠点で降ろす時間（1 箱 unload_time_per_crate）は、どちらも読む
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 作業者は、どの水準でも同じ。箱を置いて空箱を取る時間（drop_time）は置き運用だけが読む。
+#   拠点で降ろす時間（self_unload_time）は、作業者が自分で運んだ時に読む（History-gate。水準で変えない）
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+# cea03 と同じ値。cea07 とは 2 台め（second_robot）だけが違う（置き運用の配車は読まない）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # 棚（人もロボットも横切る）・垣根
+# 水準が使える運び方の一覧。1 つの水準は、このうちの 1 つだけで回す（vehicle.levels の method）
+methods: [predictive_adaptive_reject, ground_oldest]   # History-gate（待つか自分で運ぶ）・置き運用
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s  基準の速さ。水準に speed を書けば、その水準だけ差し替える
+u_levels: [0.10]                               # 摘む手の速さの個人差（変動係数）
+
+vehicle:
+  levels:                                      # 書かない値は robot:・base_speed の値（10 s・0.5 m/s）のまま
+    # 扱う時間は、畑と拠点の 2 つの欄に同じ秒数を書く。速さの水準は、その組の中心（待つ・人 10 s、機構 20 s）で振る
+    # --- 待つ・人: History-gate。作業者が荷台に載せ（交換）、拠点の人が 1 箱ずつ降ろす。2 つに同じ秒数を使う
+    - {name: hw_th10, method: predictive_adaptive_reject}                     # 中心（10 s・0.5 m/s）。cea13 の基準と同じ
+    - {name: hw_th05, method: predictive_adaptive_reject, exchange_time: 5.0,  unload_time_per_crate: 5.0}
+    - {name: hw_th15, method: predictive_adaptive_reject, exchange_time: 15.0, unload_time_per_crate: 15.0}
+    - {name: hw_v03,  method: predictive_adaptive_reject, speed: 0.3}        # 走る速さ [m/s]
+    - {name: hw_v09,  method: predictive_adaptive_reject, speed: 0.9}
+    # --- 畝に置く・機構: 置き運用。機構が畝の箱を 1 箱ずつ積み、拠点で 1 箱ずつ降ろす。2 つに同じ秒数を使う
+    - {name: gm_tm10, method: ground_oldest}                                  # 10 s。cea13 の基準と同じ
+    - {name: gm_tm15, method: ground_oldest, ground_load_time: 15.0, unload_time_per_crate: 15.0}
+    - {name: gm_tm20, method: ground_oldest, ground_load_time: 20.0, unload_time_per_crate: 20.0}   # 機構の中心
+    - {name: gm_tm25, method: ground_oldest, ground_load_time: 25.0, unload_time_per_crate: 25.0}
+    - {name: gm_tm30, method: ground_oldest, ground_load_time: 30.0, unload_time_per_crate: 30.0}
+    - {name: gm_v03,  method: ground_oldest, ground_load_time: 20.0, unload_time_per_crate: 20.0, speed: 0.3}
+    - {name: gm_v09,  method: ground_oldest, ground_load_time: 20.0, unload_time_per_crate: 20.0, speed: 0.9}
+  extra:
+    # 遅い 2 水準（0.3 m/s）は、1 箱ずつ運ぶ時に 3 台で足りない見込みなので、4・5 台を足す（積載 1 箱だけ）
+    - levels: [hw_v03, gm_v03]
+      kappa: {levels: [1], robots: [4, 5]}
+
+output_formats:                                # 16 の実行スクリプトが読むのは meta_json だけ（図・動画は作らない）
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

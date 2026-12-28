@@ -1,0 +1,58 @@
+---
+# exp007 — 動的・最寄りフリー畝の収穫（H6/H5）。概要 logs/exp007.md／設計 projects/exp007/01・03・04。
+#   作業者は「1畝(overhead)/1面(vsp)を収穫し終えたら最も近い空き単位へ移動」を繰り返す（vsp は空き面へ＝同一畝の
+#   向かい合いペアが動的成立）。exp007 は adjacent 単独で自己完結（設計03 §D）。zone 基準は exp006 が担い、
+#   exp006 の結果が揃っていれば zone vs adjacent の横断比較（Phase 2）を speed_<v>/u_<u>/compare/ に出す。
+#   掃引軸は robot_speed_levels（速度・設計04）× u_levels（作業速度CV）。他は exp006 と完全一致（比較の前提）。
+
+# 条件：exp006 と同一（C1 小〜C3 大〜C4 混雑〜C5〜C8 過負荷）。動的は N と単位数 U の大小に依らず完走する
+#   （N>U の余剰人員は即 DONE）。⚠ C3（150×200・12人）は sim_rt では重い（絞る場合は下を編集）。
+conditions:
+  - {name: C1, scale: 小規模, width: 50.0,  length: 60.0,  pickers: 3,  robots: 1}
+  - {name: C2, scale: 中規模, width: 100.0, length: 100.0, pickers: 5,  robots: 3}
+  - {name: C3, scale: 大規模, width: 150.0, length: 200.0, pickers: 12, robots: 12}
+  - {name: C4, scale: 混雑, width: 60.0, length: 40.0, pickers: 8, robots: 1}
+  - {name: C5, scale: 過負荷1.0, width: 100.0, length: 100.0, pickers: 5, robots: 2}
+  - {name: C6, scale: 過負荷1.2, width: 100.0, length: 100.0, pickers: 6, robots: 2}
+  - {name: C7, scale: 過負荷1.4, width: 100.0, length: 100.0, pickers: 7, robots: 2}
+  - {name: C8, scale: 過負荷1.6, width: 100.0, length: 100.0, pickers: 8, robots: 2}
+
+# 物理：exp006 を継承。ロボ速度は robot: に書かない＝robot_speed_levels（下）が単一ソース（先頭=基準速度）。
+#   収穫モード・掃引軸以外は固定＝掃引軸だけの寄与を分離（交絡回避）。
+robot: {exchange_time: 10.0, unload_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0}
+# 固定休憩 ON（ユーザ決定）：作業者だけ休止窓で手を止め満杯はロボ回収へ。work_block 作業→break_dur 休止。
+breaks: {enabled: true, work_block: 12600.0, break_dur: 3600.0}
+
+# 比較する仕立て・配車方式：exp006 と同一（10方式）。u=0 では予測3・反応3 は縮退（doc20）＝モード効果を主に見る。
+trainings: [overhead, vsp]
+methods: [round_robin, fifo, nearest_neighbor, wait_aware, predictive, predictive_adaptive, predictive_oracle, wait_aware_reject, self_transport, oracle_reject]
+
+# 収穫時の作業割当方式: zone=均等分割の固定ゾーン（基準・exp006）/ adjacent=最寄りの空き単位を取り続け隣同士で収穫
+harvest_mode: adjacent   # exp007 の主題は adjacent 単独（zone 基準は exp006 の結果を Phase 2 で読む＝ここでは回さない）
+
+# 出力（宣言と実態を一致・設計04 §D）。raw_csv/summary_txt は DES 専用＝sim_rt では作らない（false 明示）。
+output_formats:
+  raw_csv: false        # DES 専用（不使用）。sim_rt は pickers_rt/robots_rt.csv で代替
+  summary_csv: true     # summary_rt.csv（常に出力）
+  summary_txt: false    # 人が読む要約は gallery.md が担う
+  figures_png: true     # 図（PNG）
+  meta_json: true       # 各 (speed, u) ツリーの data/meta.json（来歴・設計04 §D）
+  trace: false
+  tables: false
+
+# sim_rt実行: dt=tick幅[s] / max_time=打ち切り安全上限[s] / seed=個人差生成の乱数基点 / n_reps=CV>0で平均する反復数(seed平均＝CRN)
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 4}
+
+# ロボ速度の掃引水準（設計04 §B/§C・必須・省略不可）。★先頭＝基準速度。exp006 と同一グリッド必須（Phase 2 の前提＝
+#   順序込み完全一致を run が検証）。⚠ コスト＝この点数の倍数。
+#   ★全グリッド宣言＝単一ソース（0.5 は実行済み）。差分実行は --speed 1.0 / --speed 1.389 で行い、levels からは
+#     消さない（消すと基準速度が 1.0 にずれ、0.5 が compare/Phase2/--regen/meta の対象外になる）。
+robot_speed_levels: [0.5, 1.0, 1.389]
+
+# テストする u（作業速度 CV）の値リスト（副軸・設計02＝exp002 の u_levels と同名）。★ここに値を並べるだけ（yaml で完結）。
+#   ディレクトリ名は float 表記（0.10 → u_0.1）。u=0 は決定論（n_reps=1 に自動縮退）。
+#   ⚠ コスト＝速度点数×[1+(u点数-1)×n_reps]×条件×方式×2仕立て。重ければ点数/n_reps/C3/methods を絞る（設計02 §12）。
+u_levels: [0.0, 0.10, 0.20, 0.30]

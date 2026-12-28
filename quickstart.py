@@ -2,14 +2,16 @@
 import dataclasses
 import sys
 
-sys.path.insert(0, "model")
 import pandas as pd
+
 import pick6 as P
 import run_final_a as A
-import model as M
 
 
 def main() -> None:
+    sys.path.insert(0, "model")
+    import model as M
+
     farm = A.Farm("fit", 40.0, 50.0, "vsp", 2.5, 1.0, 3.5)          # width [m], row length [m], training, row spacing [m], yield factor, picking rate [20-kg crates/h]
     print(f"field {farm.W:g} x {farm.H:g} m, {farm.training}, picking rate {farm.rate} crates/h")
     # simulator time is one run, corrected for the randomly drawn average picking speed of the crew

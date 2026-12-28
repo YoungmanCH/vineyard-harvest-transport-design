@@ -1,0 +1,44 @@
+---
+# cea01 B — 作業者数の最適化（全方式・最終フェーズ）。A の所見が出た後に回す。差分は methods と crew.gated_methods のみ。
+#   物理・掃引・出力は setup_A.yaml と同一（テストで固定）。計画 CEA/experiments/projects/01-crew-size/plan.md §6.5。
+
+# 基準の圃場（会議版の M3）。crew.field がこの名前を参照し、幅と長さだけを使う。
+conditions:
+  - {name: M, scale: 中・基準, width: 100.0, length: 100.0, pickers: 5, robots: 3}
+
+# 作業者数の掃引。pickers × robots の全組合せを作る。
+crew:
+  field: M                                     # 基準の圃場（conditions の name）
+  robots: [1, 2, 3, 4]                         # 台
+  pickers: [2, 3, 4, 8, 12, 20]                # 人（改訂 2: 6 通り）
+  reference_method: self_transport             # ロボットなしの基準（台数に依らない。methods には入れない）
+  gated_methods: [wait_aware_reject, oracle_reject, predictive_adaptive_reject, predictive_oracle_aging_reject]
+  cost_ratios: [0.1, 0.2, 0.42, 1.0, 2.5]      # 費用比 c_R/c_w [-]
+
+robot: {exchange_time: 10.0, unload_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]
+methods: [round_robin, fifo, nearest_neighbor, wait_aware, predictive, predictive_adaptive,
+          predictive_oracle, wait_aware_reject, oracle_reject, predictive_oracle_aging,
+          predictive_adaptive_reject, predictive_oracle_aging_reject]   # 会議版 13 方式から基準の self_transport を除いた 12
+harvest_modes: [adjacent]                      # adjacent＝現場の運用（改訂 2: 対照の zone は回さない）
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 収穫速度の変動係数 [-]（改訂 2: 0.1 だけ）
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: true
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 5}

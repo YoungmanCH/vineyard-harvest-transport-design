@@ -1,0 +1,12 @@
+---
+# 垣根（VSP・両面）（cea07）— params/cea03_milkrun_sweep/training/vsp.yaml と同じ値。両面＝1単位は面（畝×face・face∈{0,1}）。face_offset δ で面を x で区別。
+#   動的モデルでは畝の片面が空いていればそちらへ入れる＝同一畝の向かい合いペアが動的に成立。
+name: vsp
+topology: vsp
+crop_yield: 1.3                      # kg/m^2
+row_spacing: 2.5                     # m  畝間 → M_vsp=⌊W/2.5⌋（単位数 U=2·M_vsp）
+vine_spacing: 1.5                    # m  株間
+face_offset: 0.2                     # m  面オフセット δ（畝中心±δ・要 0<δ<rw/2）
+bunch_mass: 0.5                      # kg
+canopy: {width: 0.3, length: 1.5}    # 壁（細い）× 株間（両面）。
+source: 0129 Del Zozzo–Poni（VSP=hedgerow）/ 0122 Palliotti

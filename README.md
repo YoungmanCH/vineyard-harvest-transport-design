@@ -21,7 +21,8 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.14.
 uv sync
 uv run python quickstart.py     # one small field: simulator and model side by side
 uv run python -m app            # control screen in your browser (http://127.0.0.1:8765/, this computer only)
-uv run pytest                   # tests (takes several minutes)
+uv run pytest tests/test_cea02_milkrun.py -k golden   # same results as the conference-paper version (under a minute)
+uv run pytest                   # all tests (more than an hour; run files side by side to shorten it)
 ```
 
 ### Control screen / 操作画面
@@ -44,7 +45,7 @@ uv run pytest                   # tests (takes several minutes)
 | `run_final_b.py`, `pick6.py`, `choose_k.py` | Experiments 6–7: selection and evaluation of designs with congestion |
 | `run_cea*.py` | Settings shared by the experiments above |
 | `figures_data/` | Data behind the figures |
-| `tests/` | Tests |
+| `tests/` | Tests of the simulator and the control screen. Tests of parts that are not in this repository are skipped (`tests/conftest.py`) |
 
 ## Scope / 使える範囲
 

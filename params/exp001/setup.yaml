@@ -1,0 +1,70 @@
+---
+# ============================================================================
+# setup.yaml — 設定: conditions(圃場 C1-C3)・picker/robot/crate の物理・dispatch・breaks・trainings。
+# 全実験が参照する単一ソース。※計画書 §7.F で「実験別 config」へ分離予定（共有は cross-contamination 源）。
+# ※ コメントはエディタの YAML 自動整形（sort keys）で消えやすい→ params/ では整形を切ること
+#    （今回 trainings が重複キーで [overhead] に化けた事故も整形由来）。
+# ※ breaks.enabled は全実験の既定。実験別 ON/OFF は各 config（例 exp003.breaks）で上書き＝§7.F で正式分離。
+# ============================================================================
+
+# 実験条件（ρ≈0.7 は robots で調整）。width/length は m、pickers は 人、robots は 台。
+# 任意で assignments（作業者ごとの担当範囲を明示）を足せる（C3）。省略時は仕立ての自動分割（既定）。
+#   assignments: [ [{row: 0}, {row: 1}],            # 作業者0: 畝0,1（face 既定0・y 既定[0,1]＝全長）
+#            [{row: 2, face: 1, y: [0.0,0.5]}] ]  # 作業者1: 畝2の右面(vsp)・下半分。本数は pickers に一致
+conditions:
+  - {name: C1, scale: 小規模, width: 50.0,  length: 60.0,  pickers: 3,  robots: 1}
+  - {name: C2, scale: 中規模, width: 100.0, length: 100.0, pickers: 5,  robots: 3}
+  - {name: C3, scale: 大規模, width: 150.0, length: 200.0, pickers: 12, robots: 12}
+
+robot:
+  speed: 0.5             # m/s       RB-Vogui 運用速度 [0023]
+  exchange_time: 10.0    # s         箱交換時間（暫定）
+  unload_time: 10.0      # s         集荷拠点での荷下ろし時間（暫定）
+  initial_status: waiting_at_depot   # 生成時の初期状態
+
+picker:
+  harvest_rate: 3.5      # crates/h  Conejero table grape 実測 [0020]
+  walk_speed_mean: 0.79  # m/s       満杯運搬時の歩行速度・6名平均（Peng Table7 [0001]・イチゴ実測の近似）
+  walk_speed_cv: 0.23    # —         作業者間 CV（Peng 6名 SD0.18/平均0.79・個人差）
+  self_unload_time: 10.0 # s         作業者が拠点で満杯箱を置く時間（reject/self_transport 用・暫定）
+  request_delay: 0.0     # s         満杯→運搬要求(call)の遅れ（0=即時／>0=満杯後ラグ）
+
+crate:
+  capacity: 20.0         # kg/crate  table grape crate [0020/0023]
+
+# 配車方式のパラメータ
+dispatch:
+  wait_aware_dwell_weight: 1.0    # 滞留考慮型 cost=travel − w·dwell の w（1.0=等重み・暫定）
+
+# 固定休憩スケジュール（既定 OFF）。根拠: 中田0059 約7h/日・午前/午後2分割・昼休み約1h。
+breaks:
+  enabled: false        # —  既定 OFF（実験別 ON は各 config で・例 exp003.breaks=true）
+  work_block: 12600.0   # s  連続作業の長さ（3.5h）
+  break_dur: 3600.0     # s  休止（昼休み）の長さ（1h）
+
+# 仕立て（収量・植栽間隔・収穫トポロジ）は params/training/*.yaml に1ファイルずつ（overhead=棚／vsp=垣根）。
+# 比較する仕立ては trainings で指定し、全実験がそれを総当たりする（条件×仕立て）。先頭=単独実行/viz の既定。
+trainings: [overhead, vsp]   # 垣根も比較。overhead だけにするなら [overhead]
+# 実験ごとの「何を振るか／何を出すか」は params/<exp>/config.yaml・report.yaml に分離。
+# src/config が pydantic で型・範囲・必須・未知キーを検証して読み込む（未知キー=エラー）。
+
+# ============================================================================
+# 実験ノブ（旧 <exp>/config.yaml を統合）: 比較方式・掃引グリッド・出力 ON/OFF・図/表の選択。
+# physics/条件/仕立ては上の世界ブロック、指標/図カタログは report.yaml。
+# ============================================================================
+# ============================================================================
+# exp001 設定 — S1: 安定作業シナリオ（u=0・完全決定論・1試行）。条件×仕立てで全9方式を比較。
+# ※ コメントはエディタの YAML 自動整形（sort keys）で消えやすい→ params/ では整形を切ること。
+# methods=比較する全9方式（巡回/FIFO/最近傍/滞留考慮/予測3種/滞留考慮+reject/自己運搬）。
+# 条件(C1-C3)・物理・仕立ては setup.yaml（共有）。出力フラグは report.yaml（共有）。※計画書 §7.F で実験別へ。
+# ============================================================================
+methods: [round_robin, fifo, nearest_neighbor, wait_aware, predictive, predictive_adaptive, predictive_oracle, wait_aware_reject, self_transport]
+# 出力 ON/OFF（実験別・計画書 §7.E で共有 report.yaml から移設）。trace=viz・tables=md 再生成は重いので既定 OFF。
+output_formats:
+  raw_csv: true
+  summary_csv: true
+  summary_txt: true
+  figures_png: true
+  meta_json: true
+  trace: false
+  tables: false

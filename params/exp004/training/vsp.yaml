@@ -1,0 +1,12 @@
+---
+# 垣根（VSP・Vertical Shoot Positioning・両面）: 1畝=両面、果房は壁に沿う細い線。
+# topology=vsp（両面走行・収量1/2で1畝保存）＝ overhead とは走行が本質的に違うので別 topology。
+name: vsp
+topology: vsp
+crop_yield: 1.3                      # kg/m^2
+row_spacing: 2.5                     # m  畝間
+vine_spacing: 1.5                    # m  株間
+face_offset: 0.2                     # m  面オフセット δ（畝中心±δ）
+bunch_mass: 0.5                      # kg
+canopy: {width: 0.3, length: 1.5}    # 果房が実る領域[m]: 壁（細い）× 株間（両面に付与）
+source: 0129 Del Zozzo–Poni（VSP=hedgerow）/ 0122 Palliotti

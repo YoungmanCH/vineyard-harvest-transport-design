@@ -1,0 +1,40 @@
+# cea21 — 傾斜そのもの（積載を減らす・歩く速さを下げる）。計画 CEA/experiments/projects/21-slope-impassable/plan.md。
+#   コードは変えない。13 と同じ掃引で、積載と歩く速さだけを振る。通れない所は置かない。
+conditions:
+  - {name: M3, scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2}
+
+kappa:
+  levels: [5, 4, 3, 2]                         # 積載 κ [箱] = 5 箱 × 1.0・0.8・0.6・0.4（型の「1 箱を含める」検査は外した。§6.2）
+  robots: [2]
+
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# rate_walk_ref は基準の 0.79 m/s のまま（歩く速さを下げても、摘む手の速さは変えない）
+picker: {harvest_rate: 3.5, rate_walk_ref: 0.79, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]
+methods: [predictive_adaptive_reject]
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]
+u_levels: [0.10]
+
+worker:
+  levels:
+    - {name: flat}                             # 歩く速さ 0.79 m/s（変えない）
+    - {name: slope15, walk_speed_mean: 0.42}   # 傾斜 15 度の上りと下りの平均（§3.3）
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

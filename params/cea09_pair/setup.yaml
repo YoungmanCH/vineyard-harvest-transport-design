@@ -1,0 +1,43 @@
+---
+# cea09（台数 = 人数）— 共有・区域固定・追従 F1・F2 を、1 人に 1 台の台数で比べる。計画 CEA/experiments/projects/09-assignment-follow/plan.md。
+#   区画の広さと人数・積載・仕立て・物理・割当・ばらつき・反復は cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値。
+#   違うのは 3 つ: 台数を人数と同じにすること（S1 は 8 台、M3 は 5 台）、方式が 4 つであること、追従 F2 が使う
+#   「箱を置く時間」「畝の箱を積む時間」を足すこと（cea07 と同じ 10 s）。区域固定の 2・3 台は params/cea09_zone/ で回す。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # 名前は <区画>R<台数>。台数は人数と同じ（kappa.robots は書かない）
+  - {name: S1R8, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 8}
+  - {name: M3R5, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 5}
+
+kappa:
+  levels: [1, 2, 5]                            # 積載 κ [箱]。1 は基準
+
+# 拠点で降ろす時間は 1 箱 10 s（cea03 と同じ）。畝の箱を積む時間は 1 箱 10 s（ground_load_time。cea07 と同じ。追従 F2 だけが使う）
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 満杯の箱を置いて空箱を取る時間は 10 s（drop_time。cea07 と同じ。追従 F2 だけが使う）
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+# 配車は満杯になった順（cea03 と同じ。共有と区域固定が読む）。4 つの方式とも、自分で運ぶ見積り（gate_estimate）は読まない
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, overhead_nocross, vsp]   # 棚（人もロボットも横切る）・棚（横切れない）・垣根
+# 共有（History）・区域固定（1 人に 1 台）・追従 F1（ロボットがいない間は待つ）・追従 F2（その間は畝に置いて続ける）
+methods: [predictive_adaptive, zone_predictive_adaptive, follow_f1, follow_f2]
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 収穫速度の変動係数
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: true
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 5}

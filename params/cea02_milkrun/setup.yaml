@@ -1,0 +1,40 @@
+---
+# cea02 — 複数箱の巡回集荷（ミルクラン）と積載 κ の効き。計画 CEA/experiments/projects/02-milkrun/plan.md。
+#   物理は 01（params/cea01_crew_size/setup_A.yaml）と同じ値。違うのは robot の降ろす時間と dispatch の 2 項目。
+#   掃引は kappa: が単一の出所。絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # 台数が足りない・基準・余る、の 3 区画
+  - {name: S1, scale: 極小・過負荷, width: 60.0,  length: 40.0,  pickers: 8,  robots: 1}
+  - {name: M3, scale: 中・基準,     width: 100.0, length: 100.0, pickers: 5,  robots: 3}
+  - {name: L,  scale: 大・余裕,     width: 150.0, length: 200.0, pickers: 12, robots: 12}
+
+kappa:
+  levels: [1, 2, 3, 5, 10]                     # 積載 κ [箱]。1 は基準。10 は 200 kg の荷台
+
+# 拠点で降ろす時間は 1 箱 10 s（unload_time 0 + 箱数 × 10。κ=1 では 01 と同じ 10 s）
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}
+# 見積りは実際の位置からの先読み、配車は満杯になった順
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # 棚（人もロボットも横切る）・垣根（通路の単位）
+methods: [predictive_adaptive, predictive_adaptive_reject]   # History、History-gate。基準は κ=1 の行
+harvest_modes: [adjacent]                      # 01 と同じ
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 01 と同じ（収穫速度の変動係数）
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: true
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 5}

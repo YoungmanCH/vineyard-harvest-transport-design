@@ -1,0 +1,11 @@
+---
+# 棚仕立て・一文字（cea02）— params/exp008/training/overhead.yaml の写し ＋ robot_cross_rows: true。
+name: overhead
+topology: overhead
+crop_yield: 1.6                      # kg/m^2  反収（Jiang 0065）
+row_spacing: 4.0                     # m  畝間 → M_ovh=⌊W/4⌋（単位数 U=M_ovh）
+vine_spacing: 3.0                    # m  株間
+bunch_mass: 0.5                      # kg
+canopy: {width: 0.3, length: 3.0}    # 線寸法（2D 面は Phase 2）。
+robot_cross_rows: true               # 棚の下を横切れる圃場（cea02）。人もロボットも、畝の途中で隣の畝へ直行する
+source: Jiang 0065（棚 列間4m×株間3m）/ Kato 0063（一文字 12房/m・470g）

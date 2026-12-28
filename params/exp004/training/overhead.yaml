@@ -1,0 +1,11 @@
+---
+# 棚仕立て・一文字（single-wire / flat overhead）: 主枝1本線に果房が並ぶ。
+# topology=overhead（畝ストリップ走行）。果房は主枝の細い線（canopy width 0.3m・棚の片面）に並ぶ＝両面壁の垣根(vsp)と対。
+name: overhead
+topology: overhead
+crop_yield: 1.6                      # kg/m^2  反収
+row_spacing: 4.0                     # m  畝間
+vine_spacing: 3.0                    # m  株間
+bunch_mass: 0.5                      # kg  1果房平均質量
+canopy: {width: 0.3, length: 3.0}    # 果房が実る領域[m]: 主枝線（細い）× 株間
+source: Jiang 0065（棚 列間4m×株間3m）/ Kato 0063（一文字 12房/m・470g）

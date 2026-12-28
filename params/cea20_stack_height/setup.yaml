@@ -1,0 +1,59 @@
+---
+# cea20 — 棚の下の高さと段積み。計画 CEA/experiments/projects/20-stack-height/plan.md。
+#   区画・基準のロボットと作業者・配車・割当・ばらつきは cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値。
+#   違うのは、積載を、機体・箱・房の下の空き・人が積む高さ・現場で積む段の上限（stacking:）から決めること、箱を 10 kg と 20 kg の
+#   2 種で回すこと、仕立てが棚（横切れる）だけ、運び方が History-gate だけ、台数が 1・2・4 台、反復が 2 回で
+#   あること、図と動画を作らないこと。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
+  - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: M3, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3}
+
+kappa:
+  levels: [1]                                  # 積載 κ [箱] は stacking: から箱の種類ごとに決める（ここは [1] と書く）
+  robots: [1, 2, 4]                            # 台数 R [台]。区画ごとに全部を回す
+
+# 拠点で降ろす時間は 1 箱 10 s（cea03 と同じ）
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 摘む速さ 3.5 箱/h は、下の crate（20 kg の箱）での値。箱の種類ごとに、kg/h を変えずに 箱/h を差し替える
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}                        # kg  基準の箱。箱の種類ごとに差し替える
+# 見積りは配車の決まりを先へたどる先読み、配車は満杯になった順（cea03 と同じ）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead]                          # 棚（人もロボットも横切る）
+methods: [predictive_adaptive_reject]          # History-gate
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 摘む手の速さの個人差（変動係数）
+
+stacking:
+  fruit_clearance: 1.60                        # m  まだ摘んでいない房の下端の地上高（低い所）
+  lift_height: 1.3635                          # m  人が箱を積む高さの上限（肩の高さ）
+  max_levels: 2                                # 段 現場で積む段の上限（資料にあるのは 2 段まで。計画 §3.2）
+  # 箱の種類: 1 箱に入れる量 [kg]・箱だけの重さ [kg]・1 段の高さ [m]（箱の外寸の高さ）。
+  #   箱だけの重さ（tare）は、販売店の型番の一覧の質量（1,610 g・1,930 g。計画 §3.2）。
+  crates:
+    kg10: {capacity: 10.0, tare: 1.61, height: 0.240}   # 三甲 サンテナー B#29
+    kg20: {capacity: 20.0, tare: 1.93, height: 0.305}   # 三甲 サンテナー B#50
+  bodies:                                      # 機体: 荷台の面の地上高・全高 [m]、最大積載 [kg]、平積み 1 段の箱の数
+    w038: {deck_height: 0.233, height: 0.764, payload: 60.0,  flat: {kg10: 1, kg20: 1}}   # ハラックス 愛菜号 CH-500
+    w060: {deck_height: 0.510, height: 0.870, payload: 100.0, flat: {kg10: 2, kg20: 2}}   # Doog メカロン
+    w132: {deck_height: 0.640, height: 1.061, payload: 300.0, flat: {kg10: 8, kg20: 8}}   # 輝翠 Adam
+  stacks: [flat, max]                          # 積み方: 平積み（1 段）・上限まで（max_levels 段まで）
+
+output_formats:                                # 20 の実行スクリプトが読むのは meta_json だけ（図・動画は作らない）
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

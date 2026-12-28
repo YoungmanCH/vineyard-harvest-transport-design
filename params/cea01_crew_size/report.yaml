@@ -1,0 +1,40 @@
+---
+# report.yaml（cea01）— 何を出力するか。列名は記録のフィールド名（CrewRun: src/experiment/crew_sweep.py、
+#   CostCell・NStar: src/analysis/crew.py）。列の増減はここだけで行う。綴り違いは実行の冒頭で止まる。
+
+columns:
+  runs:  [training, mode, v, u, method, R, N, rep, seed, rho, makespan_s, idle_per_picker_s,
+          delivered_kg, total_crates, n_self, mean_wait_s, max_wait_s, eff, eff_pooled,
+          # cea15 記録（15-2）
+          picker_travel_m, picker_walk_free_m, picker_walk_carry_m, picker_walk_return_m,
+          picker_travel_p_max_m, move_per_picker_s, carry_per_picker_s, carry_out_per_picker_s,
+          carry_back_per_picker_s, exchange_per_picker_s, handed_kg, dropped_kg, self_kg, self_kg_m,
+          self_kg_m_p_max, wait_s, wait_robot_s, wait_self_s, n_self_waited, wait_end_s, n_wait_end, n_exchanges, util,
+          robot_travel_m, robot_travel_empty_m, robot_travel_loaded_m, robot_wait_empty_s,
+          robot_wait_loaded_s, n_tours, n_tours_1, n_tours_2, n_tours_3p, n_tours_3, n_tours_4, n_tours_5,
+          n_tours_6p, n_tours_full, n_recalled, full_out_peak]
+  cost:  [training, mode, v, u, method, R, N, xi, n_reps, makespan_h, mean_wait_s, self_share, phi,
+          labor_h, labor_leave_h, robot_h, crates, cost, cost_ci, cost_leave, cost_leave_ci, cost_pred]
+  nstar: [training, mode, v, u, method, R, xi, n_star, n_star_per_robot, cost_min, n_star_leave,
+          n_star_pred, at_upper_bound]
+
+figures:
+  methods: [predictive_adaptive, predictive_adaptive_reject]   # 図を描く方式（B でもこの 2 つだけ）
+  reference_label: 'No robot'
+  xlabel: 'Number of pickers N'
+  panels:                                      # 1 枚 = 面の列。metric は cost.csv の列
+    - {metric: makespan_h,  ylabel: 'Completion time [h]',       with_reference: true}
+    - {metric: mean_wait_s, ylabel: 'Mean wait per crate [s]',   with_reference: false}
+    - {metric: cost,        ylabel: 'Cost per crate [person-h]', with_reference: true}
+
+stdout:
+  u: 0.1                                       # 標準出力に出す u（速度は setup の base_speed）
+
+# mp4（窓）。本ランと同じ seed で記録付きに回し直し、指標が runs.csv と厳密一致したセルだけ描く（run_cea01_viz.py）。
+viz:
+  win_speedup: 16                              # 30 分の窓 → 約 2 分
+  win_formats: [mp4]
+viz_cells:
+  - {training: overhead, mode: adjacent, method: predictive_adaptive_reject, u: 0.1, N: 4,  R: 2, window: [3600, 5400]}   # ρ ≈ 1.0・費用最小の近く
+  - {training: overhead, mode: adjacent, method: predictive_adaptive_reject, u: 0.1, N: 12, R: 2, window: [3600, 5400]}   # 人数過多・ゲートが働く
+  - {training: vsp,      mode: adjacent, method: predictive_adaptive_reject, u: 0.1, N: 4,  R: 2, window: [3600, 5400]}   # 垣根（改訂 2: 通路の単位で動く）

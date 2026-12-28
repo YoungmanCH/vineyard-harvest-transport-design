@@ -1,0 +1,52 @@
+---
+# cea11 — 中間通路（畝の真ん中を横切る通路）の上に拠点を置く。計画 CEA/experiments/projects/11-cross-aisle/plan.md。
+#   物理・割当・ばらつき・方式・積載・台数・反復・仕立ては cea10（params/cea10_depot_relocation/setup.yaml）と同じ値。
+#   違うのは区画（下の conditions）だけ: M3 に横断用の通路を 1 本入れ、拠点の置き方を 4 つ並べる。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+# 横断用の通路: aisle_spacing [m] で畝を等分した境目に置く（100 m ÷ 50 m = 2 区画 → y = 50 m に 1 本）。
+#   aisle_width [m] は果房を実らせない帯の幅（cea03b と同じ 2 m）。
+# 拠点の置き方: 書かない = 隅 (0, 0) に固定（cea03b と同じ世界）
+#   depot_placement: row_end = 作業中の畝の前に置く（cea10 と同じ動かし方）
+#   depot_placement: fixed   = 動かさない（depot_line: aisle と一緒に書く。通路の端 (0, 50) に置く）
+#   depot_line: aisle        = 拠点を、横断用の通路の上に置く（書かなければ、手前の枕地 y = 0）
+# robots は kappa.robots で上書きする
+conditions:
+  - {name: M3a,        scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 3, aisle_spacing: 50.0, aisle_width: 2.0}
+  - {name: M3a_row,    scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 3, aisle_spacing: 50.0, aisle_width: 2.0, depot_placement: row_end}
+  - {name: M3a_mid,    scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 3, aisle_spacing: 50.0, aisle_width: 2.0, depot_placement: fixed, depot_line: aisle}
+  - {name: M3a_midrow, scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 3, aisle_spacing: 50.0, aisle_width: 2.0, depot_placement: row_end, depot_line: aisle}
+
+kappa:
+  levels: [1, 5]                               # 積載 κ [箱]
+  robots: [1, 2, 3]                            # 台数 R [台]。区画ごとに全部を回す
+
+# 畝の箱を積む時間（ground_load_time）は置き運用だけが読む。人との交換（exchange_time）は History-gate だけが読む
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 箱を置いて空箱を取る時間（drop_time）は置き運用だけが読む。自分で運んで降ろす時間（self_unload_time）は History-gate だけが読む
+#   拠点を押す速さは、歩く速さ（walk_speed_mean）と同じ
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+# cea03・cea08・cea10 と同じ値。cea07 とは 2 台め（second_robot）だけが違う（置き運用の配車は読まない）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # 棚（横切る）と垣根。値は training/<名前>.yaml（cea03・cea10 と同じ）
+methods: [predictive_adaptive_reject, ground_oldest]   # History-gate（待ちが長ければ自分で運ぶ）・置き運用
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 収穫速度の変動係数
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false                           # 図は作らない
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

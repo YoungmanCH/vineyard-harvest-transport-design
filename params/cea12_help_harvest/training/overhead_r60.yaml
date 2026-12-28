@@ -1,0 +1,11 @@
+---
+# 棚仕立て・一文字（cea12）— 畝間 6.0 m の水準。畝間のほかは training/overhead.yaml（基準）と同じ値。
+name: overhead_r60
+topology: overhead
+crop_yield: 1.6                      # kg/m^2  反収（基準と同じ。1 株の量 = 反収 × 畝間 × 株間 なので、畝間に比例して変わる）
+row_spacing: 6.0                     # m  畝間 → 畝の数 = ⌊幅 ÷ 6.0⌋（収穫の単位は畝）
+vine_spacing: 3.0                    # m  株間 → 1 畝の株の数 = ⌊畝の長さ ÷ 3⌋
+bunch_mass: 0.5                      # kg  1 房の目安（1 株の房の数 = 1 株の量 ÷ 0.5 の四捨五入）
+canopy: {width: 0.3, length: 3.0}    # m  樹冠の幅 × 長さ。房は長さに沿って並ぶ（1 株 40 房の辺りから、幅の両側の 2 列）
+robot_cross_rows: true               # 棚の下を横切れる圃場（cea02）。人もロボットも、畝の途中で隣の畝へ直行する
+source: Jiang 0065（棚 列間4m×株間3m）/ Kato 0063（一文字 12房/m・470g）。畝間の水準は計画書 §3

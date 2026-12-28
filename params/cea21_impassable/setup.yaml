@@ -1,0 +1,72 @@
+# cea21 — 通れない所（ロボットだけ・人もロボットも）。計画 CEA/experiments/projects/21-slope-impassable/plan.md。
+#   物理・割当・ばらつき・反復は cea19（params/cea19_crop_unevenness/setup.yaml）と同じ値。
+#   違うのは、区画が通れない所を持つこと、区画が M3 だけ、方式が History-gate だけ、積載 5 箱・2 台だけであること。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+# 通れない所: 書かない = 0 か所（基準）
+#   blocks_kind   = robot（ロボットだけ通れない）・both（人もロボットも通れない）・split（分けるだけ: 人もロボットも通れる。
+#                   収穫の単位だけを、同じ数・種の both と同じ点の所で分ける。both と比べる相手。ユーザー承認 2026-12-24）
+#   blocks_per_ha = 1 ha あたりの数。区画の数 = 四捨五入（M3 は 1 ha なので、そのままの数）
+#   blocks_seed   = 置き方の種。同じ種では、数を増やすと前の点に足されていく
+#   blocks_at     = 場所を手で書く時の点の並び [[畝間の番号, y], …]。blocks_per_ha・blocks_seed とは片方だけ
+#                   （この設定では使わない。手で置く区画は params/cea21_shut/setup.yaml）
+#                   例: {name: X, …, blocks_kind: robot, blocks_at: [[4, 30.0], [4, 80.0], [12, 55.5]]}
+# 名前: r = ロボットだけ、b = 人もロボットも、u = 分けるだけ、02・05・10 = 数、s1〜s3 = 置き方の種
+conditions:
+  - {name: M3,       scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2}
+  - {name: M3r02s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 2,  blocks_seed: 1}
+  - {name: M3r02s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 2,  blocks_seed: 2}
+  - {name: M3r02s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 2,  blocks_seed: 3}
+  - {name: M3r05s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 5,  blocks_seed: 1}
+  - {name: M3r05s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 5,  blocks_seed: 2}
+  - {name: M3r05s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 5,  blocks_seed: 3}
+  - {name: M3r10s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 10, blocks_seed: 1}
+  - {name: M3r10s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 10, blocks_seed: 2}
+  - {name: M3r10s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_per_ha: 10, blocks_seed: 3}
+  - {name: M3b02s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 2,  blocks_seed: 1}
+  - {name: M3b02s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 2,  blocks_seed: 2}
+  - {name: M3b02s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 2,  blocks_seed: 3}
+  - {name: M3b05s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 5,  blocks_seed: 1}
+  - {name: M3b05s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 5,  blocks_seed: 2}
+  - {name: M3b05s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 5,  blocks_seed: 3}
+  - {name: M3b10s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 10, blocks_seed: 1}
+  - {name: M3b10s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 10, blocks_seed: 2}
+  - {name: M3b10s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: both,  blocks_per_ha: 10, blocks_seed: 3}
+  - {name: M3u02s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 2,  blocks_seed: 1}
+  - {name: M3u02s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 2,  blocks_seed: 2}
+  - {name: M3u02s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 2,  blocks_seed: 3}
+  - {name: M3u05s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 5,  blocks_seed: 1}
+  - {name: M3u05s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 5,  blocks_seed: 2}
+  - {name: M3u05s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 5,  blocks_seed: 3}
+  - {name: M3u10s1,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 10, blocks_seed: 1}
+  - {name: M3u10s2,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 10, blocks_seed: 2}
+  - {name: M3u10s3,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: split, blocks_per_ha: 10, blocks_seed: 3}
+
+kappa:
+  levels: [5]                                  # 積載 κ [箱]（型の「1 箱を含める」検査は外した。§6.2）
+  robots: [2]                                  # 台数 R [台]
+
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # 棚（人もロボットも横切る）・垣根
+methods: [predictive_adaptive_reject]          # History-gate
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 摘む手の速さの個人差（変動係数）
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

@@ -1,0 +1,35 @@
+---
+# report.yaml（cea20）— 何を出力するか。列名は記録のフィールド名（StackRun・StackCell・LoadRow:
+#   run_cea20_stack_height.py、Load: src/domain/stacking.py、KappaRun: src/experiment/kappa_sweep.py、
+#   KappaCellAgg: src/analysis/kappa.py）。
+#   runs・cells の頭の 1 列が箱の種類。その後ろは cea16 と同じ列（cea03 の列を全部含む。置き運用の列は 0 が入る）。
+#   runs の末尾の 2 列（wait_per_picker_s・throughput_kg_h）は、箱の大きさに依らない比べ方のための列
+#   （mean_wait_s などの「1 箱あたり」の列は、10 kg の箱と 20 kg の箱の間では比べない。計画 §4）。
+#   loads は、機体 × 箱の種類 × 積み方の、積める数の表（房・肩・重さ・現場の上限ごとの段、上限を決める物、積む段、
+#   積む箱の数 = 積載、荷の上端の地上高 [m]）。機体ごとの結果は、loads の（crate, kappa）で cells を引く。
+#   式の値の列（rho_kappa など）は出さない。図と動画は作らない。
+
+columns:
+  runs:  [crate,
+          cond, training, mode, v, u, method, kappa, N, R, rep, seed,
+          makespan_s, harvest_end_s, wait_s, mean_wait_s, max_wait_s, p95_wait_s, eff,
+          total_crates, n_exchanges, n_self, n_ground,
+          dwell_mean_s, dwell_p95_s, dwell_max_s, ground_mean_s, ground_peak, out_peak,
+          n_tours, n_tours_1, n_tours_2, n_tours_3p, n_next_full, n_next_early, n_next_depot,
+          waiting_at_next, due_at_next, util, robot_travel_m, delivered_kg,
+          # cea15 記録（15-2。wait_end_s・n_wait_end は 15-7）
+          picker_travel_m, picker_walk_free_m, picker_walk_carry_m, picker_walk_return_m,
+          picker_travel_p_max_m, move_per_picker_s, carry_per_picker_s, carry_out_per_picker_s,
+          carry_back_per_picker_s, idle_per_picker_s, exchange_per_picker_s, handed_kg, dropped_kg, self_kg,
+          self_kg_m, self_kg_m_p_max, wait_robot_s, wait_self_s, n_self_waited, wait_end_s, n_wait_end,
+          robot_travel_empty_m,
+          robot_travel_loaded_m, robot_wait_empty_s, robot_wait_loaded_s, n_tours_3, n_tours_4, n_tours_5,
+          n_tours_6p, n_tours_full, n_recalled, full_out_peak,
+          wait_per_picker_s, throughput_kg_h]
+  cells: [crate,
+          cond, training, mode, v, u, method, kappa, N, R, n_reps,
+          makespan_h, harvest_end_h, tail_min, mean_wait_s, max_wait_s, eff, self_share,
+          dwell_mean_min, dwell_p95_min, dwell_max_min, ground_mean_min, ground_peak, out_peak,
+          crates_per_tour, tours_1_share, tours_2_share, tours_3p_share, robot_travel_per_crate_m,
+          next_full_share, next_early_share, next_depot_share, waiting_at_next, due_at_next]
+  loads: [body, crate, stack, flat, by_fruit, by_lift, by_weight, by_cap, limit, levels, kappa, top]

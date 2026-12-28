@@ -1,0 +1,10 @@
+---
+# 棚仕立て・一文字（exp007）— exp006 の幾何を継承。overhead は片面＝1単位は畝（face=0 のみ）。
+name: overhead
+topology: overhead
+crop_yield: 1.6                      # kg/m^2  反収（Jiang 0065）
+row_spacing: 4.0                     # m  畝間 → M_ovh=⌊W/4⌋（単位数 U=M_ovh）
+vine_spacing: 3.0                    # m  株間
+bunch_mass: 0.5                      # kg
+canopy: {width: 0.3, length: 3.0}    # 線寸法（2D 面は Phase 2）。
+source: Jiang 0065（棚 列間4m×株間3m）/ Kato 0063（一文字 12房/m・470g）

@@ -1,0 +1,9 @@
+---
+crop_yield: 1.6
+# 仕立て: overhead（棚／pergola）。現行 exp001-003 が対象とする棚ぶどう。
+# topology=overhead ＝ 2D 樹冠下を畝ストリップで分割（domain/training/overhead.py）。
+name: overhead
+row_spacing: 4
+source: Jiang 0065（棚ぶどう 列間4m×株間3m）/ Sperti 0066（pergola 4m）
+topology: overhead
+vine_spacing: 3

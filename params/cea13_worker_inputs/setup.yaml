@@ -1,0 +1,66 @@
+---
+# cea13 — 作業者の条件（収穫速度・歩く速さ）を振る。計画 CEA/experiments/projects/13-worker-inputs/plan.md。
+#   区画・台数・ロボットの物理・基準の作業者・割当・ばらつきは cea07（params/cea07_crate_buffer/setup.yaml）と同じ値。
+#   違うのは、作業者の 2 つの値を水準ごとに差し替えること（worker:）、運び方が 2 つ、積載が 1・5 箱、反復が 2 回、
+#   仕立てが棚（横切る）と垣根の 2 つ、速い 2 水準に 4・5 台を足すこと、ロボットを使わない基準（自分で運ぶだけ）を
+#   足すこと、図を作らないこと。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
+  - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: M3, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3}
+
+kappa:
+  levels: [1, 5]                               # 積載 κ [箱]
+  robots: [1, 2, 3]                            # 台数 R [台]。区画ごとに全部を回す
+
+# 畝の箱を積む時間（ground_load_time）は置き運用だけが読む。人との交換（exchange_time）は History-gate だけが読む
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 基準の作業者。harvest_rate と walk_speed_mean は、水準ごとに worker.levels の値へ差し替える。
+#   rate_walk_ref は、収穫速度（房の間の歩きを含む箱/h）から摘む手の速さを出す時の歩く速さで、どの水準でも
+#   基準の 0.79 m/s のまま（歩く速さの水準で、摘む手の速さを変えないため）。
+#   箱を置いて空箱を取る時間（drop_time）は置き運用だけが読む。拠点で降ろす時間（self_unload_time）は、自分で運ぶ時に読む
+picker: {harvest_rate: 3.5, rate_walk_ref: 0.79, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+# cea03 と同じ値。cea07 とは 2 台め（second_robot）だけが違う（置き運用と、自分で運ぶだけの配車は読まない）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # 棚（人もロボットも横切る）・垣根
+methods: [predictive_adaptive_reject, ground_oldest]   # History-gate（自分で運ぶ方が早い見積りなら自分で運ぶ）・置き運用
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 摘む手の速さの個人差（変動係数）
+
+worker:
+  levels:                                      # 書かない値は picker: の値（基準）のまま。1 つずつ振る
+    - {name: base}                             # 基準（3.5 箱/h・0.79 m/s）。cea03・cea07 と同じ値
+    - {name: h15, harvest_rate: 1.5}           # 収穫速度 [箱/h]
+    - {name: h60, harvest_rate: 6.0}
+    - {name: h85, harvest_rate: 8.5}
+    - {name: w050, walk_speed_mean: 0.5}       # 歩く速さ [m/s]
+    - {name: w100, walk_speed_mean: 1.0}
+    - {name: w120, walk_speed_mean: 1.2}
+  extra:
+    # 速い 2 水準は、1 箱ずつ運ぶ時に 3 台で足りない見込みなので、4・5 台を足す（積載 1 箱だけ）
+    - levels: [h60, h85]
+      methods: [predictive_adaptive_reject, ground_oldest]
+      kappa: {levels: [1], robots: [4, 5]}
+    # ロボットを使わない基準: 全部の箱を作業者が自分で運ぶ。型が 1 台以上を求めるので 1 台を置く（動かない）
+    - levels: [base, h15, h60, h85, w050, w100, w120]
+      methods: [self_transport]
+      kappa: {levels: [1], robots: [1]}
+
+output_formats:                                # 13 の実行スクリプトが読むのは meta_json だけ（図・動画は作らない）
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

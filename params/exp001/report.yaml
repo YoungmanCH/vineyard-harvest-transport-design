@@ -1,0 +1,359 @@
+---
+# ============================================================================
+# report.yaml — 指標(metrics)・図(figures) の**定義カタログ**（値の計算は metrics.Metrics が単一ソース）。
+# 出力 ON/OFF（output_formats）は「実験の振る舞い」なので **各 params/<exp>/config.yaml** へ移設済み（計画書 §7.E）。
+# ※ 注意: コメントはエディタの YAML 自動整形（sort keys）で消えやすい。params/ では整形を切ること。
+#
+# metrics の各項目: key=指標名（metrics.py が計算）／source=別名参照（既定 key）／group=crate|picker|robot|total|design
+#   kind=measured(実測)|design(設計値)／label=表示名／precision=小数桁／unit=単位／scale=表示値は生値/scale
+#   display:false=summary.txt から除外（CSV には出る）。
+# ============================================================================
+# 出力する図（Peng 様式）。key は figures.py のレジストリに対応（report.save＝exp001 のみが使用）。
+figures:
+  - key: eff_curve
+    title: Eff by field scale
+  - key: wait_curve
+    title: Mean wait by field scale
+  - key: eff_box
+    title: Per-crate Eff distribution
+  - key: robot_util
+    title: Robot utilization
+  - key: crates_over_time
+    title: Cumulative crates over time
+  - key: wait_scatter
+    title: Per-crate wait over time
+# summary 表に出す指標（並び順＝表示順）。key は metrics.py が計算する指標名。
+# group: crate/picker/robot/total/design   kind: measured(実測) / design(設計値)
+metrics:
+  - group: crate
+    key: Eff
+    kind: measured
+    label: 収穫効率
+    precision: 3
+    unit: '-'
+  - group: crate
+    key: Eff_std
+    kind: measured
+    label: 箱間ばらつき
+    precision: 3
+    unit: '-'
+  - group: crate
+    key: Eff_min
+    kind: measured
+    label: 最小Eff
+    precision: 3
+    unit: '-'
+  - display: false
+    group: crate
+    key: Eff_max
+    kind: measured
+    label: 最大Eff
+    precision: 3
+    unit: '-'
+  - display: false
+    group: crate
+    key: Eff_median
+    kind: measured
+    label: 中央Eff
+    precision: 3
+    unit: '-'
+  - display: false
+    group: crate
+    key: Eff_picker
+    kind: measured
+    label: 効率_作業者平均
+    precision: 3
+    unit: '-'
+  - group: crate
+    key: Eff_pooled
+    kind: measured
+    label: 効率_時間重み
+    precision: 3
+    unit: '-'
+  - group: crate
+    key: mean_wait
+    kind: measured
+    label: 平均待ち
+    precision: 1
+    unit: s
+  - group: crate
+    key: min_wait
+    kind: measured
+    label: 最小待ち
+    precision: 1
+    unit: s
+  - group: crate
+    key: max_wait
+    kind: measured
+    label: 最大待ち
+    precision: 1
+    unit: s
+  - display: false
+    group: crate
+    key: p95_wait
+    kind: measured
+    label: p95待ち
+    precision: 1
+    unit: s
+  - display: false
+    group: crate
+    key: p99_wait
+    kind: measured
+    label: p99待ち
+    precision: 1
+    unit: s
+  - group: crate
+    key: total_harvest_h
+    kind: measured
+    label: 総収穫時間
+    precision: 1
+    scale: 3600
+    source: total_harvest
+    unit: 人·h
+  - group: crate
+    key: total_wait_h
+    kind: measured
+    label: 総待ち時間
+    precision: 1
+    scale: 3600
+    source: total_wait
+    unit: 人·h
+  - group: crate
+    key: total_exchange_h
+    kind: measured
+    label: 総交換時間
+    precision: 1
+    scale: 3600
+    source: total_exchange
+    unit: 人·h
+  - display: false
+    group: crate
+    key: total_self_carry_h
+    kind: measured
+    label: 総自己運搬時間
+    precision: 1
+    scale: 3600
+    source: total_self_carry
+    unit: 人·h
+  - display: false
+    group: crate
+    key: total_loss_h
+    kind: measured
+    label: 総非生産時間
+    precision: 1
+    scale: 3600
+    source: total_loss
+    unit: 人·h
+  - display: false
+    group: crate
+    key: wait_share
+    kind: measured
+    label: 非効率_待ち割合
+    precision: 3
+    unit: '-'
+  - display: false
+    group: crate
+    key: exchange_share
+    kind: measured
+    label: 非効率_交換割合
+    precision: 3
+    unit: '-'
+  - display: false
+    group: crate
+    key: self_carry_share
+    kind: measured
+    label: 非効率_自運搬割合
+    precision: 3
+    unit: '-'
+  - group: picker
+    key: wait_per_picker_h
+    kind: measured
+    label: 待ち時間_per人
+    precision: 2
+    scale: 3600
+    source: wait_per_picker
+    unit: h/人
+  - group: picker
+    key: eff_p_gap
+    kind: measured
+    label: 公平性_ピッカー間
+    precision: 3
+    unit: '-'
+  - display: false
+    group: picker
+    key: eff_p_std
+    kind: measured
+    label: 効率公平性_std
+    precision: 3
+    unit: '-'
+  - display: false
+    group: picker
+    key: eff_p_min
+    kind: measured
+    label: 効率_最小
+    precision: 3
+    unit: '-'
+  - display: false
+    group: picker
+    key: eff_p_max
+    kind: measured
+    label: 効率_最大
+    precision: 3
+    unit: '-'
+  - display: false
+    group: picker
+    key: wait_p_gap
+    kind: measured
+    label: 公平性_待ちgap
+    precision: 1
+    unit: s
+  - display: false
+    group: picker
+    key: wait_p_std
+    kind: measured
+    label: 公平性_待ちstd
+    precision: 1
+    unit: s
+  - group: robot
+    key: E_t
+    kind: measured
+    label: 運搬効率
+    precision: 3
+    unit: '-'
+  - group: robot
+    key: util
+    kind: measured
+    label: ロボ稼働率
+    precision: 3
+    unit: '-'
+  - group: robot
+    key: total_dist
+    kind: measured
+    label: 総走行距離
+    precision: 1
+    unit: m
+  - group: total
+    key: makespan
+    kind: measured
+    label: 完了時間
+    precision: 1
+    source: makespan_min
+    unit: min
+  - group: total
+    key: total_crates
+    kind: measured
+    label: 総箱数
+    precision: 0
+    unit: 件
+  - group: total
+    key: n_exchanges
+    kind: measured
+    label: 交換回数
+    precision: 0
+    unit: 件
+  - group: design
+    key: rho
+    kind: design
+    label: 利用率rho
+    precision: 3
+    source: design.rho
+    unit: '-'
+  - group: design
+    key: FO
+    kind: design
+    label: Fan-out
+    precision: 2
+    source: design.FO
+    unit: '-'
+  - group: design
+    key: T_cycle
+    kind: design
+    label: 周期T_cycle
+    precision: 0
+    source: design.T_cycle
+    unit: s
+# ※ 出力 ON/OFF（output_formats: figures_png/trace/tables 等）は **各 params/<exp>/config.yaml** へ移設（計画書 §7.E）。
+#   report.yaml は指標(metrics)・図(figures) の定義カタログのみ。
+
+# ============================================================================
+# 方式・仕立ての表示語彙カタログ（旧 params/methods.yaml を統合・per-exp 自己完結）。
+# methods: code=内部名／label=日本語表示名／bold=各表で最良値を太字にする対象か／min_n=成立する最小作業者数
+#   （round_robin は N=1 で経路縮退＝2。self_transport/wait_aware_reject は機構が別で太字対象外）。並び順＝表示順。
+# trainings: name=内部名／label=出力での区別表示名（vsp=正確モデルを先）。
+# ============================================================================
+methods:
+  - {code: round_robin,        label: 巡回型,             bold: true, min_n: 2}
+  - {code: fifo,               label: FIFO,               bold: true}
+  - {code: nearest_neighbor,   label: 最近傍,             bold: true}
+  - {code: wait_aware,         label: 滞留考慮型,         bold: true}
+  - {code: predictive,         label: 旧予測型,           bold: true}
+  - {code: predictive_adaptive, label: 履歴推定予測型,    bold: true}
+  - {code: predictive_oracle,  label: 完全予測型,         bold: true}
+  - {code: wait_aware_reject,  label: 滞留考慮型+reject,  bold: false}
+  - {code: self_transport,     label: 自己運搬,           bold: false}
+trainings:
+  - {name: vsp,      label: vsp（垣根・正確モデル）}
+  - {name: overhead, label: overhead（棚）}
+
+# §4 表（条件×方式・bold_grid）と gallery §2 表の列仕様（出力フラグ tables:true 時に run_exp001 が使用）。
+# 列: label=見出し／col=summary.csv 列／precision=桁／comma=桁区切り／direction=太字方向(high|low|none)／scale=表示値=生値/scale。
+# 方式の表示名・bold・条件名は params/methods.yaml カタログと setup.yaml が単一ソース（ここは列構成のみ）。
+# Eff 行列（§4.1 方式×条件）は特殊形でコード側（run_exp001._eff_matrix）。条件列見出しは下の eff_cond_labels。
+tables:
+  eff_cond_labels: ["C1（30a, 3:1）", "C2（1ha, 1.67:1）", "C3（3ha, 1:1）"]
+  blocks:
+    - desc: 補助① 待ち時間と完了時間
+      cols:
+        - {label: "最小待ち [s]", col: min_wait, precision: 1, comma: false, direction: none, scale: 1}
+        - {label: "平均待ち [s]", col: mean_wait, precision: 0, comma: false, direction: low, scale: 1}
+        - {label: "最大待ち [s]", col: max_wait, precision: 0, comma: false, direction: low, scale: 1}
+        - {label: "総待ち [人·h]", col: total_wait_h, precision: 1, comma: false, direction: low, scale: 1}
+        - {label: "完了 [h]", col: makespan, precision: 1, comma: false, direction: low, scale: 60}
+    - desc: 補助② ロボット・公平性
+      cols:
+        - {label: "E_t [-]", col: E_t, precision: 2, comma: false, direction: none, scale: 1}
+        - {label: "util [-]", col: util, precision: 2, comma: false, direction: none, scale: 1}
+        - {label: "総走行 [m]", col: total_dist, precision: 0, comma: true, direction: low, scale: 1}
+        - {label: "公平性 gap [-]", col: eff_p_gap, precision: 3, comma: false, direction: low, scale: 1}
+    - desc: 全指標 待ち時間 [s]（最小 / 平均 / 最大 / p95）
+      cols:
+        - {label: "最小", col: min_wait, precision: 1, comma: true, direction: none, scale: 1}
+        - {label: "平均", col: mean_wait, precision: 1, comma: true, direction: low, scale: 1}
+        - {label: "最大", col: max_wait, precision: 1, comma: true, direction: low, scale: 1}
+        - {label: "p95", col: p95_wait, precision: 1, comma: true, direction: low, scale: 1}
+    - desc: 全指標 収穫効率 Eff（avg / std / min / 中央）
+      cols:
+        - {label: "Eff", col: Eff, precision: 3, comma: false, direction: high, scale: 1}
+        - {label: "std", col: Eff_std, precision: 3, comma: false, direction: none, scale: 1}
+        - {label: "min", col: Eff_min, precision: 3, comma: false, direction: high, scale: 1}
+        - {label: "中央", col: Eff_median, precision: 3, comma: false, direction: high, scale: 1}
+    - desc: 全指標 ロボット（E_t / util / 総走行）
+      cols:
+        - {label: "E_t [-]", col: E_t, precision: 3, comma: false, direction: none, scale: 1}
+        - {label: "util [-]", col: util, precision: 3, comma: false, direction: none, scale: 1}
+        - {label: "総走行 [m]", col: total_dist, precision: 0, comma: true, direction: low, scale: 1}
+    - desc: 全指標 総待ち / 待ち per人 / 公平性 / 完了 / ρ / FO / T_cycle
+      cols:
+        - {label: "総待ち [人·h]", col: total_wait_h, precision: 1, comma: false, direction: low, scale: 1}
+        - {label: "待ち/人 [h]", col: wait_per_picker_h, precision: 2, comma: false, direction: low, scale: 1}
+        - {label: "公平性 gap [-]", col: eff_p_gap, precision: 3, comma: false, direction: low, scale: 1}
+        - {label: "完了 [min]", col: makespan, precision: 0, comma: true, direction: low, scale: 1}
+        - {label: "ρ", col: rho, precision: 2, comma: false, direction: none, scale: 1}
+        - {label: "FO", col: FO, precision: 2, comma: false, direction: none, scale: 1}
+        - {label: "T_cycle [s]", col: T_cycle, precision: 0, comma: false, direction: none, scale: 1}
+  gallery_cols:
+    - {label: "Eff [-]", col: Eff, precision: 3, comma: false, direction: high, scale: 1}
+    - {label: "Eff中央", col: Eff_median, precision: 3, comma: false, direction: high, scale: 1}
+    - {label: "平均待ち [s]", col: mean_wait, precision: 0, comma: false, direction: low, scale: 1}
+    - {label: "最大待ち [s]", col: max_wait, precision: 0, comma: false, direction: low, scale: 1}
+    - {label: "p95 [s]", col: p95_wait, precision: 0, comma: false, direction: low, scale: 1}
+    - {label: "効率格差", col: eff_p_gap, precision: 3, comma: false, direction: low, scale: 1}
+    - {label: "待ち格差 [s]", col: wait_p_gap, precision: 0, comma: false, direction: low, scale: 1}
+    - {label: "E_t", col: E_t, precision: 2, comma: false, direction: none, scale: 1}
+    - {label: "util", col: util, precision: 2, comma: false, direction: none, scale: 1}
+    - {label: "総走行 [m]", col: total_dist, precision: 0, comma: true, direction: low, scale: 1}
+    - {label: "完了 [h]", col: makespan, precision: 1, comma: false, direction: low, scale: 60}
+  gallery_headings:
+    C1: "### C1（小・3 人 1 台）"
+    C2: "### C2（中・5 人 3 台）"
+    C3: "### C3（大・12 人 12 台）"

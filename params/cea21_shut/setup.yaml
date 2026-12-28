@@ -1,0 +1,42 @@
+# cea21 — ロボットが入れない区間を、手で置いた点で作る（垣根だけ）。計画 CEA/experiments/projects/21-slope-impassable/plan.md §3.2。
+#   ユーザー承認 2026-12-24。乱数の置き方（params/cea21_impassable）は「入れない区間がどれだけ起こるか」、
+#   この設定は「入れない区間がある時に、どれだけ遅くなるか」を見る。物理・割当・反復は params/cea21_impassable と同じ値。
+#   基準（0 か所）は params/cea21_impassable の M3（同じ物理・同じ反復）と比べる。この設定には基準を置かない。
+# 点: 「ロボットだけ通れない所」2 つを、同じ畝間（20 番 = x 50 m。区画の真ん中の畝間）に、y 50 m を中心に、
+#   区間の長さ L の両端に置く: [[20, 50 − L/2], [20, 50 + L/2]]。2 つの点の間が、ロボットの入れない区間 1 つになる。
+#   L = 25・50・75 m（乱数で出た 2 つの区間、約 28 m と約 68 m を含む範囲を、3 等分の幅で取った）
+# 名前: h = 手で置いた、25・50・75 = 区間の長さ [m]
+conditions:
+  - {name: M3h25,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_at: [[20, 37.5], [20, 62.5]]}
+  - {name: M3h50,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_at: [[20, 25.0], [20, 75.0]]}
+  - {name: M3h75,  scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2, blocks_kind: robot, blocks_at: [[20, 12.5], [20, 87.5]]}
+
+kappa:
+  levels: [5]                                  # 積載 κ [箱]（型の「1 箱を含める」検査は外した。§6.2）
+  robots: [2]                                  # 台数 R [台]
+
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [vsp]                               # 垣根だけ（棚では、入れない区間ができない。横切れるため）
+methods: [predictive_adaptive_reject]          # History-gate
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 摘む手の速さの個人差（変動係数）
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

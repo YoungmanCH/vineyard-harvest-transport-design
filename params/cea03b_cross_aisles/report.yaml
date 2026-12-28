@@ -1,0 +1,38 @@
+---
+# report.yaml（cea03b）— 何を出力するか。列は cea03 と同じ（通路なしの cea03 の結果と、同じ列で並べるため）。列名は記録のフィールド名（KappaRun: src/experiment/kappa_sweep.py、
+#   KappaCellAgg: src/analysis/kappa.py）。式の値の列（rho_kappa など）は出さない。
+
+columns:
+  runs:  [cond, training, mode, v, u, method, kappa, N, R, rep, seed,
+          makespan_s, mean_wait_s, max_wait_s, p95_wait_s, eff, n_self, total_crates, n_exchanges,
+          n_tours, n_tours_1, n_tours_2, n_tours_3p, n_next_full, n_next_early, n_next_depot, waiting_at_next, due_at_next,
+          robot_travel_m, delivered_kg,
+          # cea15 記録（15-2）
+          picker_travel_m, picker_walk_free_m, picker_walk_carry_m, picker_walk_return_m,
+          picker_travel_p_max_m, move_per_picker_s, carry_per_picker_s, carry_out_per_picker_s,
+          carry_back_per_picker_s, idle_per_picker_s, exchange_per_picker_s, handed_kg, dropped_kg, self_kg,
+          self_kg_m, self_kg_m_p_max, wait_s, wait_robot_s, wait_self_s, n_self_waited, wait_end_s, n_wait_end, util,
+          robot_travel_empty_m, robot_travel_loaded_m, robot_wait_empty_s, robot_wait_loaded_s, n_tours_3,
+          n_tours_4, n_tours_5, n_tours_6p, n_tours_full, n_recalled, full_out_peak]
+  cells: [cond, training, mode, v, u, method, kappa, N, R, n_reps,
+          makespan_h, mean_wait_s, max_wait_s, eff, self_share, robot_travel_per_crate_m, crates_per_tour,
+          tours_1_share, tours_2_share, tours_3p_share, next_full_share, next_early_share, next_depot_share,
+          waiting_at_next, due_at_next]
+
+figures:                                       # 台数 × 方式ごとに 1 枚（3 × 2 = 6 枚）
+  methods: [predictive_adaptive, predictive_adaptive_reject]
+  xlabel: 'Bin capacity κ [crates]'
+  panels:
+    - {metric: mean_wait_s, ylabel: 'Mean wait per crate [s]'}
+    - {metric: makespan_h,  ylabel: 'Completion time [h]'}
+    - {metric: crates_per_tour, ylabel: 'Crates per tour'}
+
+# viz（record-once）: 本ランの rep 0 を受動記録し、その bundle からだけ描く（再シムしない）。
+viz:
+  full_formats: []
+  win_formats:  [mp4]
+  win_speedup: 16                              # 窓は 16 倍速（30 分の窓 → 約 2 分）
+viz_cells:                                     # field は <区画>R<台数>。u は回した水準・seed は rt.seed
+  - {field: M3R1, method: predictive_adaptive_reject, u: 0.1, window: [3600, 5400]}   # M3 を 1 台で回す（台数が足りない）
+viz_kappas: [5]
+viz_modes: [adjacent]                          # 仕立て 3 × κ 1 = 3 本（通路は破線で描く）

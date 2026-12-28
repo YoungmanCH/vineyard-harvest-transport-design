@@ -1,0 +1,93 @@
+---
+# exp008 — 優先分離・配備可能 gate（方式追加）＋統一グリッド（設計書 projects/exp008/07）。概要 logs/exp008/exp008.md。
+#   ★2026-07-10 doc07 改訂: 旧 queueing.ratio_sweep の特例掃引を廃止し、R 軸を正規条件（M1〜M8）に昇格。
+#     条件名は S1/S2/L/M1〜M8 の簡潔コード（旧 C1〜C8 との対応表＝doc07 §1.1・exp008.md）。
+#   掃引軸は robot_speed_levels（速度）× u_levels（作業速度CV）× harvest_modes。
+
+# 条件（doc07 §1.1）: S=小圃場（S1 余裕・S2 過負荷）・L=大圃場・M=基準圃場 100×100 の 8 条件。
+#   M の番号は ρ 昇順（M1 最余裕 → M8 最過負荷・v=0.5 基準）。M1〜M4・M8 が R 軸（N=5）、M4〜M7 が N 軸（R=2）、
+#   M4 は交点。⚠ L（150×200・12人）は sim_rt では重い（絞る場合は下を編集）。
+conditions:                                # S の番号は面積昇順（S1 極小 60×40 → S2 小 50×60・2026-07-12 改称）
+  - {name: S1, scale: 極小・過負荷, width: 60.0,  length: 40.0,  pickers: 8,  robots: 1}   # 旧 C4
+  - {name: S2, scale: 小・余裕,     width: 50.0,  length: 60.0,  pickers: 3,  robots: 1}   # 旧 C1
+  - {name: L,  scale: 大・余裕,     width: 150.0, length: 200.0, pickers: 12, robots: 12}  # 旧 C3
+  - {name: M1, scale: 中・余裕,     width: 100.0, length: 100.0, pickers: 5,  robots: 6}   # 新設（R 軸）
+  - {name: M2, scale: 中・余裕,     width: 100.0, length: 100.0, pickers: 5,  robots: 4}   # 新設（R 軸）
+  - {name: M3, scale: 中・基準,     width: 100.0, length: 100.0, pickers: 5,  robots: 3}   # 旧 C2（基準点）
+  - {name: M4, scale: 中・境界,     width: 100.0, length: 100.0, pickers: 5,  robots: 2}   # 旧 C5（R軸∩N軸・ρ≈1）
+  - {name: M5, scale: 中・過負荷,   width: 100.0, length: 100.0, pickers: 6,  robots: 2}   # 旧 C6（N 軸）
+  - {name: M6, scale: 中・過負荷,   width: 100.0, length: 100.0, pickers: 7,  robots: 2}   # 旧 C7（N 軸）
+  - {name: M7, scale: 中・過負荷,   width: 100.0, length: 100.0, pickers: 8,  robots: 2}   # 旧 C8（N 軸）
+  - {name: M8, scale: 中・最過負荷, width: 100.0, length: 100.0, pickers: 5,  robots: 1}   # 新設（R 軸・最過負荷）
+
+# 物理：exp006 を継承。ロボ速度は robot: に書かない＝robot_speed_levels＋base_speed（下）が単一ソース。
+#   収穫モード・掃引軸以外は固定＝掃引軸だけの寄与を分離（交絡回避）。
+# ⚠ initial_status は DES(exp001-003) 専用。sim_rt は「depot 起点・IDLE」を規約で固定＝値を変えても exp008 には効かない（監査 2026-07-11）
+robot: {exchange_time: 10.0, unload_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# ⚠ walk_speed_cv / request_delay は DES 専用。sim_rt は歩行=決定論・要求=満杯即時（0.0 と偶然一致。変えても効かない・監査 2026-07-11）
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0}
+# 固定休憩 OFF（ユーザ決定）：作業者だけ休止窓で手を止め満杯はロボ回収へ。work_block 作業→break_dur 休止。
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+# 比較する仕立て・配車方式：exp007 の 10 方式＋exp008 の新 3 方式（設計書01 §2）＝13 方式。
+#   predictive_oracle_aging（完全予測＋aging 優先）／predictive_adaptive_reject（履歴推定＋gate＝配備可能版）／
+#   predictive_oracle_aging_reject（完成形候補）。oracle_reject は従来どおり残す（別名 predictive_oracle_reject も可）。
+trainings: [overhead, vsp]
+methods: [round_robin, fifo, nearest_neighbor, wait_aware, predictive, predictive_adaptive, predictive_oracle, wait_aware_reject, self_transport, oracle_reject,
+          predictive_oracle_aging, predictive_adaptive_reject, predictive_oracle_aging_reject]
+
+# 収穫時の作業割当方式の掃引（設計書06）: zone=均等分割の固定ゾーン / adjacent=最寄りの空き単位を取り続け隣同士で収穫。
+#   trainings と同じ流儀＝複数宣言されたら run が全モードを回す（results/exp008/<mode>/…）。★先頭＝基準モード（viz の主役）。
+#   既存方式の回帰突き合わせ（汎用ツール src/analysis/rt/regress.py）: adjacent↔exp007／zone↔exp006（使い方は設計書06 §4）。
+harvest_modes: [adjacent, zone]
+
+# 出力（宣言と実態を一致・設計04 §D）。raw_csv/summary_txt は DES 専用＝sim_rt では作らない（false 明示）。
+output_formats:
+  raw_csv: false        # DES 専用（不使用）。sim_rt は pickers_rt/robots_rt.csv で代替
+  summary_csv: true     # ⚠ DES 専用フラグ（results.py）。sim_rt の summary_rt.csv はフラグに依らず常に出力（監査 2026-07-11）
+  summary_txt: false    # 人が読む要約は gallery.md が担う
+  figures_png: true     # 図（PNG）。exp008 では gallery.md・detail・traces 記録もこのフラグが支配（run_exp008 do_figs）
+  meta_json: true       # 各 (speed, u) ツリーの data/meta.json（来歴・設計04 §D）
+  trace: false          # viz （viz_cells 選択・基準速度のみ。⚠ --viz-only はフラグを素通り＝CLI 明示を優先）
+  tables: false         # ⚠ exp001/002 のノート表 refill 専用フラグ。exp008 に消費コードなし（旧コメント「gallery.md」は誤記・監査 2026-07-11）
+  ci_csv: true          # CRN ペア差 95% CI の ci_rt.csv（doc07 §5・生成元 ci.py 実装済み 2026-07-12。--ci で出力）
+
+# sim_rt実行: dt=tick幅[s] / max_time=打ち切り安全上限[s] / seed=個人差生成の乱数基点 / n_reps=CV>0で平均する反復数(seed平均＝CRN)
+#   n_reps=20（doc07 §2: 最弱セル M5・u=0.3 の逆転を検出力 ≈90% で決着。rep 0–3 は旧 n=4 と同一 seed＝部分集合回帰）。
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 20}
+
+# ロボ速度の掃引水準（設計04 §B/§C・必須・省略不可・昇順）。基準速度は base_speed が明示宣言（位置規約は廃止・doc07 §1.2）。
+#   0.2＝劣化速度（実行可能窓 (0.13, 0.28) の中央＝ρ* 飽和分岐 P7-6 の検証。公称の 0.4 倍）／0.5＝実機公称（基準）／
+#   0.7・0.9＝交差 ρ* の複数点実測／1.0＝陰性対照（0.9 と対で交差可観測性の境界を挟む）／1.389＝机上上界（5 km/h）。
+#   ⚠ コスト＝この点数の倍数。差分実行は --speed <v> で行い、levels からは消さない。
+base_speed: 0.5
+robot_speed_levels: [0.2, 0.5, 0.7, 0.9, 1.0, 1.389]
+
+# テストする u（作業速度 CV）の値リスト（副軸・設計02＝exp002 の u_levels と同名）。★ここに値を並べるだけ（yaml で完結）。
+#   ディレクトリ名は float 表記（0.10 → u_0.1）。u=0 は決定論（n_reps=1 に自動縮退）。
+#   ⚠ コスト＝速度点数×[1+(u点数-1)×n_reps]×条件×方式×2仕立て。重ければ点数/n_reps/L/methods を絞る（設計02 §12）。
+u_levels: [0.0, 0.10, 0.20, 0.30]
+
+# 待ち行列モデルの解析対象（doc03・doc07 §1.1）。R 軸族の条件名参照だけ＝掃引の特例定義（旧 ratio_sweep）は廃止。
+#   --ratio は本体 zone・overhead・u=0 ツリーからこの条件を選択・集約する（sim 0・要 Phase 1 完走）。
+#   validation は解析の合否閾値（実験条件ではない・P3-1/P3-2）。self_carry_alpha は書かない＝内生 s*(ρ)（§1.6）。
+queueing:
+  conditions: [M1, M2, M3, M4, M8]   # R 軸族（N=5・R=6,4,3,2,1・ρ 昇順）＝図 2–3・表 III の入力
+  reference_mode: zone               # 選択集約の基準モード（論文 II-A のモデル対応。adjacent 側の照合は P7-5）
+  crossing_predictive: predictive    # ρ* 交差の 2 曲線（P3-2・図②）: 予測型代表
+  crossing_gated: wait_aware_reject  # 同・ゲート側代表
+  validation: {rho_star_tol: 0.1, corr_min: 0.9}
+
+# 台数の経済性評価（設計書 projects/exp008/04）。金額は置かない＝相対コスト率（R* は比 c_R/c_w のみで決まる）。
+#   掃引データは上の queueing.conditions と共有（二重定義しない）。このブロックを消せば --econ は無害スキップ。
+econ:
+  c_R: 1.0
+  c_w: 2.4                                  # 比 1:2.4 が基準点（例示値・論文は "illustrative" と宣言。感度は cost_ratios で振る）
+  r_max: 8
+  alpha_max: [0.2, 0.3, 0.4]                # 許容自己運搬率の梯子（基準 0.3＝ISO 11228-1・scis 実測 s(ρ) 較正。±0.1 は R_floor 感度・doc07 §1.4e）
+  h_day_s: 25200.0                          # 7 h/日（0059 中田・0020 Conejero＝doc02 §1.1 と同源）
+  w_max_s: [5, 10, 20, 30, 40, 50, 60]      # 待機許容の梯子 [s]（doc07 §1.4e: 5–20=荷役と同オーダー・60=人側許容 1 分。全段が Eff≥0.85 由来の上限 ≈171 s の下）
+  eff_min: [0.85, 0.90, 0.95]               # Eff 目標の梯子（§1.2・反応型の天井 0.837 を跨ぐ設計）
+  cost_ratios: [0.1, 0.2, 0.42, 1.0, 2.5]   # c_R/c_w の感度（QA Q7 レンジ。⚠ 0.42 ≒ 1/2.4＝基準比の複製＝c_w 変更時に要追随・doc07 §1.4d）

@@ -1,0 +1,48 @@
+---
+# exp004 — 仕立て比較（9方式 × 2仕立て[棚・線/垣根] × 条件）。exp001 と同形の DES 実験。
+# 仕立て差は DES では行間・株間・反収・topology(垣根/棚) 由来（canopy=線/面の移動差は sim_rt の話）。
+# 各 training/<name>.yaml が仕立てを宣言（overhead=棚・線／vsp=垣根）。面(tendone/arbor)は研究目的で不要のため削除。
+conditions:
+  - {name: C1, scale: 小規模, width: 50.0,  length: 60.0,  pickers: 3,  robots: 1}
+  - {name: C2, scale: 中規模, width: 100.0, length: 100.0, pickers: 5,  robots: 3}
+  - {name: C3, scale: 大規模, width: 150.0, length: 200.0, pickers: 12, robots: 12}
+  # C4=混雑（高 picker/robot 比＝同時 pending が溜まり選択規則が binding）。reactive3 を有意に分離するための条件（B6/§13③）。
+  - {name: C4, scale: 混雑, width: 60.0, length: 40.0, pickers: 8, robots: 1}
+
+# initial_status は sim_rt では未対応＝depot 固定（doc30）。
+robot: {speed: 0.5, exchange_time: 10.0, unload_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# walk_speed_cv は sim_rt 未実装＝0 で明示 OFF（歩行ばらつき無し。実装は doc31）。request_delay も sim_rt 未対応（doc30）。
+# carry_speed_factor: 満杯運搬の歩行減速（×walk_speed_mean）。1.0=空身と同速（実測が無いので暫定）。<1 で重い箱を遅く（doc31 F1）。
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}
+dispatch: {wait_aware_dwell_weight: 1.0}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}   # sim_rt 未対応＝enabled:false 固定（doc30）
+
+# 比較する仕立て（棚・線 overhead ＋ 垣根 vsp）と配車方式（9つ全て）。
+trainings: [overhead, vsp]
+methods: [
+  round_robin, 
+  fifo, 
+  nearest_neighbor, 
+  wait_aware, 
+  predictive, 
+  predictive_adaptive, 
+  predictive_oracle, 
+  wait_aware_reject, 
+  self_transport
+]
+
+output_formats:
+  raw_csv: true
+  summary_csv: true
+  summary_txt: true
+  figures_png: true       # sim_rt 図（figures.summary_bar で条件別の棒グラフ）を生成
+  meta_json: true
+  trace: true             # sim_rt viz（実状態フレームの gif）を生成（viz_cells 指定時のみ実行）
+  tables: false
+
+# sim_rt の tick 設定（DES では未使用）。canopy 込み比較を sim_rt で回すとき runner が読む。
+# 既定は u=0/n_reps=1（決定論・canopy 基準・summary_l4.csv と整合・高速）。
+# stochastic な方式比較は u>0・n_reps>1 に（§13・CRN 平均）。ただし予測型は分離するが reactive3 は低混雑で不可分。
+# ⚠ u>0×n_reps はフルグリッドが重い（C3×n_reps＝~時間）→ background / 条件を C1/C2 に絞る。
+rt: {dt: 0.5, max_time: 10000000, u: 0.0, seed: 0, n_reps: 1}

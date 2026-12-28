@@ -1,0 +1,12 @@
+---
+# 棚仕立て・一文字・横切れない（cea03）— training/overhead.yaml と同じ値で、robot_cross_rows だけ false。
+#   棚の下を横切れない圃場。人もロボットも畝の帯を動き、別の畝へは枕地を回る（01 の棚と同じ動き）。
+name: overhead_nocross
+topology: overhead
+crop_yield: 1.6                      # kg/m^2  反収（Jiang 0065）
+row_spacing: 4.0                     # m  畝間 → M_ovh=⌊W/4⌋（単位数 U=M_ovh）
+vine_spacing: 3.0                    # m  株間
+bunch_mass: 0.5                      # kg
+canopy: {width: 0.3, length: 3.0}    # 線寸法（2D 面は Phase 2）。
+robot_cross_rows: false              # 棚の下を横切れない圃場
+source: Jiang 0065（棚 列間4m×株間3m）/ Kato 0063（一文字 12房/m・470g）

@@ -1,0 +1,51 @@
+---
+# cea10 — 拠点を、収穫の進みに合わせて動かす。計画 CEA/experiments/projects/10-depot-relocation/plan.md。
+#   物理・割当・ばらつき・方式・積載・台数・反復は cea08（params/cea08_field_inputs/setup.yaml）と同じ値。
+#   違うのは、区画が拠点の置き方を持つこと（下の conditions）と、仕立てが基準の 2 つだけであること。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+# 拠点の置き方: 書かない = 隅 (0, 0) に固定（基準。cea03・cea07・cea08 と同じ世界）
+#   depot_placement: subblock = 畝の帯（区画）ごとに置く。depot_block_area [m^2] が 1 区画の面積の目安
+#   depot_placement: row_end  = 作業中の畝の前に置く
+# S1（0.24 ha）は 1 区画にしかならないので、区画ごとの置き方は M3 だけ。robots は kappa.robots で上書きする
+conditions:
+  - {name: S1,      scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: S1row,   scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1, depot_placement: row_end}
+  - {name: M3,      scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3}
+  - {name: M3sub05, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3, depot_placement: subblock, depot_block_area: 5000.0}
+  - {name: M3sub03, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3, depot_placement: subblock, depot_block_area: 3000.0}
+  - {name: M3row,   scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3, depot_placement: row_end}
+
+kappa:
+  levels: [1, 5]                               # 積載 κ [箱]
+  robots: [1, 2, 3]                            # 台数 R [台]。区画ごとに全部を回す
+
+# 畝の箱を積む時間（ground_load_time）は置き運用だけが読む。人との交換（exchange_time）は History-gate だけが読む
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 箱を置いて空箱を取る時間（drop_time）は置き運用だけが読む。自分で運んで降ろす時間（self_unload_time）は History-gate だけが読む
+#   拠点を押す速さは、歩く速さ（walk_speed_mean）と同じ
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}
+# cea03・cea08 と同じ値。cea07 とは 2 台め（second_robot）だけが違う（置き運用の配車は読まない）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # 棚（横切る）と垣根。値は training/<名前>.yaml（cea03 と同じ）
+methods: [predictive_adaptive_reject, ground_oldest]   # History-gate（待ちが長ければ自分で運ぶ）・置き運用
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 収穫速度の変動係数
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false                           # 図は作らない
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

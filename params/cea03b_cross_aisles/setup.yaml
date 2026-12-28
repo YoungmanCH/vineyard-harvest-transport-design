@@ -1,0 +1,41 @@
+---
+# cea03b — 畝を途中で区切る横断用の通路。計画 CEA/experiments/projects/03b-cross-aisles/plan.md。
+#   cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値で、違うのは 2 つだけ: 区画を M3 だけにすること
+#   （S1 は畝が 40 m で区切らない）、M3 の畝の真ん中に通路を 1 本入れること。通路なしは cea03 の結果を読む。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
+  # 通路は 50 m ごと（畝 100 m の真ん中 y = 50 m に 1 本）。幅 2 m の帯には果房を実らせない
+  - {name: M3, scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 3, aisle_spacing: 50.0, aisle_width: 2.0}
+
+kappa:
+  levels: [1, 2, 5]                            # 積載 κ [箱]。1 は基準
+  robots: [1, 2, 3]                            # 台数 R [台]。全部を回す
+
+# 拠点で降ろす時間は 1 箱 10 s（cea02・cea03 と同じ）
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0}
+crate: {capacity: 20.0}
+# 見積りは配車の決まりを先へたどる先読み、配車は満杯になった順（cea02・cea03 と同じ）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, overhead_nocross, vsp]   # 棚（人もロボットも横切る）・棚（横切れない）・垣根
+methods: [predictive_adaptive, predictive_adaptive_reject]   # History、History-gate
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 収穫速度の変動係数
+
+output_formats:
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: true
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 5}

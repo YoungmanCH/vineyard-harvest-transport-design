@@ -1,0 +1,12 @@
+---
+# 垣根（VSP・両面）（cea08）— 反収 0.8 倍の水準。反収と rate_ref のほかは training/vsp.yaml（基準）と同じ値。
+name: vsp_y080
+topology: vsp
+crop_yield: 1.04                     # kg/m^2  反収（基準 1.3 × 0.8）
+row_spacing: 2.5                     # m  畝間 → 畝の数 = ⌊幅 ÷ 2.5⌋（収穫の単位は面。1 畝に 2 面）
+vine_spacing: 1.5                    # m  株間 → 1 面の株の数 = ⌊畝の長さ ÷ 1.5⌋
+face_offset: 0.2                     # m  面の位置 = 畝の中心 ± 0.2（0 より大きく、畝間の半分より小さいこと）
+bunch_mass: 0.5                      # kg  1 房の目安（1 面の 1 株の房の数 = その量 ÷ 0.5 の四捨五入）
+canopy: {width: 0.3, length: 1.5}    # m  樹冠（壁）の幅 × 長さ。房は、面ごとに長さに沿って並ぶ
+rate_ref: vsp                        # 摘む速さを合わせる基準の仕立て（F12）。房の間の歩きは、この水準の圃場をそのまま歩く
+source: 0129 Del Zozzo–Poni（VSP=hedgerow）/ 0122 Palliotti。反収の倍率 0.8 は、Yamamoto 0138 の収量の幅 1,270〜1,943 kg/10a の下の端。垣根には棚と同じ倍率を掛ける（垣根の値に文献の裏付けは無い。仮定値）

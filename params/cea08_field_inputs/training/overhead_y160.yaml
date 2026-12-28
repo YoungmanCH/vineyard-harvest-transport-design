@@ -1,0 +1,12 @@
+---
+# 棚仕立て・一文字（cea08）— 反収 1.6 倍の水準。反収と rate_ref のほかは training/overhead.yaml（基準）と同じ値。
+name: overhead_y160
+topology: overhead
+crop_yield: 2.56                     # kg/m^2  反収（基準 1.6 × 1.6）
+row_spacing: 4.0                     # m  畝間 → 畝の数 = ⌊幅 ÷ 4⌋（収穫の単位は畝）
+vine_spacing: 3.0                    # m  株間 → 1 畝の株の数 = ⌊畝の長さ ÷ 3⌋
+bunch_mass: 0.5                      # kg  1 房の目安（1 株の房の数 = 1 株の量 ÷ 0.5 の四捨五入）
+canopy: {width: 0.3, length: 3.0}    # m  樹冠の幅 × 長さ。房は長さに沿って 1 列に並ぶ（幅が 1 m 以下。F12）
+robot_cross_rows: true               # 棚の下を横切れる圃場（cea02）。人もロボットも、畝の途中で隣の畝へ直行する
+rate_ref: overhead                   # 摘む速さを合わせる基準の仕立て（F12）。房の間の歩きは、この水準の圃場をそのまま歩く
+source: Jiang 0065（棚 列間4m×株間3m）/ Kato 0063（一文字 12房/m・470g）。反収の倍率 1.6 は、0121 の Concord 25〜29 t/ha

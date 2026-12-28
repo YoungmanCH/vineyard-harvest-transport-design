@@ -1,0 +1,32 @@
+---
+# report.yaml（cea18）— 何を出力するか。列名は記録のフィールド名（CartRun・CartCell: run_cea18_handcart.py、
+#   KappaRun: src/experiment/kappa_sweep.py、KappaCellAgg: src/analysis/kappa.py）。式の値の列（rho_kappa など）は出さない。
+#   先頭の 6 列は、水準の名前、運び方の種類（handcart・compare）、箱の容量 [kg]、組の人数 [人]、1 台に載せる箱の数 [箱]、
+#   押して歩く速さの変動係数。比べる相手の行は、組の人数と箱の数が 0。
+#   その後ろは、cea12 の列（cea08 の列 + 手伝いの 3 列）を全部含み、最後に手押し運搬車の 5 列を足す。
+
+columns:
+  runs:  [level, kind, crate_kg, team_size, cart_crates_cap, push_speed_cv,
+          cond, training, mode, v, u, method, kappa, N, R, rep, seed,
+          makespan_s, harvest_end_s, wait_s, mean_wait_s, max_wait_s, p95_wait_s, eff,
+          total_crates, n_exchanges, n_self, n_ground,
+          dwell_mean_s, dwell_p95_s, dwell_max_s, ground_mean_s, ground_peak, out_peak,
+          n_tours, n_tours_1, n_tours_2, n_tours_3p, n_next_full, n_next_early, n_next_depot,
+          waiting_at_next, due_at_next, util, robot_travel_m, delivered_kg,
+          # cea15 記録（15-2）
+          picker_travel_m, picker_walk_free_m, picker_walk_carry_m, picker_walk_return_m,
+          picker_travel_p_max_m, move_per_picker_s, carry_per_picker_s, carry_out_per_picker_s,
+          carry_back_per_picker_s, idle_per_picker_s, exchange_per_picker_s, handed_kg, dropped_kg, self_kg,
+          self_kg_m, self_kg_m_p_max, wait_robot_s, wait_self_s, n_self_waited, wait_end_s, n_wait_end, robot_travel_empty_m,
+          robot_travel_loaded_m, robot_wait_empty_s, robot_wait_loaded_s, n_tours_3, n_tours_4, n_tours_5,
+          n_tours_6p, n_tours_full, n_recalled, full_out_peak,
+          n_help, help_kg, help_walk_m,
+          cart_trips, cart_crates, cart_trip_wait_s, cart_sync_wait_s, cart_gap_max_m]
+  cells: [level, kind, crate_kg, team_size, cart_crates_cap, push_speed_cv,
+          cond, training, mode, v, u, method, kappa, N, R, n_reps,
+          makespan_h, harvest_end_h, tail_min, mean_wait_s, max_wait_s, eff, self_share,
+          dwell_mean_min, dwell_p95_min, dwell_max_min, ground_mean_min, ground_peak, out_peak,
+          crates_per_tour, tours_1_share, tours_2_share, tours_3p_share, robot_travel_per_crate_m,
+          next_full_share, next_early_share, next_depot_share, waiting_at_next, due_at_next,
+          n_help, help_share, help_walk_m,
+          cart_trips, cart_crates_per_trip, cart_trip_wait_min, cart_sync_wait_min, cart_gap_max_m]

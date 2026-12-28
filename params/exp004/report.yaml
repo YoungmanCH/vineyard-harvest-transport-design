@@ -1,0 +1,183 @@
+---
+# report.yaml（exp004）— 指標(metrics)・図(figures) のカタログ ＋ 方式/仕立ての表示語彙。
+# exp001 と同形（値の計算は metrics.Metrics が単一ソース）。出力 ON/OFF は setup.yaml の output_formats。
+# 図カタログ（sim_rt）。kind/metric/category を宣言＝何をどの指標でどのフォルダへ、を設定で単一ソース化。
+# 指標名(metric)は metrics.py 由来の summary_rt 列。描画は analysis/rt/catalog が kind で dispatch（T1=summary のみ）。
+figures:
+  # --- 分岐点（看板）: 条件（圃場/N/R）で最良方式が入れ替わるかを見る。kind=curve_vs_rho は条件等間隔軸（ρは補助ラベル）。desc は見方/目的のみ＝結果は書かない（結果は図とデータ由来の自動表示で） ---
+  - {key: eff_by_condition,  kind: curve_vs_rho, metric: eff,         category: breakpoint, ylabel: 'efficiency Eff [-]', title: 'Eff across conditions', desc: '【看板】条件ごとの Eff。最良方式が混雑で入れ替わるか・ρ だけで効率が決まるか（同 ρ の C1/C3 で差が出るか）を見る。'}
+  - {key: wait_by_condition, kind: curve_vs_rho, metric: mean_wait_s, category: breakpoint, ylabel: 'mean wait [s]',      title: 'Mean wait across conditions', desc: '条件ごとの平均待ち。混雑が増すと待ちがどう変わるかを見る。'}
+  # --- 収穫効率 ---
+  - {key: eff_by_method, kind: bar_by_method,  metric: eff, category: efficiency, ylabel: 'efficiency Eff [-]', title: Eff by method, desc: '方式別の収穫効率 Eff（高いほど良い）。条件内で方式を比べる。'}
+  - {key: eff_curve,     kind: curve_vs_scale, metric: eff, conds: [C1, C2, C3], category: efficiency, ylabel: 'efficiency Eff [-]', title: Eff by field scale, desc: '圃場規模(C1→C3)に対する Eff の推移。規模で方式の順位が変わるかを見る。'}
+  # --- 移動距離（sim_rt 固有） ---
+  - {key: robot_travel_by_method,   kind: bar_by_method,  metric: robot_travel_m,  category: travel, ylabel: 'robot travel [m]',  title: Robot travel by method, desc: '方式別のロボ総移動（少ないほど省エネ）。配車のロボ依存度を比べる。'}
+  - {key: picker_travel_per_worker, kind: bar_by_method,  metric: picker_travel_m, per_worker: true, category: travel, ylabel: 'picker travel per worker [m]', title: Picker travel per worker, desc: '作業者一人あたり移動（÷N）。人数効果を除いた歩行量の比較。'}
+  - {key: picker_travel_by_trellis, kind: bar_by_trellis, metric: picker_travel_m, category: travel, ylabel: 'picker travel [m]', title: Picker travel by trellis, desc: '仕立て別の作業者移動(fifo)。一文字 vs vsp を比較。※一文字は線に簡略化（§2.2・実態は2次元）。'}
+  # --- 時間・スループット ---
+  - {key: makespan_by_method,   kind: bar_by_method,  metric: makespan_min, category: timing, ylabel: 'makespan [min]', title: Makespan by method, desc: '方式別の完了時間（短いほど良い）。'}
+  - {key: wait_curve,           kind: curve_vs_scale, metric: mean_wait_s, conds: [C1, C2, C3], category: timing, ylabel: 'mean wait [s]', title: Mean wait by field scale, desc: '圃場規模に対する平均待ちの推移。'}
+  - {key: robot_util_by_method, kind: bar_by_method,  metric: util, category: timing, ylabel: 'robot utilization [-]', title: Robot utilization by method, desc: '方式別のロボ稼働率（1 に近い＝ロボが律速）。'}
+  - {key: throughput_by_method, kind: bar_by_method,  metric: throughput_kg_h, category: timing, ylabel: 'throughput [kg/h]', title: Throughput by method, desc: '方式別の収穫スループット（高いほど良い）。'}
+  - {key: max_wait_by_method,   kind: bar_by_method,  metric: max_wait_s, category: timing, ylabel: 'worst single wait [s]', title: Worst-case wait by method, desc: '1 回の最長待ち（平均が隠す最悪ケース・小さいほど良い）。'}
+  # --- 公平性（作業者間・ロボ間） ---
+  - {key: eff_fairness_by_method,  kind: bar_by_method, metric: active_eff_gap,  category: efficiency, ylabel: 'active-Eff gap max-min [-]', title: Worker service-fairness gap, desc: '作業者間 active_eff(遊休除外)の最大−最小。割当量に不変＝配車/距離の給仕公平(doc28)。'}
+  - {key: robot_load_imbalance,    kind: bar_by_method, metric: util_r_gap, category: timing,     ylabel: 'robot util gap [-]', title: Robot load imbalance, desc: 'ロボ稼働率の最大−最小（1 台だけ酷使していないか・小さいほど均等）。'}
+  - {key: travel_per_crate_by_method, kind: bar_by_method, metric: picker_travel_per_crate_m, category: travel, ylabel: 'picker travel per crate [m]', title: Picker travel per crate, desc: '箱あたり作業者移動（歩行効率・小さいほど良い）。'}
+  # --- トレードオフ散布（Pareto）: 方式を2指標平面に置く。x_dir/y_dir で非劣前線を引く ---
+  - {key: tradeoff_eff_fairness, kind: scatter, x_metric: eff, y_metric: active_eff_gap,   x_dir: max, y_dir: min, xlabel: 'efficiency Eff [-]', ylabel: 'worker active-Eff gap [-]', category: tradeoff, title: 'Eff vs service-fairness', desc: '効率×給仕公平のトレードオフ。右下(高効率×低ギャップ)が理想。遊休除外で割当端数の交絡を排除(doc28)。破線=Pareto前線(非劣方式)。'}
+  - {key: tradeoff_eff_makespan, kind: scatter, x_metric: makespan_min, y_metric: eff, x_dir: min, y_dir: max, xlabel: 'makespan [min]', ylabel: 'efficiency Eff [-]', category: tradeoff, title: 'Eff vs makespan', desc: '速さ×効率のトレードオフ。左上(速い×高効率)が理想。破線=Pareto前線(非劣方式)。'}
+  # --- 俯瞰ヒートマップ（method × condition を1枚で）: 仕立てごと1枚 ---
+  - {key: heat_eff,        kind: heatmap, metric: eff,            category: overview, ylabel: 'efficiency Eff [-]',  title: 'Eff: method x condition', desc: '全条件×全方式の Eff を1枚で俯瞰。条件で最良方式（色の濃い行）が変わるかを見る。'}
+  - {key: heat_makespan,   kind: heatmap, metric: makespan_min,  category: overview, ylabel: 'makespan [min]',       title: 'Makespan: method x condition', desc: '完了時間の俯瞰。'}
+  - {key: heat_throughput, kind: heatmap, metric: throughput_kg_h, category: overview, ylabel: 'throughput [kg/h]',  title: 'Throughput: method x condition', desc: 'スループットの俯瞰。'}
+  - {key: heat_fairness,   kind: heatmap, metric: active_eff_gap,     category: overview, ylabel: 'active-Eff gap [-]',   title: 'Worker service-fairness gap: method x condition', desc: '作業者間 active_eff(遊休除外)ギャップの俯瞰（小さいほど給仕公平・doc28）。'}
+  - {key: heat_assignment_imbalance, kind: heatmap, metric: crates_gap, category: overview, ylabel: 'crates gap (max-min)/mean [-]', title: 'Assignment imbalance: method x condition', desc: '箱数の偏り＝端数畝(割当公平)。給仕公平(active_eff)と分けて読む(doc28)。'}
+  # --- 時間内訳（収穫/待ち/移動の割合）: 条件×仕立てごと1枚 ---
+  - {key: time_budget, kind: stacked_budget, category: timing, title: 'Worker time budget', desc: '作業者の時間内訳を相別に積む（緑=収穫/赤=待ち/青=歩行/茶=自己運搬/灰=手すき・makespan比で和=1）。時間がどこに消えるかを相ごとに見る。'}
+
+# detail 図（T2 per-crate 分布／T3 空間・タイムライン）の対象。空間図は全方式（dist_conds×dist_trainings へ展開）。
+detail:
+  dist_conds: [C1, C2, C3, C4]      # 分布図＋公平性を作る条件
+  dist_trainings: [overhead, vsp]   # 仕立て（両方）。各 (条件×仕立て) で全方式の分布＋per-method 公平性
+  spatial_methods: all          # 空間図(レイアウト/軌跡/ヒート/ガント)を全方式で。method_order=方式カタログが単一ソース・dist_conds×dist_trainings へ展開
+  fig_desc:                     # detail 図タイプ→1行説明（gallery 用）
+    crates_over_time: '回収済み箱の累積＝スループット。傾き=回収ペース・終点=完了時刻。'
+    downtime_violin:  '箱ごとの非収穫時間（満杯→解決）の方式別分布。裾・最悪値を見る。ロボ担当＝ロボ到着までの待ち（運搬はロボが単独）／自己運搬＝デポへの片道歩行（本図は片道のみ・復路は移動扱いで含まない）。自己運搬は実際は作業者の往復負担で距離に比例するため、圃場が広いほど待ちより不利になりやすい（小圃場では逆に有利＝条件依存）。'
+    eff_box:          '箱ごと効率の分布（箱ひげ）。平均で隠れる偏り・外れ値。'
+    fairness:         '作業者別の1箱あたり待ち/運搬時間（箱数の偏りを除いた公平性）。特定の人に偏っていないかを見る。'
+    burden_by_distance: '作業者別の給仕負担(待ち+自己運搬)/箱を depot 距離順に。距離勾配(N3)を秒で見せる＝eff の反転を避けた給仕公平の可視化(doc28)。'
+    field_layout:     '圃場の果房配置（モデル）とデポ。物理世界の俯瞰。'
+    trajectory:       '作業者(実線)・ロボ(相色＝空車青/実車赤・実経路)の軌跡。●=交換点。畝沿いか横移動か。'
+    robot_trajectory: 'ロボのみの軌跡（実経路・相色＝空車青/実車赤、多台は台別色）。●=交換点＝各畝の最奥到達。'
+    robot_heatmap:    'ロボ位置の密度。滞留する場所＝混雑ホットスポット。'
+    gantt:            '作業者(P)・ロボ(R)の状態を時間軸の横棒で。誰がいつ収穫/待ち/移動かを一望（タイムライン）。'
+    time_budget_workers: '作業者別の時間内訳（収穫/待ち/歩行/自己運搬/遊休）。個人の遊休・待ちの偏り（H4/H11）。'
+    eff_dumbbell:        'active_eff(遊休除外) と eff(遊休込み) の対。差＝割当の偏りによる遊休損。'
+    dist_vs_wait:        '担当領域の depot 距離 vs 待ち/遊休。距離が待ち/遊休を生むか（H12/H13）。'
+    robot_load:          'ロボ別の空車/実車移動と util/deadhead。台間負荷偏り・追走の空走。'
+metrics:
+  - {group: crate, key: Eff,        kind: measured, label: 収穫効率,     precision: 3, unit: '-'}
+  - {group: crate, key: Eff_std,    kind: measured, label: 箱間ばらつき, precision: 3, unit: '-'}
+  - {group: crate, key: Eff_min,    kind: measured, label: 最小Eff,      precision: 3, unit: '-'}
+  - {group: crate, key: Eff_pooled, kind: measured, label: 効率_時間重み, precision: 3, unit: '-'}
+  - {group: crate, key: mean_wait,  kind: measured, label: 平均待ち,     precision: 1, unit: s}
+  - {group: crate, key: max_wait,   kind: measured, label: 最大待ち,     precision: 1, unit: s}
+  - {group: crate, key: total_harvest_h, kind: measured, label: 総収穫時間, precision: 1, scale: 3600, source: total_harvest, unit: 人·h}
+  - {group: crate, key: total_wait_h,    kind: measured, label: 総待ち時間, precision: 1, scale: 3600, source: total_wait,    unit: 人·h}
+  - {group: picker, key: eff_p_gap,  kind: measured, label: 公平性_ピッカー間, precision: 3, unit: '-'}
+  - {group: robot, key: E_t,        kind: measured, label: 運搬効率,     precision: 3, unit: '-'}
+  - {group: robot, key: util,       kind: measured, label: ロボ稼働率,   precision: 3, unit: '-'}
+  - {group: robot, key: total_dist, kind: measured, label: 総走行距離,   precision: 1, unit: m}
+  - {group: total, key: makespan,   kind: measured, label: 完了時間,     precision: 1, source: makespan_min, unit: min}
+  - {group: total, key: total_crates, kind: measured, label: 総箱数,     precision: 0, unit: 件}
+  - {group: total, key: n_exchanges, kind: measured, label: 交換回数,    precision: 0, unit: 件}
+  - {group: design, key: rho,     kind: design, label: 利用率rho,   precision: 3, source: design.rho,     unit: '-'}
+  - {group: design, key: FO,      kind: design, label: Fan-out,     precision: 2, source: design.FO,      unit: '-'}
+  - {group: design, key: T_cycle, kind: design, label: 周期T_cycle, precision: 0, source: design.T_cycle, unit: s}
+
+# 方式（9つ全て・並び順＝表示順）。bold=最良値太字対象（self_transport/reject は機構別で対象外）。
+methods:
+  - {code: round_robin,         label: 巡回型,            bold: true, min_n: 2}
+  - {code: fifo,                label: FIFO,              bold: true}
+  - {code: nearest_neighbor,    label: 最近傍,            bold: true}
+  - {code: wait_aware,          label: 滞留考慮型,        bold: true}
+  - {code: predictive,          label: 旧予測型,          bold: true}
+  - {code: predictive_adaptive, label: 履歴推定予測型,    bold: true}
+  - {code: predictive_oracle,   label: 完全予測型,        bold: true}
+  - {code: wait_aware_reject,   label: 滞留考慮型+reject, bold: false}
+  - {code: self_transport,      label: 自己運搬,          bold: false}
+
+# 仕立て（棚・線＋垣根）。面(tendone/arbor)は研究目的で不要のため削除。
+trainings:
+  - {name: overhead, label: 一文字（線）}
+  - {name: vsp,           label: vsp（垣根）}
+
+# 代表セルの 2D viz（7.D：選択を config で宣言・スクリプト直書きしない）。
+# 各セルは全 trainings(overhead/vsp) に展開＝1 セル→2 gif。
+# method は sim_rt の _POLICIES 全 9 方式が使える（fifo/nearest_neighbor/wait_aware/predictive/
+#   predictive_oracle/predictive_adaptive/round_robin/self_transport/wait_aware_reject）。
+#   ※ u=0 では予測3・反応3 は縮退（同じ動き）＝差を見るなら u>0 か混雑 C4（doc20 §13）。
+# C1=小規模(50×60) なので軽い。大規模(C3)を見るときは window: [t0, t1] で時間窓を絞る。
+viz_cells:
+  # 全9方式 × 全4条件（C1–C4）＝36 セル。各セルは全2仕立て(overhead/vsp)に展開＝1セル→2gif（計72gif）。
+  # 方式名は sim_rt の _POLICIES と同一（report.yaml methods 順）。実行は run_exp004.py（trace:true 時に viz 生成）。
+  # ⚠ u=0 では 予測3(旧/履歴/完全)・反応3(fifo/最近傍/滞留考慮) は同一挙動（縮退・doc20 §13）＝gif も同一だが、
+  #   「省略しない」方針で全方式を列挙。差を見るなら u>0／混雑 C4。
+  # ⚠ 大規模 C2/C3 ×重方式(予測/self/reject) は 2パス sim で重い（makespan 大）。細部は window: [t0,t1] 推奨。
+  # 時間窓版（C1・全9方式×2仕立て）：全行程を 240 フレームに圧縮すると stride が大きく、ロボの素早い往復が
+  # 潰れて見えない。window で短い区間を細かくサンプリング＝tick 挙動・ロボ稼働がはっきり見える
+  # （最初の満杯 ~1030s／ロボ初稼働を含む窓）。u=0 では reactive3(fifo/最近傍/滞留考慮)・predictive3 は縮退（同一）。
+  - {field: C1, method: round_robin,        window: [800.0, 2000.0], label: win}
+  - {field: C1, method: fifo,               window: [800.0, 2000.0], label: win}
+  - {field: C1, method: nearest_neighbor,   window: [800.0, 2000.0], label: win}
+  - {field: C1, method: wait_aware,         window: [800.0, 2000.0], label: win}
+  - {field: C1, method: predictive,         window: [800.0, 2000.0], label: win}
+  - {field: C1, method: predictive_adaptive, window: [800.0, 2000.0], label: win}
+  - {field: C1, method: predictive_oracle,  window: [800.0, 2000.0], label: win}
+  - {field: C1, method: wait_aware_reject,  window: [800.0, 2000.0], label: win}
+  - {field: C1, method: self_transport,     window: [800.0, 2000.0], label: win}
+  - {field: C1, method: round_robin}
+  - {field: C1, method: fifo}
+  - {field: C1, method: nearest_neighbor}
+  - {field: C1, method: wait_aware}
+  - {field: C1, method: predictive}
+  - {field: C1, method: predictive_adaptive}
+  - {field: C1, method: predictive_oracle}
+  - {field: C1, method: wait_aware_reject}
+  - {field: C1, method: self_transport}
+  # C2 ゆっくり窓（C1 win と同窓・0.5s/コマ=tick 等倍）。同じ picker 物理なので初回満杯 ~1030s は C2 でも同窓に入る。
+  - {field: C2, method: round_robin,         window: [800.0, 2000.0], label: win}
+  - {field: C2, method: fifo,                window: [800.0, 2000.0], label: win}
+  - {field: C2, method: nearest_neighbor,    window: [800.0, 2000.0], label: win}
+  - {field: C2, method: wait_aware,          window: [800.0, 2000.0], label: win}
+  - {field: C2, method: predictive,          window: [800.0, 2000.0], label: win}
+  - {field: C2, method: predictive_adaptive, window: [800.0, 2000.0], label: win}
+  - {field: C2, method: predictive_oracle,   window: [800.0, 2000.0], label: win}
+  - {field: C2, method: wait_aware_reject,   window: [800.0, 2000.0], label: win}
+  - {field: C2, method: self_transport,      window: [800.0, 2000.0], label: win}
+  - {field: C2, method: round_robin}
+  - {field: C2, method: fifo}
+  - {field: C2, method: nearest_neighbor}
+  - {field: C2, method: wait_aware}
+  - {field: C2, method: predictive}
+  - {field: C2, method: predictive_adaptive}
+  - {field: C2, method: predictive_oracle}
+  - {field: C2, method: wait_aware_reject}
+  - {field: C2, method: self_transport}
+  - {field: C3, method: round_robin,         window: [800.0, 2000.0], label: win}
+  - {field: C3, method: fifo,                window: [800.0, 2000.0], label: win}
+  - {field: C3, method: nearest_neighbor,    window: [800.0, 2000.0], label: win}
+  - {field: C3, method: wait_aware,          window: [800.0, 2000.0], label: win}
+  - {field: C3, method: predictive,          window: [800.0, 2000.0], label: win}
+  - {field: C3, method: predictive_adaptive, window: [800.0, 2000.0], label: win}
+  - {field: C3, method: predictive_oracle,   window: [800.0, 2000.0], label: win}
+  - {field: C3, method: wait_aware_reject,   window: [800.0, 2000.0], label: win}
+  - {field: C3, method: self_transport,      window: [800.0, 2000.0], label: win}
+  - {field: C3, method: round_robin}
+  - {field: C3, method: fifo}
+  - {field: C3, method: nearest_neighbor}
+  - {field: C3, method: wait_aware}
+  - {field: C3, method: predictive}
+  - {field: C3, method: predictive_adaptive}
+  - {field: C3, method: predictive_oracle}
+  - {field: C3, method: wait_aware_reject}
+  - {field: C3, method: self_transport}
+  - {field: C4, method: round_robin,         window: [800.0, 2000.0], label: win}
+  - {field: C4, method: fifo,                window: [800.0, 2000.0], label: win}
+  - {field: C4, method: nearest_neighbor,    window: [800.0, 2000.0], label: win}
+  - {field: C4, method: wait_aware,          window: [800.0, 2000.0], label: win}
+  - {field: C4, method: predictive,          window: [800.0, 2000.0], label: win}
+  - {field: C4, method: predictive_adaptive, window: [800.0, 2000.0], label: win}
+  - {field: C4, method: predictive_oracle,   window: [800.0, 2000.0], label: win}
+  - {field: C4, method: wait_aware_reject,   window: [800.0, 2000.0], label: win}
+  - {field: C4, method: self_transport,      window: [800.0, 2000.0], label: win}
+  - {field: C4, method: round_robin}
+  - {field: C4, method: fifo}
+  - {field: C4, method: nearest_neighbor}
+  - {field: C4, method: wait_aware}
+  - {field: C4, method: predictive}
+  - {field: C4, method: predictive_adaptive}
+  - {field: C4, method: predictive_oracle}
+  - {field: C4, method: wait_aware_reject}
+  - {field: C4, method: self_transport}

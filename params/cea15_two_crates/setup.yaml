@@ -1,0 +1,54 @@
+# cea15 F18（15-10）— 10 kg の箱を、自分で運ぶ時に 2 箱まとめて運ぶ。計画 CEA/experiments/projects/15-sim-fixes/F18-two-crate-carry.md。
+#   区画・基準のロボットと作業者・配車・ばらつきは cea20（params/cea20_stack_height/setup.yaml）と同じ値。
+#   違うのは、掃引を two_crates.cases の 4 つで組むこと（箱の種類・自分で運ぶ時に持つ箱の数・運び方・仕立て・台数・積載）。
+#   下の trainings・methods・kappa・crate・picker の値は基準で、cases が掃引ごとに差し替える。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # robots は cases の robots で上書きする（ここの値は使わない）
+  - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: M3, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3}
+
+kappa:
+  levels: [1]                                  # 積載 κ [箱]。cases の kappa で差し替える
+  robots: [1]                                  # 台数 R [台]。cases の robots で差し替える
+
+# 拠点で降ろす時間は 1 箱 10 s（cea20 と同じ）
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 摘む速さ 3.5 箱/h は、下の crate（20 kg の箱）での値。箱の種類ごとに、kg/h を変えずに 箱/h を差し替える。
+#   self_carry_crates（自分で運ぶ時に 1 回に持つ箱の数）は 1 が基準。cases の carry で差し替える
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, self_carry_crates: 1}
+crate: {capacity: 20.0}                        # kg  基準の箱。箱の種類ごとに差し替える
+# 見積りは配車の決まりを先へたどる先読み、配車は満杯になった順（cea20 と同じ）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [overhead, vsp]                     # cases の trainings で差し替える
+methods: [self_transport, predictive_adaptive_reject]   # cases の method で差し替える
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 摘む手の速さの個人差（変動係数）
+
+two_crates:
+  crates: {kg10: 10.0, kg20: 20.0}             # 箱の種類 → 1 箱に入れる量 [kg]
+  # 掃引（試行 = 積載 × 台数 × 区画 2 × 仕立て × 反復 2）。自分で運ぶだけ 3 × 8 = 24、History-gate 5 × 3 × 2 × 1 × 2 = 60。計 84。
+  #   History-gate の積載 1・2・4・8・16 箱と台数 1・2・4 台は、cea20 の 10 kg の箱の水準と同じ。
+  #   自分で運ぶだけはロボットを使わない（台数 1・積載 1 は、世界を組むための値）。
+  cases:
+    - {name: self_kg20_x1, method: self_transport,             crate: kg20, carry: 1, trainings: [overhead, vsp], robots: [1],       kappa: [1]}
+    - {name: self_kg10_x1, method: self_transport,             crate: kg10, carry: 1, trainings: [overhead, vsp], robots: [1],       kappa: [1]}
+    - {name: self_kg10_x2, method: self_transport,             crate: kg10, carry: 2, trainings: [overhead, vsp], robots: [1],       kappa: [1]}
+    - {name: gate_kg10_x2, method: predictive_adaptive_reject, crate: kg10, carry: 2, trainings: [overhead],      robots: [1, 2, 4], kappa: [1, 2, 4, 8, 16]}
+
+output_formats:                                # 実行スクリプトが読むのは meta_json だけ（図・動画は作らない）
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}
