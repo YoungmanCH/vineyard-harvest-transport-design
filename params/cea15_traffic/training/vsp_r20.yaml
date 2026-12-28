@@ -1,0 +1,11 @@
+---
+# 垣根（VSP・両面）・畝間 2.0 m（cea15_traffic）— 日本の垣根の畝間。収穫の単位は面（畝の左と右）。
+name: vsp_r20
+topology: vsp
+crop_yield: 1.3                      # kg/m^2  反収（0122 Palliotti の約 13 t/ha）
+row_spacing: 2.0                     # m  畝間 → 畝の数 = ⌊幅 ÷ 2.0⌋（S1 は 30 畝、M3 は 50 畝）
+vine_spacing: 1.5                    # m  株間 → 1 面の株の数 = ⌊畝の長さ ÷ 1.5⌋
+face_offset: 0.2                     # m  面の位置 = 畝の中心 ± 0.2
+bunch_mass: 0.5                      # kg  1 房の目安（1 面の 1 株の房の数 = その量 ÷ 0.5 の四捨五入）
+canopy: {width: 0.3, length: 1.5}    # m  樹冠（壁）の幅 × 長さ。混雑では、幅の半分 0.15 m を樹冠の面として、人の端を数える
+source: 0129 Del Zozzo–Poni（VSP=hedgerow）/ 0122 Palliotti

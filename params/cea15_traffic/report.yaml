@@ -1,0 +1,35 @@
+---
+# report.yaml（cea15_traffic）— 何を出力するか。列名は記録のフィールド名（TrafficRun・TrafficCell:
+#   run_cea15_traffic.py、KappaRun: src/experiment/kappa_sweep.py、KappaCellAgg: src/analysis/kappa.py）。
+#   頭の 2 列が、機体（none = 混雑なし、w038・w060・w132 = 全幅 0.38・0.60・1.32 m の機体）と箱の種類（kg10・kg20）。
+#   その後ろは cea08 と同じ列。runs の最後の 27 列が混雑の記録（混雑なしの行は、どれも 0）。
+#   cells（反復の平均）は cea08 と同じ列だけ（混雑の列は runs.csv から読む）。図と動画は作らない。
+
+columns:
+  runs:  [body, crate,
+          cond, training, mode, v, u, method, kappa, N, R, rep, seed,
+          makespan_s, harvest_end_s, wait_s, mean_wait_s, max_wait_s, p95_wait_s, eff,
+          total_crates, n_exchanges, n_self, n_ground,
+          dwell_mean_s, dwell_p95_s, dwell_max_s, ground_mean_s, ground_peak, out_peak,
+          n_tours, n_tours_1, n_tours_2, n_tours_3p, n_next_full, n_next_early, n_next_depot,
+          waiting_at_next, due_at_next, util, robot_travel_m, delivered_kg,
+          # cea15 記録（15-2）
+          picker_travel_m, picker_walk_free_m, picker_walk_carry_m, picker_walk_return_m,
+          picker_travel_p_max_m, move_per_picker_s, carry_per_picker_s, carry_out_per_picker_s,
+          carry_back_per_picker_s, idle_per_picker_s, exchange_per_picker_s, handed_kg, dropped_kg, self_kg,
+          self_kg_m, self_kg_m_p_max, wait_robot_s, wait_self_s, n_self_waited, wait_end_s, n_wait_end, robot_travel_empty_m,
+          robot_travel_loaded_m, robot_wait_empty_s, robot_wait_loaded_s, n_tours_3, n_tours_4, n_tours_5,
+          n_tours_6p, n_tours_full, n_recalled, full_out_peak,
+          # cea15 混雑（15-4）
+          vehicle_width_m, vehicle_length_m, one_lane, aisle_wait_s, n_aisle_waits, person_wait_s,
+          n_person_waits, vehicle_wait_s, n_vehicle_waits, depot_wait_s, n_depot_waits, n_yield,
+          yield_per_picker_s, person_block_per_picker_s, n_person_blocks, n_step_back,
+          make_way_per_picker_s, n_forced, n_forced_crate, n_detour, n_retreat, n_retreat_served,
+          n_drop_shift, drop_shift_m, n_drop_nowhere,
+          max_in_segment, stalled]
+  cells: [body, crate,
+          cond, training, mode, v, u, method, kappa, N, R, n_reps,
+          makespan_h, harvest_end_h, tail_min, mean_wait_s, max_wait_s, eff, self_share,
+          dwell_mean_min, dwell_p95_min, dwell_max_min, ground_mean_min, ground_peak, out_peak,
+          crates_per_tour, tours_1_share, tours_2_share, tours_3p_share, robot_travel_per_crate_m,
+          next_full_share, next_early_share, next_depot_share, waiting_at_next, due_at_next]
