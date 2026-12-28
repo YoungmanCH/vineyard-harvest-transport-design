@@ -20,8 +20,15 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.14.
 ```bash
 uv sync
 uv run python quickstart.py     # one small field: simulator and model side by side
+uv run python -m app            # control screen in your browser (http://127.0.0.1:8765/, this computer only)
 uv run pytest                   # tests (takes several minutes)
 ```
+
+### Control screen / 操作画面
+
+`python -m app` opens a page where the field, crew, transport means, fees and limits are set on screen or read from a YAML file. The mathematical model answers at once; the simulator runs on request, and designs can be compared and saved as CSV. The page is in Japanese and sends nothing outside your computer.
+
+画面で圃場、作業者、運搬手段、料金、守る線を決めると、数理モデルの値がすぐに出ます。同じ条件でシミュレーションを動かし、設計を並べて比べ、csv に保存できます。条件は yaml で読み書きできます。計算は手元の PC の中だけで行います。
 
 ## Layout
 
@@ -30,12 +37,14 @@ uv run pytest                   # tests (takes several minutes)
 | `src/sim_rt/` | The simulator: 0.5 s time steps, movement of people and machines, dispatching, congestion |
 | `src/domain/`, `src/config/`, `params/` | Field geometry, conditions and their YAML settings |
 | `src/sim/`, `src/dispatchers/` | Earlier event-based engine; parts of it are still used by the main simulator |
+| `app/` | Control screen (standard-library web server, no extra packages) |
 | `model/model.py` | The mathematical model and its four coefficients |
 | `model/score*.py`, `model/fixed*.json`, `model/picks*.json` | Validation procedure, with checksums recorded before the validation data were opened |
 | `run_final_a.py`, `run_final_extra.py` | Experiments 1–5 |
 | `run_final_b.py`, `pick6.py`, `choose_k.py` | Experiments 6–7: selection and evaluation of designs with congestion |
 | `run_cea*.py` | Settings shared by the experiments above |
 | `figures_data/` | Data behind the figures |
+| `tests/` | Tests |
 
 ## Scope / 使える範囲
 
