@@ -42,7 +42,7 @@ uv run pytest                   # all tests (more than an hour; run files side b
 | `model/model.py` | The mathematical model and its four coefficients |
 | `model/score*.py`, `model/fixed*.json`, `model/picks*.json` | Validation procedure, with checksums recorded before the validation data were opened |
 | `run_final_a.py`, `run_final_extra.py` | Experiments 1–5 |
-| `run_final_b.py`, `pick6.py`, `choose_k.py` | Experiments 6–7: selection and evaluation of designs with congestion |
+| `run_final_b.py`, `pick6.py`, `choose_k.py` | Experiments 6–7: selection and evaluation of designs with congestion. The main cost form rents the machines for the harvest season and treats the hand cart as already owned (0 yen); the purchase prices in `pick6.py` belong to the earlier purchase form, kept for reproducibility |
 | `run_cea*.py` | Settings shared by the experiments above |
 | `figures_data/` | Data behind the figures |
 | `tests/` | Tests of the simulator and the control screen. Tests of parts that are not in this repository are skipped (`tests/conftest.py`) |
