@@ -1,0 +1,119 @@
+# cea14_cart_transport — 乗り物で運ぶ（運搬専任の人が 1 台を運転する）。計画 CEA/experiments/projects/14-cart-transport/plan.md。
+#   区画・作業者・配車・ばらつきは cea15_traffic（params/cea15_traffic/setup.yaml）と同じ値。枕地の幅だけ 5 m（§3.0）。
+#   違うのは、cart: の水準の行で組むこと。行ごとに、回すスクリプトが traffic:・haul:・積載・時間・速さを組む
+#   （run_cea14_cart_transport.level_setup）。part: self の行は、混雑も 14 も書かない世界で、自分で運ぶだけ。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # 乗り物は 1 台（robots は 1 で上書きする）
+  - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: M3, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 1}
+
+kappa:
+  levels: [1]                                  # 積載 κ [箱]。行の機体と箱の種類で差し替える
+  robots: [1]                                  # 台数 R [台]。いつも 1
+
+# 載せる・積む時間（ground_load_time）・拠点で 1 箱を降ろす時間（unload_time_per_crate）・C の積み替え（unload_time）は、
+#   行の load・unload・transfer で差し替える
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# harvest_rate は 20 kg の箱で 3.5 箱/h（70 kg/h）。行の箱の種類に合わせて、kg/h を変えずに箱/h を差し替える
+picker: {harvest_rate: 3.5, walk_speed_mean: 0.79, walk_speed_cv: 0.0, carry_speed_factor: 1.0, self_unload_time: 10.0, request_delay: 0.0, drop_time: 10.0}
+crate: {capacity: 20.0}                        # 摘む速さの基準の箱
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+trainings: [vsp_r25, overhead, vsp_r20]        # 垣根 2.5 m・棚 4 m・垣根 2.0 m。値は training/<名前>.yaml
+methods: [haul, self_transport]                # 乗り物で運ぶ（A・B・C）・自分で運ぶだけ（part: self）
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s。行の speed で差し替える
+u_levels: [0.10]                               # 摘む速さの個人差（変動係数）
+
+cart:
+  crates:                                      # 15-4 と同じ箱（§3.2）
+    kg10: {capacity: 10.0, length: 0.450, width: 0.345, height: 0.240}   # 三甲 サンテナー B#29
+    kg20: {capacity: 20.0, length: 0.521, width: 0.364, height: 0.305}   # 三甲 サンテナー B#50
+  bodies:                                      # 全幅・全長 [m]・回り方・荷台の床の高さ [m]・積める数 κ・段の数（§3.2）
+    k5:  {width: 1.03,  length: 1.95,  turn: in_place,                   bed_height: 0.45, kappa: {kg10: 10, kg20: 5},  tiers: {kg10: 2, kg20: 1}}   # ヤンマー MC110（その場で回るは仮定値）
+    k10: {width: 1.15,  length: 2.99,  turn: radius, turn_radius: 3.6, bed_height: 0.59, kappa: {kg10: 20, kg20: 10}, tiers: {kg10: 2, kg20: 2}}   # ヤンマー FG190S（半径は仮定値）
+    k17: {width: 1.475, length: 3.395, turn: radius, turn_radius: 3.6, bed_height: 0.65, kappa: {kg10: 34, kg20: 17}, tiers: {kg10: 2, kg20: 2}}   # スズキ キャリイ DA16T
+    C:   {width: 1.70,  length: 4.27,  turn: radius, turn_radius: 4.4,                   kappa: {kg20: 100},           tiers: {kg20: 1}}            # トラクター + ゴンドラ Pequea G400（半径は仮定値。段に積まない）
+  common:                                      # 15-4 の passing.common と同じ値。枕地の幅だけ 5 m
+    person: {work_width: 0.6, yield_width: 0.25, yield_time: 5.0}
+    side_margin: 0.3
+    pass_gap: 0.5
+    person_gap: 0.5
+    headland_width: 5.0                        # m  現場（ユーザー 2026-12-17「5〜6 m くらい」）
+    depot_spots: 1
+    person_time_weight: 1.0
+  clearance: 1.60                              # m  棚の房の下の空き（20 と同じ値）
+  base:                                        # 部分ごとの基準（§3.1 の太字）
+    A:    {body: k5, speed: 0.5, load: 10.0, unload: 10.0, reposition_m: 10.0}
+    B:    {body: k5, speed: 0.5, load: 10.0, unload: 10.0, cross: 10.0, reposition_m: 10.0}
+    C:    {body: C,  speed: 0.5, load: 10.0, transfer: 600.0, cross: 10.0, reposition_m: 3.0}   # load は容器を空ける時間
+    self: {}
+  # 水準の行（試行 = 仕立て × 箱 × 区画 2 × 反復 2）。split: build は作る用、check は検証用（§3.3）
+  levels:
+    # A: 垣根 2.5 m 13（作る用 9・検証用 4）・棚 7・垣根 2.0 m 2。箱 2 → (13 + 7 + 2) × 2 × 4 = 176
+    - {name: A_base,      part: A, split: build, trainings: [vsp_r25, overhead, vsp_r20], crates: [kg10, kg20]}
+    - {name: A_k10,       part: A, split: build, trainings: [vsp_r25, vsp_r20], crates: [kg10, kg20], set: {body: k10}}
+    - {name: A_k17,       part: A, split: build, trainings: [vsp_r25],          crates: [kg10, kg20], set: {body: k17}}
+    - {name: A_v08,       part: A, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {speed: 0.8}}
+    - {name: A_v14,       part: A, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {speed: 1.4}}
+    - {name: A_load5,     part: A, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {load: 5.0}}
+    - {name: A_load20,    part: A, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {load: 20.0}}
+    - {name: A_unload5,   part: A, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {unload: 5.0}}
+    - {name: A_unload20,  part: A, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {unload: 20.0}}
+    - {name: A_k10_v08,   part: A, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k10, speed: 0.8}}
+    - {name: A_k10_v14,   part: A, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k10, speed: 1.4}}
+    - {name: A_k17_v08,   part: A, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k17, speed: 0.8}}
+    - {name: A_k17_v14,   part: A, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k17, speed: 1.4}}
+    # B: 垣根 2.5 m 15（作る用 11・検証用 4）・棚 7・垣根 2.0 m 2。箱 2 → (15 + 7 + 2) × 2 × 4 = 192
+    - {name: B_base,      part: B, split: build, trainings: [vsp_r25, overhead, vsp_r20], crates: [kg10, kg20]}
+    - {name: B_k10,       part: B, split: build, trainings: [vsp_r25, vsp_r20], crates: [kg10, kg20], set: {body: k10}}
+    - {name: B_k17,       part: B, split: build, trainings: [vsp_r25],          crates: [kg10, kg20], set: {body: k17}}
+    - {name: B_v08,       part: B, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {speed: 0.8}}
+    - {name: B_v14,       part: B, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {speed: 1.4}}
+    - {name: B_load5,     part: B, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {load: 5.0}}
+    - {name: B_load20,    part: B, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {load: 20.0}}
+    - {name: B_unload5,   part: B, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {unload: 5.0}}
+    - {name: B_unload20,  part: B, split: build, trainings: [vsp_r25, overhead], crates: [kg10, kg20], set: {unload: 20.0}}
+    - {name: B_cross5,    part: B, split: build, trainings: [vsp_r25], crates: [kg10, kg20], set: {cross: 5.0}}
+    - {name: B_cross20,   part: B, split: build, trainings: [vsp_r25], crates: [kg10, kg20], set: {cross: 20.0}}
+    - {name: B_k10_v08,   part: B, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k10, speed: 0.8}}
+    - {name: B_k10_v14,   part: B, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k10, speed: 1.4}}
+    - {name: B_k17_v08,   part: B, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k17, speed: 0.8}}
+    - {name: B_k17_v14,   part: B, split: check, trainings: [vsp_r25], crates: [kg10, kg20], set: {body: k17, speed: 1.4}}
+    # C: 垣根 2.5 m 17（作る用 9・検証用 8）。20 kg だけ → 17 × 1 × 4 = 68
+    - {name: C_base,      part: C, split: build, trainings: [vsp_r25], crates: [kg20]}
+    - {name: C_v08,       part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {speed: 0.8}}
+    - {name: C_v14,       part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {speed: 1.4}}
+    - {name: C_empty5,    part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {load: 5.0}}
+    - {name: C_empty20,   part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {load: 20.0}}
+    - {name: C_tr300,     part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {transfer: 300.0}}
+    - {name: C_tr1200,    part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {transfer: 1200.0}}
+    - {name: C_cross5,    part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {cross: 5.0}}
+    - {name: C_cross20,   part: C, split: build, trainings: [vsp_r25], crates: [kg20], set: {cross: 20.0}}
+    - {name: C_v08_e5_t300,   part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 0.8, load: 5.0,  transfer: 300.0}}
+    - {name: C_v08_e5_t1200,  part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 0.8, load: 5.0,  transfer: 1200.0}}
+    - {name: C_v08_e20_t300,  part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 0.8, load: 20.0, transfer: 300.0}}
+    - {name: C_v08_e20_t1200, part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 0.8, load: 20.0, transfer: 1200.0}}
+    - {name: C_v14_e5_t300,   part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 1.4, load: 5.0,  transfer: 300.0}}
+    - {name: C_v14_e5_t1200,  part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 1.4, load: 5.0,  transfer: 1200.0}}
+    - {name: C_v14_e20_t300,  part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 1.4, load: 20.0, transfer: 300.0}}
+    - {name: C_v14_e20_t1200, part: C, split: check, trainings: [vsp_r25], crates: [kg20], set: {speed: 1.4, load: 20.0, transfer: 1200.0}}
+    # 自分で運ぶだけ・垣根 2.0 m（比べる相手の足りない分。§3.4）: 1 × 2 × 4 = 8
+    - {name: self_r20,    part: self, split: build, trainings: [vsp_r20], crates: [kg10, kg20]}
+    # 計 176 + 192 + 68 + 8 = 444
+
+output_formats:                                # 実行スクリプトが読むのは meta_json だけ
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

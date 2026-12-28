@@ -1,0 +1,13 @@
+root = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+# params/ の YAML は手書き設定（コメント・キー順に意味あり）。
+# エディタの自動整形（特に "sort keys"）を切ること＝コメント剥ぎ・重複キー化を防ぐ（計画書 §7.H）。
+# loader は重複キーを error にするので事故は load 時に検知できるが、整形自体を止めるのが本筋。
+[params/**.yaml]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false

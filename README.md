@@ -1,0 +1,48 @@
+# vineyard-harvest-transport-design
+
+Simulator and mathematical model for the integrated design of harvest and transport work systems, and of levels of mechanisation and automation, in hand-harvested vineyards.
+
+手収穫の葡萄園を対象に、収穫と運搬の作業体系と、機械化・自動化の段階を合わせて設計するためのシミュレーターと数理モデルです。
+
+> The accompanying paper is in preparation. This repository is a pre-release: contents may change and no licence has been granted yet.
+> 論文は準備中です。公開前の版で、内容は変わることがあり、ライセンスはまだ定めていません。
+
+## What it does / できること
+
+Pickers harvest along the rows, fill crates, and the crates are carried to a collection point. The simulator compares who carries them: the pickers themselves, handcarts, a driven carrier, a remotely operated carrier, a following robot, or an autonomous robot with or without a crate-handling mechanism. The *Human–Machine Load-Ratio Transport Design Model* estimates completion time, waiting, the required number of machines and the allowable rental fee without running the simulator.
+
+作業者が畝に沿って収穫し、箱に入れ、集荷拠点まで運ぶ作業を扱います。自分で運ぶ、手押しの運搬車、人が運転する運搬車、遠隔操作、追従ロボット、自律走行ロボット（荷役機構の有無）を比べられます。数理モデル「人・機械負荷比に基づく運搬設計モデル」は、シミュレーションを実行せずに、完了時間、待ち、必要台数、許容利用料金を見積もります。
+
+## Quick start
+
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.14.
+
+```bash
+uv sync
+uv run python quickstart.py     # one small field: simulator and model side by side
+uv run pytest                   # tests (takes several minutes)
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/sim_rt/` | The simulator: 0.5 s time steps, movement of people and machines, dispatching, congestion |
+| `src/domain/`, `src/config/`, `params/` | Field geometry, conditions and their YAML settings |
+| `src/sim/`, `src/dispatchers/` | Earlier event-based engine; parts of it are still used by the main simulator |
+| `model/model.py` | The mathematical model and its four coefficients |
+| `model/score*.py`, `model/fixed*.json`, `model/picks*.json` | Validation procedure, with checksums recorded before the validation data were opened |
+| `run_final_a.py`, `run_final_extra.py` | Experiments 1–5 |
+| `run_final_b.py`, `pick6.py`, `choose_k.py` | Experiments 6–7: selection and evaluation of designs with congestion |
+| `run_cea*.py` | Settings shared by the experiments above |
+| `figures_data/` | Data behind the figures |
+
+## Scope / 使える範囲
+
+The work flow is not specific to grapes: where people pick by hand along rows, fill crates and carry them to a collection point, the picking rate, crate, yield and field dimensions can be replaced by those of the crop. The results in the paper were obtained for vineyards and must be recomputed for other crops. Not every work practice can be represented. Weather, machine breakdown, charging, breaks and fatigue are not modelled.
+
+作業の流れは葡萄に固有ではなく、値を置き換えれば、畝に沿って手で収穫し箱で運ぶ作物に使えます。すべての現場の作業を表せるわけではありません。
+
+## Relation to earlier work
+
+The simulator extends the one developed for the authors' earlier conference paper.

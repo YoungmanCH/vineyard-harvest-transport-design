@@ -1,0 +1,16 @@
+{
+ "time": "2026-12-28 08:36:57",
+ "coef": {
+  "gamma": 0.84,
+  "theta": 4.9,
+  "eta": 1.9,
+  "beta": 7.3
+ },
+ "sha256": {
+  "model.py": "6336a4b170d186aed9096629299e07b33af59262a441ded1bcd9f903cae2dbfc",
+  "score.py": "1bdfa03a3ad6e24a00f207e10faa7fb93682380d283004a741a4dc592f4fd2a9",
+  "score_lease.py": "5a86af79bc45cb35d69213685b4d07cf8c012d102a7404bfc4c7cfb3a9a903b1",
+  "picks_lease.json": "f8eb988dfe5de1830f14c607896e6124075b476c6758eebc4bea13dcc4e50825"
+ },
+ "note": "借りる形の採点。check で始まる表の中身を開く前に固定。式・係数・合格の線は fixed.json と同じ。費用の形だけが違う"
+}

@@ -1,0 +1,15 @@
+{
+ "time": "2026-12-28 02:05:12",
+ "coef": {
+  "gamma": 0.84,
+  "theta": 4.9,
+  "eta": 1.9,
+  "beta": 7.3
+ },
+ "sha256": {
+  "model.py": "6336a4b170d186aed9096629299e07b33af59262a441ded1bcd9f903cae2dbfc",
+  "score.py": "1bdfa03a3ad6e24a00f207e10faa7fb93682380d283004a741a4dc592f4fd2a9",
+  "picks.json": "03a07b5cd58a117b285bbff9d22834a1970f8dad128dc8882c964e7bccb43b6d"
+ },
+ "note": "check で始まる表を開く前に固定。式・線は以後変えない"
+}

@@ -1,0 +1,65 @@
+---
+# cea12 — 終盤の手伝いと、畝間を振る。計画 CEA/experiments/projects/12-help-harvest/plan.md。
+#   区画・台数・物理・割当・ばらつきは cea08（params/cea08_field_inputs/setup.yaml）と同じ値。
+#   違うのは、手伝いの水準（help_sweep:。なし・あり）、手伝いの下限（picker.help）、仕立て（基準の 2 つと、
+#   畝間の水準ごとに 1 つ。training/ の 8 個）。畝間の水準は、手伝いありだけで回す。
+#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+
+conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
+  - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
+  - {name: M3, scale: 中,   width: 100.0, length: 100.0, pickers: 5, robots: 3}
+
+kappa:
+  levels: [1, 5]                               # 積載 κ [箱]
+  robots: [1, 2, 3]                            # 台数 R [台]。区画ごとに全部を回す
+
+# 畝の箱を積む時間（ground_load_time）は置き運用だけが読む。人との交換（exchange_time）は History-gate だけが読む
+robot: {exchange_time: 10.0, unload_time: 0.0, unload_time_per_crate: 10.0, ground_load_time: 10.0, pickup_radius: 2.0, initial_status: waiting_at_depot}
+# 箱を置いて空箱を取る時間（drop_time）は置き運用だけが読む。自分で運んで降ろす時間（self_unload_time）は History-gate だけが読む。
+#   help は手伝いの下限（3 つとも仮の値）。手伝いの入り切り（help.enabled）はここに書かない（help_sweep が決める）
+picker:
+  harvest_rate: 3.5
+  walk_speed_mean: 0.79
+  walk_speed_cv: 0.0
+  carry_speed_factor: 1.0
+  self_unload_time: 10.0
+  request_delay: 0.0
+  drop_time: 10.0
+  help:
+    min_share_kg: 0.5                          # kg  取り分の下限（1 房の目安）
+    min_share_vines: 1.0                       # 本  取り分の下限（株 1 本分。垣根は 1 面の分）
+    min_pick_to_walk: 1.0                      # -   取り分を摘む時間 ÷ そこまで歩く時間の下限
+crate: {capacity: 20.0}
+# cea03・cea08 と同じ値。cea07 とは 2 台め（second_robot）だけが違う（置き運用の配車は読まない）
+dispatch: {wait_aware_dwell_weight: 1.0, gate_estimate: rollout, full_order: fifo, early: path, second_robot: true}
+breaks: {enabled: false, work_block: 12600.0, break_dur: 3600.0}
+
+# 仕立て = 棚（横切る）と垣根 × 畝間の水準。名前の後ろが畝間（なし = 基準の 棚 4.0 m・垣根 2.5 m、
+#   r25 = 2.5 m、r30 = 3.0 m、r60 = 6.0 m、r20 = 2.0 m、r35 = 3.5 m）。水準ごとの値は training/<名前>.yaml
+trainings: [overhead, vsp, overhead_r25, overhead_r30, overhead_r60, vsp_r20, vsp_r30, vsp_r35]
+methods: [predictive_adaptive_reject, ground_oldest]   # History-gate（待ちが長ければ自分で運ぶ）・置き運用
+harvest_modes: [adjacent]
+
+base_speed: 0.5
+robot_speed_levels: [0.5]                      # m/s
+u_levels: [0.10]                               # 収穫速度の変動係数
+
+help_sweep:
+  levels:
+    # 手伝いなし: 基準の畝間だけ（今ある結果と同じ動き。手伝いありと比べる相手）
+    - {name: "off", enabled: false, trainings: [overhead, vsp]}
+    # 手伝いあり: 基準の畝間と、畝間の水準
+    - {name: "on", enabled: true,
+       trainings: [overhead, vsp, overhead_r25, overhead_r30, overhead_r60, vsp_r20, vsp_r30, vsp_r35]}
+
+output_formats:                                # 12 の実行スクリプトが読むのは meta_json だけ（図・動画は作らない）
+  raw_csv: false
+  summary_csv: true
+  summary_txt: false
+  figures_png: false
+  meta_json: true
+  trace: false
+  tables: false
+  ci_csv: false
+
+rt: {dt: 0.5, max_time: 10000000, seed: 0, n_reps: 2}

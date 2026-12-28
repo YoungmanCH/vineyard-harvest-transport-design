@@ -1,0 +1,21 @@
+[project]
+name = "vineyard-harvest-transport-design"
+version = "0.1.0"
+description = "Simulator and mathematical model for the integrated design of harvest and transport work systems in hand-harvested vineyards"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib>=3.10.9",
+    "networkx>=3.6.1",
+    "numpy>=2.4.6",
+    "pandas>=3.0.3",
+    "pydantic>=2.13.4",
+    "pyyaml>=6.0.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.0.3"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
