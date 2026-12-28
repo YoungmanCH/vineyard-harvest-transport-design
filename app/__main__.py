@@ -3,20 +3,23 @@ import argparse
 import signal
 import webbrowser
 
+from .text import msg, say, terminal_lang
+
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="手収穫の葡萄畑の、収穫と運搬の設計の操作画面（この PC だけで開けます）")
+    lang = terminal_lang()
+    ap = argparse.ArgumentParser(prog="python -m app", description=say(msg("cli.about"), lang))
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--no-open", action="store_true", help="ブラウザを自動で開かない")
+    ap.add_argument("--no-open", action="store_true", help=say(msg("cli.no_open"), lang))
     a = ap.parse_args()
     from .server import Server
     try:
         server = Server(a.port)
     except OSError:
-        raise SystemExit(f"ポート {a.port} は使えません。--port で別の番号を指定してください") from None
+        raise SystemExit(say(msg("cli.port_used", port=a.port), lang)) from None
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt))
     url = f"http://127.0.0.1:{server.server_port}/"
-    print(f"操作画面: {url}   （止める時は Ctrl+C）", flush=True)
+    print(say(msg("cli.ready", url=url), lang), flush=True)
     if not a.no_open:
         webbrowser.open(url)
     try:

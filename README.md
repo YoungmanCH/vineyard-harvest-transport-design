@@ -26,9 +26,9 @@ uv run pytest                   # tests (takes several minutes)
 
 ### Control screen / 操作画面
 
-`python -m app` opens a page where the field, crew, transport means, fees and limits are set on screen or read from a YAML file. The mathematical model answers at once; the simulator runs on request, and designs can be compared and saved as CSV. The page is in Japanese and sends nothing outside your computer.
+`python -m app` opens a page where the field, crew, transport means, fees and limits are set on screen or read from a YAML file. The mathematical model answers at once; the simulator runs on request, and designs can be compared and saved as CSV. The page is available in English and Japanese (switch at the top right) and sends nothing outside your computer. To add a language, add a column to `app/static/text.json`.
 
-画面で圃場、作業者、運搬手段、料金、守る線を決めると、数理モデルの値がすぐに出ます。同じ条件でシミュレーションを動かし、設計を並べて比べ、csv に保存できます。条件は yaml で読み書きできます。計算は手元の PC の中だけで行います。
+画面で圃場、作業者、運搬手段、料金、守る線を決めると、数理モデルの値がすぐに出ます。同じ条件でシミュレーションを動かし、設計を並べて比べ、csv に保存できます。条件は yaml で読み書きできます。計算は手元の PC の中だけで行います。画面の右上で日本語と英語を切り替えられ、`app/static/text.json` に列を足せばほかの言葉も加えられます。
 
 ## Layout
 

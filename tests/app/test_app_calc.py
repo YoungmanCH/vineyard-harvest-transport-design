@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from app import calc, spec as S
+from app.text import say
 import model as M
 import pick6 as P
 import run_final_a as A
@@ -13,6 +14,10 @@ import run_final_a as A
 
 def _s(**kw):
     return S.parse(kw)
+
+
+def _ja(reasons):
+    return " / ".join(say(m, "ja") for m in reasons)
 
 
 def _valid(way, training, depot):
@@ -76,7 +81,7 @@ def test_rival_is_cheapest_that_keeps_the_lines():
 
 
 def test_no_machine_count_or_rival():
-    assert "台数が無い" in calc.evaluate(_s(way="mech", due_h=1))["fee"]["why"]
+    assert calc.evaluate(_s(way="mech", due_h=1))["fee"]["why"]["code"] == "fee.no_need"
     assert calc.rival(_s(due_h=1)) is None
 
 
@@ -86,7 +91,7 @@ def test_no_machine_count_or_rival():
     (dict(way="cart_wait", depot="move", W=200, H=100), "隅に固定")])
 def test_blocked_combinations_give_reasons(kw, word):
     g = calc.evaluate(_s(**kw))
-    assert any(word in t for t in g["blockers"]) and "hours" not in g
+    assert word in _ja(g["blockers"]) and "hours" not in g
 
 
 @pytest.mark.parametrize("kw,word", [
@@ -95,7 +100,7 @@ def test_blocked_combinations_give_reasons(kw, word):
 def test_bad_values_give_reasons(kw, word):
     with pytest.raises(S.BadInput) as e:
         _s(**kw)
-    assert word in str(e.value)
+    assert word in _ja(e.value.reasons)
 
 
 def test_ranges():
@@ -103,7 +108,7 @@ def test_ranges():
     assert len(calc.evaluate(_s(rate=9, H=200))["out_of_fit"]) == 2
     assert calc.evaluate(_s(way="self1", speed=2))["out_of_fit"] == []            # 使わない欄は数えない
     g = calc.evaluate(_s(W=20, N=10))                                             # 畝 5 本に 10 人
-    assert not g["inside"] and "単位の数（5）" in g["outside_why"][0]
+    assert not g["inside"] and "単位の数（5）" in _ja(g["outside_why"])
 
 
 @pytest.mark.parametrize("way", S.WAYS)
@@ -118,12 +123,12 @@ def test_yaml_round_trip(way):
 def test_broken_yaml(text, word):
     with pytest.raises(S.BadInput) as e:
         S.from_yaml(text)
-    assert word in str(e.value)
+    assert word in _ja(e.value.reasons)
 
 
 def test_yaml_missing_items_are_reported():
     s, missing = S.from_yaml("field: {W: 80}")
-    assert s.W == 80 and s.H == 50 and "畝の長さ" in missing and "区画の幅" not in missing
+    assert s.W == 80 and s.H == 50 and "H" in missing and "W" not in missing
 
 
 def test_designs_match_the_core_table():

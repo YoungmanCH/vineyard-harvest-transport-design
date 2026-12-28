@@ -3,10 +3,38 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 import sys
 import time
 
 from . import ROOT
+from .text import msg
+
+
+CORE = (      # この画面の条件で、芯（src/）が返しうる誤りの文 → text.json の番号。芯は変えないので、文の形で見分ける
+    ("core.no_fit", r"^幅 (?P<w>[\d.]+) m・長さ (?P<l>[\d.]+) m のロボットは、通路（畝間 (?P<s>[\d.]+) m）に入れないか、枕地 (?P<h>[\d.]+) m"),
+    ("core.headland", r"^枕地（幅 (?P<h>[\d.]+) m）で 2 台がすれ違えない"),
+    ("core.overhead", r"^棚の下で 2 台がすれ違えない"),
+    ("core.crate", r"幅 (?P<w>[\d.]+) m のロボットは地面の箱 1 つの横も通れない"),
+    ("core.handcart_fit", r"^幅 (?P<w>[\d.]+) m の手押し運搬車は、畝間 (?P<s>[\d.]+) m に入れない"),
+    ("core.stack", r"^棚の下で、箱を積んだ高さ (?P<h>[\d.]+) m が.*房の下の空き (?P<c>[\d.]+) m を超える"),
+    ("core.walk", r"^房の間の歩き (?P<a>[\d.]+) s/箱 が 3600/p̂ = (?P<b>-?[\d.]+) s/箱 以上"),
+)
+
+
+class Stop(RuntimeError):
+    """最後まで回らなかった。引数は msg。"""
+
+
+def core_reason(e: Exception) -> dict:
+    """例外 → 画面に出す理由。知らない文は、原文のまま。手元の絶対パスは出さない。"""
+    if isinstance(e, Stop):
+        return e.args[0]
+    text = str(e) or type(e).__name__
+    for code, form in CORE:
+        if m := re.search(form, text):
+            return msg(code, **m.groupdict())
+    return msg("core.other", text=text.replace(str(ROOT), ".")[:500])
 
 
 class Progress:
@@ -63,9 +91,9 @@ def simulate(s, say=None) -> dict:
                      u=v.u, seed=seed, say=say)
     total = sum(b.mass for unit in w.board.units for b in unit.bunches)
     if m.stalled:
-        raise RuntimeError("乗り物の詰まりで、途中で打ち切りました")
+        raise Stop(msg("error.stalled"))
     if not engine.done(w) or abs(m.delivered_kg - total) >= 1e-6:
-        raise RuntimeError("全部の量が拠点に届く前に終わりました")
+        raise Stop(msg("error.undelivered"))
     raw = {**dataclasses.asdict(f), **dataclasses.asdict(d), **dataclasses.asdict(v), "seed": seed, **dataclasses.asdict(m)}
     row = P.of_record(raw)
     if v.u == A.U:
@@ -94,8 +122,8 @@ def main() -> None:
         say(calc.clean({"type": "done", "result": got, "took_s": time.monotonic() - t0}))
     except BrokenPipeError:                                # 画面のサーバーが終わった
         sys.exit(1)
-    except Exception as e:                                 # 理由を画面へ。手元の絶対パスは出さない
-        say({"type": "error", "why": f"{e or type(e).__name__}".replace(str(ROOT), ".")[:500]})
+    except Exception as e:                                 # 理由を画面へ
+        say({"type": "error", "why": core_reason(e)})
 
 
 if __name__ == "__main__":

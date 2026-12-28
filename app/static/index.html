@@ -1,60 +1,70 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>収穫と運搬の設計</title>
+<title>vineyard-harvest-transport-design</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<!-- 文は、data-t（中身）・data-t-label（読み上げの名前）・data-t-title（説明）の番号で、text.json から入れる -->
+<p id="offline" hidden>画面のサーバーにつながりません。 / The server of this page cannot be reached.</p>
 <header>
-  <h1>収穫と運搬の設計</h1>
-  <p>手収穫の葡萄畑で、だれが・何で箱を運ぶかを決めるための画面です。計算は、この PC の中だけで行います。</p>
+  <div>
+    <h1 data-t="app.title"></h1>
+    <p data-t="app.lead"></p>
+  </div>
+  <label id="lang"><span data-t="app.language"></span><select></select></label>
 </header>
 <main>
-  <section id="inputs" aria-label="条件">
+  <section id="inputs" data-t-label="head.inputs">
     <div class="bar">
-      <h2>条件</h2>
-      <button type="button" id="load">YAML を読む</button>
-      <button type="button" id="save">YAML に書く</button>
+      <h2 data-t="head.inputs"></h2>
+      <button type="button" id="load" data-t="button.load"></button>
+      <button type="button" id="save" data-t="button.save"></button>
       <input type="file" id="file" accept=".yaml,.yml" hidden>
     </div>
     <p id="fileNote" class="note" role="status" hidden></p>
-    <label class="row"><span>設計の名前</span><input id="name" type="text" maxlength="60"></label>
+    <label class="row"><span data-t="design.name"></span><input id="name" type="text" maxlength="60"></label>
     <form id="form" autocomplete="off"></form>
   </section>
   <div id="right">
-    <section aria-label="結果">
+    <section data-t-label="head.result">
       <div class="bar">
-        <h2>結果</h2>
-        <button type="button" id="run" class="main">シミュレーションを実行</button>
-        <button type="button" id="cancel" hidden>中止</button>
-        <button type="button" id="keep">比較に入れる</button>
+        <h2 data-t="head.result"></h2>
+        <button type="button" id="run" class="main" data-t-title="button.run_help"></button>
+        <button type="button" id="cancel" data-t="button.cancel" hidden></button>
+        <button type="button" id="keep" data-t="button.keep"></button>
       </div>
       <div id="messages" aria-live="polite"></div>
       <div id="progress" hidden><progress max="1" value="0"></progress><span></span></div>
-      <table id="result"><thead><tr><th>項目</th><th>数理モデル</th><th>シミュレーション</th><th>差</th></tr></thead><tbody></tbody></table>
+      <table id="result">
+        <thead><tr><th data-t="col.item"></th><th data-t="col.model"></th><th data-t="col.sim"></th><th data-t="col.diff"></th></tr></thead>
+        <tbody></tbody>
+      </table>
       <div id="fee"></div>
       <details>
-        <summary>値の読み方</summary>
+        <summary data-t="read.title"></summary>
         <ul>
-          <li>待ちの式は、機械が足りない時に、計算より長めに出る傾向があります。</li>
-          <li>1 回のシミュレーションの完了時間は、引いた収穫速度の平均で揺れます。摘む人が 8 人以下の時は、その平均で割り戻した値をモデルと比べます（元の値も出します）。費用は、割り戻した時間で計算します。</li>
-          <li>費用 = 賃金 × 人の時間 + 料金 × 台数 × 完了時間。人の時間には、運転・操作する人と、拠点で荷を降ろす人の時間が入ります。追従ロボット（人が載せる）は、全部の箱の荷降ろしを数えます。論文の採点に使った model/score.py の、式から出した費用は、この分を入れていないので、この運搬手段だけ値が違います。</li>
-          <li>許容利用料金の相手は、守る線の中にある、人力と運転する運搬車の設計のうち、数理モデルの費用が最小の物です。人数 1〜20、容器 2 つ、拠点 2 つから探します。収穫速度の個人差のための余裕は入れないので、論文で設計を選んだ結果とは、同じにならない事があります。</li>
-          <li>箱が拠点に着くまでの時間は、運搬手段によっては見積もりです。</li>
+          <li data-t="read.model"></li>
+          <li data-t="read.wait"></li>
+          <li data-t="read.fair"></li>
+          <li data-t="read.cost"></li>
+          <li data-t="read.follow"></li>
+          <li data-t="read.rival"></li>
+          <li data-t="read.dwell"></li>
         </ul>
       </details>
-      <p class="note">この版では扱わない物: 傾斜、ロボットや人が通れない所、横断用の通路、実の損失、天候、故障、充電、休憩、疲れ。</p>
+      <p class="note" data-t="read.not_covered"></p>
     </section>
-    <section aria-label="比較">
+    <section data-t-label="head.compare">
       <div class="bar">
-        <h2>比較</h2>
-        <button type="button" id="csv" disabled>csv で保存</button>
-        <button type="button" id="clear" disabled>全部外す</button>
+        <h2 data-t="head.compare"></h2>
+        <button type="button" id="csv" data-t="button.csv" disabled></button>
+        <button type="button" id="clear" data-t="button.clear" disabled></button>
       </div>
-      <p id="empty" class="note">「比較に入れる」を押すと、今の設計がここに並びます。</p>
+      <p id="empty" class="note" data-t="compare.empty"></p>
       <div id="charts"></div>
       <div class="scroll"><table id="compare" hidden><thead></thead><tbody></tbody></table></div>
     </section>

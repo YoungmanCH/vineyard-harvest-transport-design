@@ -8,6 +8,7 @@ import threading
 import uuid
 
 from . import ROOT
+from .text import msg
 
 MAX_RUN, MAX_KEEP = 2, 200
 
@@ -16,7 +17,7 @@ class Job:
     def __init__(self, raw: dict) -> None:
         self.id, self.raw = uuid.uuid4().hex, raw
         self.state, self.share, self.field_h = "waiting", 0.0, 0.0        # waiting・running・done・error・cancelled
-        self.why, self.result, self.took_s = "", None, None
+        self.why, self.result, self.took_s = None, None, None
         self.proc: subprocess.Popen | None = None
 
     def view(self) -> dict:
@@ -67,7 +68,7 @@ class Jobs:
                 if end and end["type"] == "done":
                     job.result, job.took_s, job.share, job.state = end["result"], end["took_s"], 1.0, "done"
                 else:
-                    job.why = end["why"] if end else "計算のプロセスが途中で終わりました"
+                    job.why = end["why"] if end else msg("error.process")
                     job.state = "error"
         self._next()
 

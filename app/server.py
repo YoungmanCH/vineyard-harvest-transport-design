@@ -7,6 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import ROOT, calc, spec as S
 from .jobs import Jobs
+from .text import TABLE, msg
+from .worker import core_reason
 
 STATIC = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"), "/app.js": ("app.js", "text/javascript")}
 MAX_BODY = 200_000
@@ -14,7 +16,7 @@ MAX_BODY = 200_000
 
 def meta() -> dict:
     """画面の欄を作る表。"""
-    return {"groups": S.GROUPS, "items": [dataclasses.asdict(i) for i in S.ITEMS], "spacing_fit": S.SPACING_FIT,
+    return {"languages": TABLE["languages"], "text": TABLE["text"], "groups": S.GROUPS, "items": [dataclasses.asdict(i) for i in S.ITEMS], "spacing_fit": S.SPACING_FIT,
             "defaults": S.Spec().model_dump(), "cost_keys": S.COST_KEYS}
 
 
@@ -55,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
         ok = self.headers.get("Host") in self.server.hosts and (
             origin is None or origin in {f"http://{h}" for h in self.server.hosts})
         if not ok:
-            self._json({"reasons": ["この画面からの要求ではありません"]}, 403)
+            self._json({"reasons": [msg("error.foreign")]}, 403)
         return ok
 
     def do_GET(self) -> None:
@@ -69,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.startswith("/api/sim/") and (job := self.server.jobs.all.get(self.path[9:])):
             self._json(job.view())
         else:
-            self._json({"reasons": ["見つかりません"]}, 404)
+            self._json({"reasons": [msg("error.not_found")]}, 404)
 
     def do_POST(self) -> None:
         if not self._mine():
@@ -78,17 +80,17 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length") or 0)
             if self.headers.get_content_type() != "application/json" or not 0 <= size <= MAX_BODY:
                 self.close_connection = True
-                return self._json({"reasons": ["受け取れない形か、大きすぎます"]}, 400)
+                return self._json({"reasons": [msg("error.too_big")]}, 400)
             raw = json.loads(self.rfile.read(size) or b"null")
             self._json(self._act(raw))
         except S.BadInput as e:
             self._json({"reasons": e.reasons}, 422)
         except (ValueError, RecursionError):
-            self._json({"reasons": ["読めない入力です"]}, 400)
+            self._json({"reasons": [msg("error.bad_request")]}, 400)
         except KeyError:
-            self._json({"reasons": ["見つかりません"]}, 404)
+            self._json({"reasons": [msg("error.not_found")]}, 404)
         except Exception as e:                            # 計算できない時も、画面は止めずに理由を出す
-            self._json({"reasons": [f"計算できませんでした: {e}".replace(str(ROOT), ".")[:500]]}, 500)
+            self._json({"reasons": [msg("error.failed"), core_reason(e)]}, 500)
 
     def _act(self, raw: object) -> object:
         jobs = self.server.jobs
@@ -97,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/sim":
             s = S.parse(raw)
             if why := S.blockers(s) + S.sim_blockers(s):
-                raise S.BadInput(why)
+                raise S.BadInput(*why)
             return jobs.add(s.model_dump()).view()
         if self.path.startswith("/api/sim/") and self.path.endswith("/cancel"):
             job = jobs.all[self.path[9:-7]]
@@ -107,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             return {"text": S.to_yaml(S.parse(raw))}
         if self.path == "/api/yaml/import":
             if not isinstance(raw, dict) or not isinstance(raw.get("text"), str):
-                raise S.BadInput(["YAML の文字がありません"])
+                raise S.BadInput(msg("error.no_yaml"))
             s, missing = S.from_yaml(raw["text"])
             return {"spec": s.model_dump(), "missing": missing}
         raise KeyError(self.path)

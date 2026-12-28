@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from . import spec as S
+from .text import msg
 import model as M
 import pick6 as P
 import run_final_a as A
@@ -56,7 +57,7 @@ def rival(s) -> dict | None:
             continue
         m = money(P.kinds(row.design.way)[0], row, s)
         if best is None or m["yen"] < best["yen"]:
-            best = {"way": row.design.way, "label": S.WAYS[row.design.way][2], "N": row.design.N, "crate": row.design.crate,
+            best = {"way": row.design.way, "N": row.design.N, "crate": row.design.crate,
                     "depot": row.design.depot, "hours": row.hours, "yen": m["yen"]}
     return best
 
@@ -77,27 +78,27 @@ def need(s) -> int:
 def allowed_fee(s, r_need: int) -> dict:
     """許容利用料金 =（相手の費用 − この設計の人の費用）÷（必要台数 × 完了時間）。"""
     if r_need == 0:
-        return {"yen": None, "why": "守る線を満たす台数が無いので、出せません"}
+        return {"yen": None, "why": msg("fee.no_need")}
     other = rival(s)
     if other is None:
-        return {"yen": None, "why": "比べる相手（人力・運転する運搬車）に、守る線を満たす設計がありません"}
+        return {"yen": None, "why": msg("fee.no_rival")}
     row, inside, _ = solve(S.farm(s), [dataclasses.replace(S.design(s), R=r_need)], S.var(s))[0]
     m = money(S.WAYS[s.way][1], row, s)
     return {"yen": (other["yen"] - s.wage * m["person_h"]) / m["machine_h"], "rival": other, "hours": row.hours,
-            "inside": inside, "why": ""}
+            "inside": inside, "why": None}
 
 
-def outside_why(s, row: P.Row, info: dict) -> list[str]:
+def outside_why(s, row: P.Row, info: dict) -> list[dict]:
     """適用範囲（model.inside）の外の時の、当てはまる理由。判定そのものは model.inside が行う。"""
     out, mech, body = [], row.design.way == "mech", bool(S.var(s).body)
     if row.design.N > info["rows"]:
-        out.append(f"摘む人が、収穫の単位の数（{info['rows']}）より多い")
+        out.append(msg("outside.many_pickers", n=info["rows"]))
     if mech and row.design.depot == "move" and info["machine_h"] > 1.1 * info["people_h"]:
-        out.append("拠点を移し機構が積む形で、機械の側の時間が、人の側の 1.1 倍を超える")
+        out.append(msg("outside.move_mech"))
     if body and s.training == "vsp" and s.spacing < 2.3 and row.design.way in ("mech", "follow_f1"):
-        out.append("混雑ありで、垣根の畝間が 2.3 m 未満の、追従か機構の形")
+        out.append(msg("outside.narrow_jam"))
     if mech and s.u == 0:
-        out.append("個人差 0 の、機構が積む形")
+        out.append(msg("outside.no_spread"))
     return out
 
 
@@ -111,20 +112,20 @@ def evaluate(s) -> dict:
     out |= {"hours": row.hours, "dwell_h": row.wait_h, "wait_s": row.call_s if d.way == "hand" else None,
             "share": info["share"] if d.way == "hand" else None, "people_h": info["people_h"], "machine_h": info["machine_h"],
             "crates": row.crates, "load": info["load"], "R": d.N if d.way == "handcart" else d.R, "area_ha": s.W * s.H / 1e4, "cost": money(kind, row, s),
-            "inside": inside, "outside_why": [] if inside else outside_why(s, row, info) or ["model.py の適用範囲の外です"],
+            "inside": inside, "outside_why": [] if inside else outside_why(s, row, info) or [msg("outside.other")],
             "out_of_fit": S.out_of_fit(s), "keeps_line": row.hours <= s.due_h and row.wait_h <= s.hold_h,
             "sim_estimate_s": A.cost_s(farm, d, v)}
     if kind in S.ROBOT_KINDS:
         out["need"] = need(s)
         out["fee"] = allowed_fee(s, out["need"])
     if v.body or d.way in A.CARTS:
-        out["notes"].append("数理モデルは、混雑を計算に入れません。シミュレーションは混雑ありで回ります。")
+        out["notes"].append(msg("note.jam"))
     if d.way == "handcart" and v.body:
-        out["notes"].append(f"混雑ありの手押しの運搬車は、選んだ幅でなく、幅 {A.HANDCART_W:g} m で計算します。")
+        out["notes"].append(msg("note.handcart_jam", m=A.HANDCART_W))
     if A.pick_hours(farm, d) > A.PICK_LIMIT_H:
-        out["notes"].append(f"摘むだけで {A.PICK_LIMIT_H:g} 時間を超えます。論文の計算では回していない条件です。")
+        out["notes"].append(msg("note.long_pick", h=A.PICK_LIMIT_H))
     if d.way == "mech" and A.haul_hours(farm, d, v) > A.HAUL_LIMIT_H:
-        out["notes"].append(f"運ぶだけで {A.HAUL_LIMIT_H:g} 時間を超えます。論文の計算では回していない条件です。")
+        out["notes"].append(msg("note.long_haul", h=A.HAUL_LIMIT_H))
     return out
 
 
