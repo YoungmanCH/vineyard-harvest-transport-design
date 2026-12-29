@@ -1,7 +1,7 @@
 """cea12（終盤の手伝い・畝間）: 設定、相手と分け目の決め方、列の差し替え、使えない組み合わせ、記録と集計、
 動かして確かめる 4 つ（手伝いなしが今までと同じ・足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/12-help-harvest/plan.md。期待値は計画書 §6.12 の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ EXP08 = "cea08_field_inputs"
 GATE, GROUND = "predictive_adaptive_reject", "ground_oldest"
 BASE = ["overhead", "vsp"]
 ROWS = {"overhead": 4.0, "vsp": 2.5, "overhead_r25": 2.5, "overhead_r30": 3.0, "overhead_r60": 6.0,
-        "vsp_r20": 2.0, "vsp_r30": 3.0, "vsp_r35": 3.5}                 # 仕立て → 畝間 [m]（計画 §3）
+        "vsp_r20": 2.0, "vsp_r30": 3.0, "vsp_r35": 3.5}                 # 仕立て → 畝間 [m]
 
 
 # ===== 設定 =====
@@ -57,7 +57,7 @@ def test_setup_is_cea08_base_with_help_levels():
     assert [(lv.name, lv.enabled, lv.trainings) for lv in s.help_sweep.levels] == [
         ("off", False, BASE), ("on", True, list(ROWS))]
     per = len(s.conditions) * len(s.kappa.robots) * len(s.kappa.levels) * len(s.methods) * s.rt.n_reps
-    assert per == 48 and sum(len(lv.trainings) for lv in s.help_sweep.levels) * per == 480   # 試行数（計画 §3）
+    assert per == 48 and sum(len(lv.trainings) for lv in s.help_sweep.levels) * per == 480   # 試行数
 
 
 def test_trainings_differ_from_the_base_only_in_row_spacing():
@@ -110,7 +110,7 @@ def test_report_columns_cover_cea08_and_add_the_help_columns():
     assert not {"rho_kappa", "mu_r_kappa", "t_tour_s"} & set(runs + cells)   # 式の列は出さない
 
 
-# ===== 相手と分け目の決め方（純関数。計画 §6.12.1） =====
+# ===== 相手と分け目の決め方（純関数） =====
 def _c(masses, rate=0.1, walk=0.0, meet=math.inf, pid=0) -> Candidate:
     return Candidate(pid=pid, masses=tuple(masses), rate_kg_s=rate, walk_s=walk, meet_s=meet)
 
@@ -155,7 +155,7 @@ def test_choose_takes_the_longest_remaining_then_the_shortest_walk_then_the_lowe
     assert rule.choose([blocked], 0.1, 0.5, 1.0) is None and rule.choose([], 0.1, 0.5, 1.0) is None
 
 
-# ===== 手組みの世界（棚の下を横切れる圃場。道のり = |dx| + |dy|。値は 2 進数でちょうど表せる。計画 §6.12.2） =====
+# ===== 手組みの世界（棚の下を横切れる圃場。道のり = |dx| + |dy|。値は 2 進数でちょうど表せる） =====
 LP = geometry.LanePitch(4.0, "open")
 KX, HX = 2.0, 6.0                                     # 相手の畝の x・手伝う人の初めの房の x
 ROW = tuple(Bunch(KX, float(y), 1.0) for y in range(1, 21))     # 相手の畝: 1 kg の房が y = 1 … 20 に 20 個
@@ -499,7 +499,7 @@ def test_cells_of_does_not_mix_levels():
     assert [(c.help, c.row_spacing, c.agg.makespan_h) for c in got] == [("off", 4.0, 0.5), ("on", 4.0, 1.5)]
 
 
-# ===== 動かして確かめる（計画 §6.13） =====
+# ===== 動かして確かめる =====
 def _run(training: str, method: str, dt: float, phys, *, u: float = 0.1, width: float = 30.0,
          length: float = 40.0, n: int = 4, r: int = 1, seed: int = 0, probe=None):
     """1 試行を回す（積載は phys が持つ）。probe は毎 tick の後に呼ぶ見張り。before は、その tick の頭（engine.step の前）の状態の控え。"""
@@ -519,7 +519,7 @@ def _run(training: str, method: str, dt: float, phys, *, u: float = 0.1, width: 
     return w, metrics(w, c, erec.events)
 
 
-# 小さな圃場（30 × 40 m・種 0）: 仕立て → (人数, 総量 [kg])。総量は計画 §6.12.4 の手計算。
+# 小さな圃場（30 × 40 m・種 0）: 仕立て → (人数, 総量 [kg])。総量は手計算。
 # 人数は、単位の数が人数で割り切れないように選ぶ（割り切れると、全員がほぼ同時に終わって、手伝いが起きないことがある）。
 # 単位の数は、順に 7・12・10・5 畝、24・30・20・16 面
 _SMALL = {"overhead": (4, 1747.2), "overhead_r25": (5, 1872.0), "overhead_r30": (4, 1872.0),
@@ -539,7 +539,7 @@ def test_help_off_is_the_same_run_as_cea08(training, method):
     assert [p.phase_s for p in w12.pickers] == [p.phase_s for p in w08.pickers]
 
 
-# --- 2. 足し算との一致（置き運用・ばらつきなし・1 台。作業者はロボットを待たない。計画 §6.12.3） ---
+# --- 2. 足し算との一致（置き運用・ばらつきなし・1 台。作業者はロボットを待たない） ---
 # (仕立て, 幅 [m], 人数, 手伝い) → (収穫の終わり [s], 箱の数, 手伝いの記録)
 # 手伝いの記録は (記録の時刻, 手伝う人, 相手, 房の数, kg, 歩く道のり [m], 相手が単位を取った人か)
 _SUM = {
@@ -576,7 +576,7 @@ def test_dt05_matches_dt005_with_help(training, method):
     n = _SMALL[training][0]
     _, a = _run(training, method, 0.5, _phys(True, kappa=5), n=n)
     _, b = _run(training, method, 0.05, _phys(True, kappa=5), n=n)
-    bunch_s = 0.5 * 3600.0 / 70.0                        # 1 房（目安 0.5 kg）を摘む時間 ≈ 25.7 s（計画 §6.13.3）
+    bunch_s = 0.5 * 3600.0 / 70.0                        # 1 房（目安 0.5 kg）を摘む時間 ≈ 25.7 s
     assert a.delivered_kg == pytest.approx(b.delivered_kg, abs=1e-6)
     assert a.n_help >= 1 and b.n_help >= 1
     assert abs(a.harvest_end_s - b.harvest_end_s) <= max(1e-3 * b.harvest_end_s, 2.0 * bunch_s)
@@ -589,7 +589,7 @@ def test_dt05_matches_dt005_with_help(training, method):
 
 # --- 4. 毎 tick の見張り ---
 def _watch(training, method, on, *, width, h, n, fleet, kappa, seed, total_kg, u=0.1):
-    """1 試行を、毎 tick の見張りつきで回す。total_kg は、手計算の総量（計画 §6.12.4）。"""
+    """1 試行を、毎 tick の見張りつきで回す。total_kg は、手計算の総量。"""
     tr = load_training_specs(EXP)[training]
     phys = _phys(on, u=u, kappa=kappa)
     n_rows = math.floor(width / tr.row_spacing)
@@ -720,7 +720,7 @@ def test_no_impossible_moves_without_help(training, method):
     assert (m.n_help, m.help_kg) == (0, 0.0)
 
 
-# 本番の区画そのもの（2 台・種 1。S1 は積載 5 箱、M3 は積載 1 箱）。届く量は計画 §3 の表（§6.12.4 の手計算）
+# 本番の区画そのもの（2 台・種 1。S1 は積載 5 箱、M3 は積載 1 箱）。届く量は手計算
 _REAL = {"S1": (60.0, 40.0, 8, 5, {"overhead": 3744.0, "vsp": 3042.0}),
          "M3": (100.0, 100.0, 5, 1, {"overhead": 15840.0, "vsp": 12870.0})}
 

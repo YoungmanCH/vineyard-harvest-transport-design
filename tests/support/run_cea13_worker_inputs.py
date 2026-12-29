@@ -1,4 +1,4 @@
-"""cea13: 作業者の条件（収穫速度・歩く速さ）を振る。計画は CEA/experiments/projects/13-worker-inputs/plan.md。
+"""cea13: 作業者の条件（収穫速度・歩く速さ）を振る。
 
 水準ごとに picker.harvest_rate・picker.walk_speed_mean を差し替えた設定で、cea03・cea07 と同じ掃引
 （kappa_sweep.run_sweep）を順に回し、水準の列を付けて 1 つの runs.csv・cells.csv に書く。シミュレーターは変えない。

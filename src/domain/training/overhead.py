@@ -1,7 +1,7 @@
 """棚(overhead)仕立て: 棚下を列ストリップで走行する近似モデル（現行挙動の移設先）。
 
 当面は列ベース：圃場を畝(=列ストリップ)へ均等分割し、各作業者が割当ストリップを蛇行で収穫する。
-真の棚下2D走行は将来（proposals_v1/09_training_systems §5）。仕立ての差は param(canopy/crop_yield) で表す。
+真の棚下2D走行は将来。仕立ての差は param(canopy/crop_yield) で表す。
 """
 from __future__ import annotations
 

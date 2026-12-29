@@ -1,6 +1,6 @@
 """自己運搬モデル + reject 方式（滞留考慮型+reject / self_transport）の TDD テスト。
 
-設計は logs/v1/exp002_design.md §3.2。要点:
+要点:
 - self_carry_time(p) = legs·depot_distance(p)/v_walk + SELF_UNLOAD_TIME。
   legs = 2（往復＝空箱を持ち帰る）。ただし**最終箱は legs=1（片道・持ち帰り不要）**。
 - reject（自分で運ぶ）= self_carry < ロボ利用時の作業者の非生産時間

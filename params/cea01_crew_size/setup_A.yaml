@@ -1,5 +1,5 @@
 ---
-# cea01 A — 作業者数の最適化（3 方式）。計画と根拠は CEA/experiments/projects/01-crew-size/plan.md。
+# cea01 A — 作業者数の最適化（3 方式）。
 #   物理は params/exp008/setup.yaml と同じ値。掃引は crew: が単一の出所。B は setup_B.yaml（methods と gated_methods だけ違う）。
 
 # 基準の圃場（会議版の M3）。crew.field がこの名前を参照し、幅と長さだけを使う。

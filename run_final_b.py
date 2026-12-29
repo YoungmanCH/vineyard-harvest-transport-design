@@ -1,20 +1,20 @@
-"""最終実験 6・7（混雑ありの選び直しと、境界の近くの追加）。計画書 22-final の 3.10。1 本の回し方は run_final_a.run_one のまま。
+"""実験 3（混雑ありの選び直しと、境界の近くの追加）。1 本の回し方は run_final_a.run_one のまま。
 
 段ごとに、済んだ結果から候補の json（圃場・設計・積載の一覧）を作り（make）、回す（run）。check で始まる表は読まない。
 
-  size    実験 7 の順 1。大きさの並びの圃場のうち compare に無い 24 の、混雑なしの探索（回 0）
+  size    大きさの並びの圃場のうち compare に無い 24 の、混雑なしの探索（回 0）
   select  選定（混雑あり、回 1・2）。compare・fine から残した候補。圃場が size の物は select_size（中身は同じ）
-  fill0   順 4。最安の設計の、両隣の人数の水準までの間を、混雑なしの回 0 で
-  fill    順 4 の、良い 2 つずつを、混雑ありの回 1・2 で
-  need    順 3。必要台数の境の両側を、混雑ありの 3 回で
-  need2   順 3 の続き。回した端でも足りない時は上限まで、足りた時は下へ
-  need3   順 3 の続き。足りる最小の台数の、すぐ下の間を 1 台刻みで埋める
+  fill0   最安の設計の、両隣の人数の水準までの間を、混雑なしの回 0 で
+  fill    fill0 の、良い 2 つずつを、混雑ありの回 1・2 で
+  need    必要台数の境の両側を、混雑ありの 3 回で
+  need2   need の続き。回した端でも足りない時は上限まで、足りた時は下へ
+  need3   need の続き。足りる最小の台数の、すぐ下の間を 1 台刻みで埋める
   final   評価（混雑あり、回 3〜7）。選定（と fill）の 2 回で決めた設計と、必要台数の設計。need で済んだ回は回さない
-  cart0   順 7。速い運搬車（0.8・1.4 m/s）の探索（回 0）
-  cart    順 7。速さごとの上位を、回 1〜7 で（選ぶのは 1・2、測るのは 3〜7）
-  crew    順 5。作業者の値と、拠点の降ろす場所を変えて、段階ごとの最安と次点を回 3〜7 で
-  place   順 6。傾斜・被害・中間通路・通れない所で最安の段階が変わった組を、混雑ありの回 3〜7 で
-  more    順 2。差が決まらない組を、回 8〜12 で
+  cart0   速い運搬車（0.8・1.4 m/s）の探索（回 0）
+  cart    速さごとの上位を、回 1〜7 で（選ぶのは 1・2、測るのは 3〜7）
+  crew    作業者の値と、拠点の降ろす場所を変えて、段階ごとの最安と次点を回 3〜7 で
+  place   傾斜・被害・中間通路・通れない所で最安の段階が変わった組を、混雑ありの回 3〜7 で
+  more    差が決まらない組を、回 8〜12 で
 
   python run_final_b.py make <段> <結果のフォルダ> <書き出す json> [k.json]
   python run_final_b.py count <候補の json>
@@ -42,7 +42,7 @@ FAST = (0.8, 1.4)                                             # 速い運搬車 
 FREE = ("size", "fill0")                                      # 混雑なしで回す段
 SELECT = ("select", "select_size")
 NEED = ("need", "need2", "need3")
-SIZES = (25.0, 50.0, 75.0, 100.0, 125.0, 150.0)               # 順 1 の、畝の長さ [m]（幅は 100 m）
+SIZES = (25.0, 50.0, 75.0, 100.0, 125.0, 150.0)               # size の、畝の長さ [m]（幅は 100 m）
 NEAR = 0.01                                                   # 「合わせて設計する得」の相手: 人力の最安から 1% 以内
 FIXED_CREW = (4, 8)                                           # 人数を固定した相手
 LIVES = 3                                                     # 機械を買った後: 選定に残す機械の数（値段の点ごと）
@@ -52,13 +52,13 @@ MACHINES = P.KINDS[2:]                                        # 機械の 5 種�
 SCENES = [(yen, area) for yen in P.PRICES for area in P.AREAS]  # 段階どうしを比べる、ロボットの値段と年の収穫面積
 MAIN = P.Mode()                                               # 本文の数字に使う費用の形
 Key = tuple[A.Design, int]                                    # 設計と積載
-FASTER = 1.4                                                  # 順 5 の、収穫速度の倍率
+FASTER = 1.4                                                  # crew の、収穫速度の倍率
 VALUES = [(1.0, {"walk": w}) for w in A.WALK] + [(1.0, {"case": c}) for c in ("hand5", "hand15", "spots2")] + [(1.0, {"u": u}) for u in A.SPREAD] \
-    + [(FASTER, v) for v in ({}, *({"walk": w} for w in A.WALK))]                 # 順 5 で変える値: (収穫速度の倍率, Var の値)
-PLACES = ("slope", "loss", "aisle", "block_robot", "block_both", "slope_block", "aisle_block")   # 順 6 の場面
+    + [(FASTER, v) for v in ({}, *({"walk": w} for w in A.WALK))]                 # crew で変える値: (収穫速度の倍率, Var の値)
+PLACES = ("slope", "loss", "aisle", "block_robot", "block_both", "slope_block", "aisle_block")   # place の場面
 
 
-# ===== 順 5 で変える値のうち、Var に無い物（人が箱を扱う時間・拠点の降ろす場所） =====
+# ===== crew で変える値のうち、Var に無い物（人が箱を扱う時間・拠点の降ろす場所） =====
 _physics = A.physics
 
 
@@ -101,7 +101,7 @@ def trials(plan: dict) -> list[A.Trial]:
 
 def rank(f: A.Farm) -> int:
     """時間か費用が足りない時の順: 373 圃場（compare と、大きさの並び）、2 ha の総当たり、間の収穫速度。"""
-    return 2 if f.rate in A.MID_RATE else 0 if (f.W, f.H) != A.FULL2 or f.rate not in A.RATE["fit"] or A.keep(f) else 1   # 順 5 の 1.4 倍の速度は、先に回す
+    return 2 if f.rate in A.MID_RATE else 0 if (f.W, f.H) != A.FULL2 or f.rate not in A.RATE["fit"] or A.keep(f) else 1   # crew の 1.4 倍の速度は、先に回す
 
 
 def order(plan: dict) -> list:
@@ -480,7 +480,7 @@ def make_more(folder: Path, out: str, *_) -> None:
     dump("more", keep, out)
 
 
-# ===== 順 5・6 =====
+# ===== crew・place =====
 def stages(x: Field, keys: list[Key] | None = None, top: int = 1) -> dict[str, list[tuple[float, Key]]]:
     """段階 → 中心の線を守る安い順の（費用, 設計）top 個。ロボットは代表の値段、運搬車と手押しの台は自分の値段、年 5 ha。"""
     out: dict = defaultdict(list)

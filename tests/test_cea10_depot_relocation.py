@@ -1,7 +1,7 @@
 """cea10（拠点を動かす）: 設定、置き方の値、押す人と拠点の開閉の動き、配車の 2 つの変更、セルの集計、
 動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/10-depot-relocation/plan.md。期待値は計画書 §6.14 の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def test_placement_values_are_checked():
         build_conditions(spec, load_training_specs(EXP), "overhead")
 
 
-# ===== 置き方の値（世界を組むだけで、回さない。期待値は計画 §6.14.1・§6.14.2） =====
+# ===== 置き方の値（世界を組むだけで、回さない。期待値は手計算） =====
 def _cond(training: str, width: float, length: float, n: int, spec: DepotSpec | None, r: int = 1,
           aisles: tuple[float, ...] = (), aisle_width: float = 0.0) -> Condition:
     """aisles・aisle_width は、横断用の通路の y と幅（cea11 のテストが使う。既定は通路なし）。"""
@@ -241,7 +241,7 @@ def _steps(w: World, phys, c: Clock, n: int, pol=None) -> None:
 
 
 def test_one_move_pusher_walks_pushes_and_returns():
-    """計画 §6.14.3 の 1。押す人: 呼ぶ 4.5 → 拠点に着く 15.25 → 押し始め 15.5 → 開く 19.75 → 戻る 33.75 → 次の房 37.5。
+    """場面 1。押す人: 呼ぶ 4.5 → 拠点に着く 15.25 → 押し始め 15.5 → 開く 19.75 → 戻る 33.75 → 次の房 37.5。
     待機していたロボット 0 は付いて行き 24.0 に着く。積んだロボット 1 は 18.75 に着いて 19.75 まで待ち、29.75 に降ろし終える。"""
     w, phys, c = _hand_world(n_robots=2), _phys(), Clock(dt=0.5)
     a, (r0, r1), run = w.pickers[0], w.robots, w.depot_run
@@ -287,7 +287,7 @@ def test_one_move_pusher_walks_pushes_and_returns():
 
 
 def test_push_waits_for_unloading_and_late_arrivals_wait():
-    """計画 §6.14.3 の 2。ロボット 0（2 箱）は 10.0〜30.0 に降ろす。ロボット 2 は 15.125 に着き（押す人の 15.25 より前）、
+    """場面 2。ロボット 0（2 箱）は 10.0〜30.0 に降ろす。ロボット 2 は 15.125 に着き（押す人の 15.25 より前）、
     降ろせる。ロボット 1 は 20.25 に着き（後）、待つ。押し始めは 30.0、開くのは 34.25。ロボット 1 が待つのは 9.75 s。"""
     w, phys, c = _hand_world(n_robots=3), _phys(2), Clock(dt=0.5)
     a, (r0, r1, r2), run = w.pickers[0], w.robots, w.depot_run
@@ -314,7 +314,7 @@ def test_push_waits_for_unloading_and_late_arrivals_wait():
 
 
 def test_self_carrying_picker_waits_at_the_closed_depot():
-    """計画 §6.14.3 の 3。自分で運ぶ作業者 1 は 16.0 に新しい位置へ着き、開く 19.75 まで待って、29.75 まで降ろす。"""
+    """場面 3。自分で運ぶ作業者 1 は 16.0 に新しい位置へ着き、開く 19.75 まで待って、29.75 まで降ろす。"""
     b = PickerRT(pos=(X1, 16.0), seq=(), crate_kg=10.0, phase=P.SELF_TO_DEPOT, home=(X1, 16.0), rate_kg_s=0.125)
     w, phys, c = _hand_world(extra_pickers=(b,)), _phys(), Clock(dt=0.5)
     run = w.depot_run
@@ -474,12 +474,12 @@ def _run(training: str, method: str, kappa: int, dt: float, spec: DepotSpec | No
         if probe is not None:
             probe(w, c.t, before)
     erec.finalize(w, c.t)
-    # 満杯と同じ tick に閉じる箱の記録（09 が足した、追従だけの道）は、10 の 2 つの運び方では 1 件も無い（計画 §6.11）
+    # 満杯と同じ tick に閉じる箱の記録（09 が足した、追従だけの道）は、10 の 2 つの運び方では 1 件も無い
     assert all(e.t_done > e.t_full for e in erec.events)
     return w, metrics(w, c, erec.events)
 
 
-# ===== 動かして確かめる 2: 足し算との一致（1 人・1 台・置き運用・ばらつきなし。計画 §6.14.4） =====
+# ===== 動かして確かめる 2: 足し算との一致（1 人・1 台・置き運用・ばらつきなし） =====
 @pytest.mark.parametrize("training,width,crates,kg,t_fixed,detour,dist", [
     # 棚 2 畝: 隅に固定の終わり 25,930.836446。畝 0 を 12,959.201726 に終え、拠点を畝 1 の前へ 4 m 動かす
     ("overhead", 8.0, 25, 499.2, 25930.836446, 111.362568, 4.0),
@@ -709,7 +709,7 @@ def test_no_impossible_moves_on_the_real_fields(name, training, method):
 
 # ===== 本番と同じ道（掃引 → 集計 → CSV）を、小さな圃場で頭から終わりまで通す =====
 def test_sweep_pipeline_writes_the_depot_columns(tmp_path):
-    """run_cea02_milkrun.main が呼ぶ run_sweep・aggregate・write_records を、30 × 40 m・4 人の 2 区画（隅に固定・
+    """掃引の run_sweep・aggregate・write_records を、30 × 40 m・4 人の 2 区画（隅に固定・
     作業中の畝の前）× 台数 1・2 × 積載 1 × 仕立て 2 × 運び方 2 × 反復 1 の 16 試行で通す。"""
     s = load_setup(EXP)
     small = [ConditionSpec(name="T", scale="t", width=30.0, length=40.0, pickers=4, robots=1),

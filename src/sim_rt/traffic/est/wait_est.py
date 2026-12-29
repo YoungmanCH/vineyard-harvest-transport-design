@@ -1,7 +1,7 @@
 """(h9) 待つ見込み: 通れない組が、人が自分の仕事で動いて解けるまでの秒（待つか、別の決め方かを決めるだけに使う）。
 
-要件は 計画書 15-sim-fixes/F9-passing-congestion.md §2.3 の (h9)。純関数（World や候補の状態を受け取らない）。y は通路に沿った位置 [m]、
-時間は s。待っても解けない相手は math.inf。書き手 daily-command-list-71（2026-12-22）。
+要件は (h9)。純関数（World や候補の状態を受け取らない）。y は通路に沿った位置 [m]、
+時間は s。待っても解けない相手は math.inf。
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def _start(p: Person, span_m: float, v_walk: float, exchange_s: float) -> tuple[
 def _trace(p: Person, start: float, outside: Callable[[float], bool], v_walk: float,
            blocked: Callable[[float, float, float], bool]) -> float:
     """房の並びをたどり、外の房へ歩き終えた時（か、摘み終えた時）までの秒。blocked(u, v, t) の t は、u から v へ
-    歩き終える時刻（今から数えた秒。一覧 115）。"""
+    歩き終える時刻（今から数えた秒）。"""
     t = start
     pos = p.y
     if p.phase != "MOVING":
@@ -81,10 +81,10 @@ def leave_range_s(p: Person, lo: float, hi: float, band: float, v_walk: float, e
     向こう側にある人は ∞（自分で運ぶ人・戻る人は heading、ほかの通路へ行く人は Stop.exit_y で見る）。もう横の
     範囲にいる人（境目ちょうどを含む。(w5) の「以内」）は、今横にいる事そのものでは当たらない。ただ、その人が、
     次に機体の側へ歩く（次の房・歩く向きが、機体の中心の側）なら、待っても解けないので ∞。離れる向きへ歩くなら、
-    歩き出るまでの秒（2e の決め 2026-12-23）。機体から離れる向きの人は、当たらない。
+    歩き出るまでの秒（決め 2026-12-23）。機体から離れる向きの人は、当たらない。
     y_car を渡す時は、運ぶ人・戻る人の heading（+1・-1）と、ほかの通路の房の exit_y が要る（無ければ例外。
     渡し忘れて、黙って有限の値になるのを防ぐ）。
-    car_at（一覧 115）を渡すと、房へ歩く人の ③ は、歩き終える時刻 t に機体の中心がいる所 car_at(t, u)（u は歩き
+    car_at を渡すと、房へ歩く人の ③ は、歩き終える時刻 t に機体の中心がいる所 car_at(t, u)（u は歩き
     始める所）から見る。台が着く前に歩き終える歩きは、止められない（_stopped と同じ見方）。もう横にいる人も、
     car_at から見る（1 房進んだ後の人を、初めの待つ所から見ない）。運ぶ人・戻る人の向きは、y_car のまま。
     """
@@ -107,7 +107,7 @@ def leave_range_s(p: Person, lo: float, hi: float, band: float, v_walk: float, e
     def blocked(u: float, v: float, t: float) -> bool:
         if y_car is None:
             return False
-        c = y_car if car_at is None else car_at(t, u)             # 一覧 115: 歩き終える時の機体の中心
+        c = y_car if car_at is None else car_at(t, u)             # 歩き終える時の機体の中心
         if abs(u - c) <= band + EPS:                              # もう横にいる所から: 機体の側へ歩く時だけ
             return (v - u) * (c - u) > EPS
         return abs(v - c) <= band + EPS or (u - c) * (v - c) < -EPS
@@ -130,7 +130,7 @@ def leave_crate_s(p: Person, y_crate: float, band: float, v_walk: float,
 
 def dissolve_s(times: list[float], passable: Callable[[frozenset[int]], bool]) -> float:
     """通れない組が解けるまでの秒: 人を、離れる見込み times の早い順に除いていき、残りが、幅の式で通れる組に
-    なった時（起点の決め 2026-12-22）。passable は、残った人の番号（times の中の順番）の集まりを受け取り、
+    なった時（決め 2026-12-22）。passable は、残った人の番号（times の中の順番）の集まりを受け取り、
     その人たち（と、呼び手が知っている箱）の横を通れるかを返す。
 
     向かい合う 2 人の間だけ通れない機体は、早い方の 1 人が出た時。人 1 人の横も通れない機体は、みな出た時。

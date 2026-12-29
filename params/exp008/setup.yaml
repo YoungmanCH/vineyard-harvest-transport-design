@@ -1,7 +1,7 @@
 ---
-# exp008 — 優先分離・配備可能 gate（方式追加）＋統一グリッド（設計書 projects/exp008/07）。概要 logs/exp008/exp008.md。
+# exp008 — 優先分離・配備可能 gate（方式追加）＋統一グリッド。
 #   ★2026-07-10 doc07 改訂: 旧 queueing.ratio_sweep の特例掃引を廃止し、R 軸を正規条件（M1〜M8）に昇格。
-#     条件名は S1/S2/L/M1〜M8 の簡潔コード（旧 C1〜C8 との対応表＝doc07 §1.1・exp008.md）。
+#     条件名は S1/S2/L/M1〜M8 の簡潔コード（旧 C1〜C8 との対応表＝doc07 §1.1）。
 #   掃引軸は robot_speed_levels（速度）× u_levels（作業速度CV）× harvest_modes。
 
 # 条件（doc07 §1.1）: S=小圃場（S1 余裕・S2 過負荷）・L=大圃場・M=基準圃場 100×100 の 8 条件。
@@ -80,7 +80,7 @@ queueing:
   crossing_gated: wait_aware_reject  # 同・ゲート側代表
   validation: {rho_star_tol: 0.1, corr_min: 0.9}
 
-# 台数の経済性評価（設計書 projects/exp008/04）。金額は置かない＝相対コスト率（R* は比 c_R/c_w のみで決まる）。
+# 台数の経済性評価。金額は置かない＝相対コスト率（R* は比 c_R/c_w のみで決まる）。
 #   掃引データは上の queueing.conditions と共有（二重定義しない）。このブロックを消せば --econ は無害スキップ。
 econ:
   c_R: 1.0

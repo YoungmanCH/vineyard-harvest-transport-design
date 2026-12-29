@@ -1,5 +1,4 @@
-"""cea16-2: 遠隔操作で、1 人が 2 台を受け持つ（同時に走らせるのは 1 台）。計画は
-CEA/experiments/projects/16-2-remote-two-vehicles/plan.md。
+"""cea16-2: 遠隔操作で、1 人が 2 台を受け持つ（同時に走らせるのは 1 台）。
 
 setup.yaml の remote.cases の掃引を書いた順に回す（1 人 1 台 48・1 人 2 台 切り替え 0 s 32・10 s 32 = 112 試行）。
 掃引ごとに、1 人の台数・切り替えの秒・台数・積載を差し替え、cea03 と同じ掃引（kappa_sweep.run_sweep）を回す。

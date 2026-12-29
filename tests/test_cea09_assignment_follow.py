@@ -2,7 +2,7 @@
 今ある方式が変わらないこと、動かして確かめる 3 つ（刻みの一致・足し算との一致・毎 tick の見張り）、
 畝の箱と付いているロボットを動画に描くこと、F2 の調査（置く直前の状態の控え方・分け方と、戻りと満杯が同じ tick に重なる場面）。
 
-計画は CEA/experiments/projects/09-assignment-follow/plan.md。期待値は計画書 §6.14 の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -658,7 +658,7 @@ def test_frames_carry_the_crates_on_the_ground():
     """F2 で畝に置く世界（test_f2_puts_crates_down_while_the_robot_is_away と同じ）を、毎 tick 記録する。
 
     畝の箱は、置かれた tick の終わりから、ロボットが積み始める tick の頭まで、フレームに映る。箱 0 は 110.25 に
-    置かれ 200.25 に積み始め、箱 1 は 200.25〜380.25、箱 2 は 250.25〜560.25（計画 §6.14）。
+    置かれ 200.25 に積み始め、箱 1 は 200.25〜380.25、箱 2 は 250.25〜560.25。
     """
     p, r = _picker(crate_kg=6.21875, pick_left=28.78125), RobotRT(pos=(0.0, 40.0))
     w, phys, c, pol, rec = _world((p,), (r,)), _phys(1, speed=0.5), Clock(dt=0.5), FollowDrop(), FrameRecorder()
@@ -776,7 +776,7 @@ def _watched(w: World, phys, c: Clock, pol, n: int) -> list[dict]:
 
 
 def test_f2_loads_the_crate_when_the_robot_returns_just_before_the_fill():
-    """ロボットの戻りと満杯が同じ tick に重なり、ロボットの方が早い時（要件 (f9)。計画 §6.14）。
+    """ロボットの戻りと満杯が同じ tick に重なり、ロボットの方が早い時（要件 (f9)）。
 
     作業者は (2, 40)。箱は 40.375 s に満杯。ロボットは (2, 17.875) から 0.5 m/s で戻る。手前 2 m まで 20.125 m で、
     40.25 s に着く。どちらも 81 tick 目（40.0〜40.5 s）の中で、ロボットの方が 0.125 s 早い。
@@ -1024,7 +1024,7 @@ def test_put_crates_are_sorted_by_what_the_robot_was_doing():
 
 
 def test_scenes_are_chosen_by_the_rule_of_the_plan():
-    """動画にする場面の選び方（計画 §2 の (v3)）。一覧の並びのまま、決まりどおりに選ぶ。"""
+    """動画にする場面の選び方（要件 (v3)）。一覧の並びのまま、決まりどおりに選ぶ。"""
     from run_cea09_check import scenes
 
     def row(cond, r, training, kappa, rep, t_put, t_load, t_depot, same):

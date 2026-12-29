@@ -209,7 +209,7 @@ _SHUT_FIRST_TWO = ("WaitAwareReject", "OracleReject", "PredictiveAdaptiveReject"
 
 
 def check_blocks(cond: Condition, w: World, phys: PhysicsParams, policy: object) -> None:
-    """通れない所（cond.blocks）と一緒に使える世界・配車か（cea21。計画 §2.3）。通れない所が無ければ何も見ない。
+    """通れない所（cond.blocks）と一緒に使える世界・配車か（cea21）。通れない所が無ければ何も見ない。
     使えるなら、入れない区間で箱ができた時に配車が決めるかの印（World.shut_first）を書く（cea15 F24）。
 
     cea21 F21: 混雑（traffic:）と 2 台め（dispatch.second_robot）は、一緒に使える。

@@ -4,7 +4,7 @@
 #   KappaCellAgg: src/analysis/kappa.py）。
 #   runs・cells の頭の 1 列が箱の種類。その後ろは cea16 と同じ列（cea03 の列を全部含む。置き運用の列は 0 が入る）。
 #   runs の末尾の 2 列（wait_per_picker_s・throughput_kg_h）は、箱の大きさに依らない比べ方のための列
-#   （mean_wait_s などの「1 箱あたり」の列は、10 kg の箱と 20 kg の箱の間では比べない。計画 §4）。
+#   （mean_wait_s などの「1 箱あたり」の列は、10 kg の箱と 20 kg の箱の間では比べない）。
 #   loads は、機体 × 箱の種類 × 積み方の、積める数の表（房・肩・重さ・現場の上限ごとの段、上限を決める物、積む段、
 #   積む箱の数 = 積載、荷の上端の地上高 [m]）。機体ごとの結果は、loads の（crate, kappa）で cells を引く。
 #   式の値の列（rho_kappa など）は出さない。図と動画は作らない。

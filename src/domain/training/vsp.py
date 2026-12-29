@@ -1,6 +1,5 @@
 """垣根(VSP)仕立て・two-sided: 1畝＝1トランク列・果実は両面。複数人が両面を分担する。
 
-設計: proposals_v1/09_training_systems §4。
 - 面は畝中心から x ± δ（δ=face_offset＝樹冠の半厚みの物理値・要 spec >0）。RowSeg.x で面を表す（RowSeg 無改修）。
   δ は sim の計算にそのまま使う物理量（viz 用の水増しはしない）＝計算した幾何をそのまま可視化する。
 - 走査: 1人が両面なら「片面を下→上・もう片面を上→下」（2 seg の蛇行＝既存 layout.position）。

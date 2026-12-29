@@ -1,6 +1,6 @@
 """F12: 細い樹冠の房は 1 列。摘む速さは、仕立てが持つ基準の仕立て（rate_ref）の圃場で合わせる。
 
-計画は CEA/experiments/projects/15-sim-fixes/F12-single-row-rate-ref.md。08 の水準での値は tests/test_cea08_field_inputs.py。
+08 の水準での値は tests/test_cea08_field_inputs.py。
 """
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
 ---
-# cea10 — 拠点を、収穫の進みに合わせて動かす。計画 CEA/experiments/projects/10-depot-relocation/plan.md。
+# cea10 — 拠点を、収穫の進みに合わせて動かす。
 #   物理・割当・ばらつき・方式・積載・台数・反復は cea08（params/cea08_field_inputs/setup.yaml）と同じ値。
 #   違うのは、区画が拠点の置き方を持つこと（下の conditions）と、仕立てが基準の 2 つだけであること。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 # 拠点の置き方: 書かない = 隅 (0, 0) に固定（基準。cea03・cea07・cea08 と同じ世界）
 #   depot_placement: subblock = 畝の帯（区画）ごとに置く。depot_block_area [m^2] が 1 区画の面積の目安

@@ -1,4 +1,4 @@
-"""cea15 F23: 終盤の手伝いを、追従・人が運転する運搬車・2 箱運びと一緒に使う。期待値は、計画書 F23 §6。"""
+"""cea15 F23: 終盤の手伝いを、追従・人が運転する運搬車・2 箱運びと一緒に使う。"""
 from __future__ import annotations
 
 import dataclasses

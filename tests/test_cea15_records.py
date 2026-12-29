@@ -1,6 +1,6 @@
 """cea15 の記録を足す直し（15-2）の確かめ。動きは変えず、列を足すだけ。
 
-計画は CEA/experiments/projects/15-sim-fixes/F13-records.md。期待値は計画書の手計算の節。
+期待値は手計算。
 手組みの世界は x = 0 の 1 本の線の上（距離は y の差。拠点は (0, 0)）。箱は 10 kg。物理は test_cea15_early と同じ。
 """
 from __future__ import annotations

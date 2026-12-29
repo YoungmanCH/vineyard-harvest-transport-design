@@ -1,6 +1,5 @@
 """cea15 F29: 人 1 人の横も通れない幅のロボット（1.32 m）が、混雑の世界で詰まらない確かめ。小さい圃場 57 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F29-wide-robot-stuck.md（§3）。
 実行（同時に回す本数は、環境変数 F29_WORKERS。既定は 6）:
   python run_cea29_wide.py none | robot | both     通れない所: なし | ロボットだけ | 人もロボットも。19 ずつ
 書く物: results/cea29_wide/{none,robot,both}.csv。

@@ -1,6 +1,6 @@
 """C3: 作業者ごと担当範囲を明示する assignments（yaml 由来）の TDD テスト。
 
-設計（11_review_and_plan.md §3.3）: topology 自動分割の上に任意の明示割当 `assignments` を重ねる。
+設計: topology 自動分割の上に任意の明示割当 `assignments` を重ねる。
 - assignments = 作業者(pid)→[(row 畝index, face 面, y 縦区間[lo,hi]の割合), ...]。
 - あれば theory.build_plots がそれを使う（無ければ自動分割＝byte 一致）。
 - 面/収量は仕立ての幾何を流用＝topology 非依存表現（overhead: x=畝中心・収量全量・face は 0 のみ／

@@ -1,6 +1,6 @@
 """段積み（cea20）: 機体・箱・房の下の空き・人が積む高さ・現場で積む段の上限から、積む段と箱の数を決める（純粋な計算）。
 
-計画は CEA/experiments/projects/20-stack-height/plan.md §2・§6。長さは 0.1 mm、重さは 1 g の整数にして比べる
+長さは 0.1 mm、重さは 1 g の整数にして比べる
 （境目ちょうどの値を、小数の誤差でまたがない）。
 """
 from __future__ import annotations

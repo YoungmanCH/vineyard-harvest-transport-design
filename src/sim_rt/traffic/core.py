@@ -95,13 +95,13 @@ class TrafficState:
     # 歩く途中で空けた人 → (最後に頼んだ台, 行く先, その行く先へ着くまでに〈歩いて空けてあげた台みな, 頼んだ台みな〉)
     way: dict[int, tuple[int, Coordinate, frozenset[int], frozenset[int]]] = field(default_factory=dict)
     blocked_tick: dict[int, int] = field(default_factory=dict)          # 人 → 最後に止められた tick
-    back_by: dict[int, tuple[int, tuple[int, ...]]] = field(default_factory=dict)      # 一覧 113: 人 → 元の位置へ戻る歩きを止められた tick と、止めた台
+    back_by: dict[int, tuple[int, tuple[int, ...]]] = field(default_factory=dict)      # 人 → 元の位置へ戻る歩きを止められた tick と、止めた台
     blocked_by: dict[int, tuple[int, tuple[int, ...]]] = field(default_factory=dict)   # 人 → 歩きを止められた tick と、止めた台（(h10) の満杯までの見込み）
     jam: dict[int, int] = field(default_factory=dict)                   # 人 → 道を空けに歩けなかった tick
     jam_by: dict[int, tuple[int, ...]] = field(default_factory=dict)    # 人 → その tick に、歩けなくした台（頼んだ台を除く）
     jam_at: dict[int, float] = field(default_factory=dict)              # 人 → 歩けなかった時の y
     jam_pos: dict[int, tuple[Coordinate, tuple[Coordinate, ...]]] = field(default_factory=dict)  # 人 → (その時の人の位置,
-    # jam_by の台の、その時の位置)。止めた台がどれも動かず、人も動かない間は、頼めない（判断と采配の決め 2026-12-23）
+    # jam_by の台の、その時の位置)。止めた台がどれも動かず、人も動かない間は、頼めない（決め 2026-12-23）
     jam_home: dict[int, Coordinate] = field(default_factory=dict)       # cea15 F33: 歩く途中でよけた人 → よけ始めた所
     went_from: dict[int, Coordinate] = field(default_factory=dict)      # 台 → 前の tick の頭にいた所（tick の頭に控える）
     plan: dict[int, dict[str, object]] = field(default_factory=dict)    # 台 → 今の行き先への道の決め（続ける）
@@ -127,7 +127,7 @@ class TrafficState:
     busy0: frozenset[int] = frozenset()                                 # tick の頭に、荷役の途中だった台
     unloading: set[int] = field(default_factory=set)
     unload_left: dict[int, float] = field(default_factory=dict)
-    lost_now: dict[int, tuple] = field(default_factory=dict)            # 一覧 112: 台 → この tick に混雑の待ちへ数えた (tick, 訳, 秒, 初めか, 前の cause, 前の person_wait)
+    lost_now: dict[int, tuple] = field(default_factory=dict)            # 台 → この tick に混雑の待ちへ数えた (tick, 訳, 秒, 初めか, 前の cause, 前の person_wait)
     depot_q: list[int] = field(default_factory=list)
     depot_arr: dict[int, tuple[int, float]] = field(default_factory=dict)   # 台 → 拠点に着いた (tick, 秒)
     prog: tuple[float, float] = (-1.0, -1.0)
@@ -447,7 +447,7 @@ def _note_stood(w: World, tr: TrafficState) -> None:
 def _forget_jams(w: World, tr: TrafficState) -> None:
     """(h6)「道を空けようとして、ほかの台の横の手前で進めなかった人には頼まない（その台が動けば、頼める）」の覚えを、
     tick の頭で消す: 止めた台（jam_by）が 1 台でも、止めた時の位置から動いた（通路を出たのも動いた）時と、その人が
-    自分の仕事で、控えた所から動いた時。どちらも無い間は、覚えを残す（頼めない。判断と采配の決め 2026-12-23）。
+    自分の仕事で、控えた所から動いた時。どちらも無い間は、覚えを残す（頼めない。決め 2026-12-23）。
     道を空ける歩き・元の位置へ戻る歩き（_track が控えた人の位置を替える）は、自分の仕事に入れない。cea15 F33: 歩く途中で
     よけた人が、よけ始めた所（jam_home）までを歩き直す間も、入れない。"""
     for pid in list(tr.jam):
@@ -591,7 +591,7 @@ def jammed_for(tr: TrafficState, rid: int, pid: int) -> bool:
     tick の頭から今の tick の頭までに、その人との縦の差が広がった台）は、頼める間に入れる（頼みを続け、向きを
     変えない）。止めている台が 1 台でも止まっている・近づいた（同じ所を行き来して、縮む向きの tick）なら、今までどおり
     頼めない。新しく頼む時（rid がまだ頼んでいない人）は、頼めない。覚え（jam）は、止めた台がどれも動かず、人も
-    動かない間は残る（_forget_jams が tick の頭で消す。判断と采配の決め 2026-12-23。前の「進めなかった tick と、
+    動かない間は残る（_forget_jams が tick の頭で消す。決め 2026-12-23。前の「進めなかった tick と、
     その次の tick は頼まない」は、これに置き替わった）。頼む台 rid 自身が止めた人は当たらない（文「ほかの台の横の
     手前で」）: 止めた台が rid だけなら頼める。ほかの台も止めていれば、その台が動くまで頼めない。"""
     by = [q for q in tr.jam_by.get(pid, ()) if q != rid]     # 「ほかの台の横の手前で」: 自分が止めた人には、自分は頼める
@@ -699,7 +699,7 @@ def person_hit(w: World, tr: TrafficState, pid: int, cur: Coordinate, nxt: Coord
     """cur から nxt へ歩く人 pid を止める台（(p1)）。台の横の範囲へ、幅の式が破れる形で新しく入る・中にいて
     台の側へ寄る歩きを止める。離れる歩きは止めない。向かう相手・受け渡した相手は、0.5 m を取らずに近づいて
     よいが、機体の真横（中心 ± 全長 ÷ 2）へは、摘む人の体が入る時（畝間 ÷ 2 − 全幅 ÷ 2 ≥ 摘む人の端）だけ
-    入れる。歩いて行く先 dest が台の向こう側にある相手は、ほかの人と同じに見る（ユーザー判断 2026-12-22）。"""
+    入れる。歩いて行く先 dest が台の向こう側にある相手は、ほかの人と同じに見る（2026-12-22 の判断）。"""
     ru = tr.rules
     k = key_of(ru, w.lane_pitch, nxt)
     if k is None:
@@ -956,7 +956,7 @@ def blocked(w: World, pid: int, phys: PhysicsParams, dt: float) -> bool:
             if waiting:
                 tr.blocked_tick[pid] = tr.tick
             else:
-                tr.back_by[pid] = (tr.tick, tuple(hit))    # 一覧 113: (h10) の「待たせる」に数える（early._keeps_waiting）
+                tr.back_by[pid] = (tr.tick, tuple(hit))    # (h10) の「待たせる」に数える（early._keeps_waiting）
         else:
             p.travel_m += abs(move)
             p.pos = nxt
@@ -1123,7 +1123,7 @@ def depot_wait(w: World, rid: int, left: float) -> float | None:
 
 # ===== 記録 =====
 def took_back(w: World, rid: int, s: float) -> None:
-    """一覧 112: 台 rid が、この tick に止められた後、受け渡しの距離の中にいて、受け渡しを始めた（agents._pickup）。
+    """台 rid が、この tick に止められた後、受け渡しの距離の中にいて、受け渡しを始めた（agents._pickup）。
     止められた後の秒 s は、満杯を待つ秒・交換の秒に入るので、この tick に混雑の待ちへ数えた秒から外す。
     全部外した時は、止まった 1 回も数えない（回数・cause・person_wait の覚えを、数える前に戻す）。"""
     tr = w.traffic

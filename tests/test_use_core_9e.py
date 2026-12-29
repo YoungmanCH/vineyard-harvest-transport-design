@@ -1,12 +1,12 @@
-"""core.py の、1 度も通らなかった行（R/fc/unexecuted.md）を、置いた世界で直に呼ぶ確かめ（書き手 daily-command-list-9e。
-2026-12-23。66 の頼み）。実装 B の中の覚え（w.traffic）を読み書きするので、場面のテスト（R/scenes/tests）には
+"""core.py の、1 度も通らなかった行を、置いた世界で直に呼ぶ確かめ。
+実装 B の中の覚え（w.traffic）を読み書きするので、場面のテストには
 置かず、ここに置く。**書いただけで、まだ 1 度も回していない**（機械の決まり）。
 
-期待値は、要件の文（R/plan/head.md §2）からの手計算。世界は tests/_world15.py の 60 × 40 m の垣根・畝間 2.5 m
+期待値は、要件の文からの手計算。世界は tests/_world15.py の 60 × 40 m の垣根・畝間 2.5 m
 （通路 2 は中心 x = 5.0・面 3.95 と 6.05）。機体 w132（幅 1.32・全長 2.023。横の範囲 1.5115）は、寄った人
 1 人の横も通れない（0.9 + 1.32 + 0.3 = 2.52 > 2.5）。箱 1 つの横は通れる（0.864 + 1.32 + 0.3 = 2.484）。
 両側の箱の間は通れない（0.864 × 2 + 1.32 = 3.048）。人 0.79 m/s（1 tick に 0.395 m）。
-回し方: cd R/implB/work2 && PYTHONPATH=. <python> -m pytest -q -p no:cacheprovider tests/test_use_core_9e.py
+回し方: <python> -m pytest -q -p no:cacheprovider tests/test_use_core_9e.py
 """
 from __future__ import annotations
 

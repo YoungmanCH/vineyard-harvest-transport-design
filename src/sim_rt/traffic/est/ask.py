@@ -1,7 +1,7 @@
 """道を空けてもらう（cea15-4。手収穫の葡萄畑の、乗り物のすれ違い・混雑）: 純粋な計算だけ。
 
-要件は 計画書 15-sim-fixes/F9-passing-congestion.md §2 の (h6)（だれに・いつ頼むか、頼まない相手、人が失う時間）と (p4)（歩く先）。
-World や候補の状態は受け取らない。引数も返り値も値。書き手 daily-command-list-cc（2026-12-22）。
+要件は (h6)（だれに・いつ頼むか、頼まない相手、人が失う時間）と (p4)（歩く先）。
+World や候補の状態は受け取らない。引数も返り値も値。
 
 記号: y は通路に沿った位置 [m]（0 と height が枕地）。direction は乗り物の進む向き（+1・-1）。
 s は「乗り物の中心から、進む向きに測った長さ」[m]（s = direction × (y − 乗り物の y)）。
@@ -71,7 +71,7 @@ def pick_one(cands: Sequence[tuple[int, float, float, float]], weight: float) ->
 def exchange_delay(exchange_left_s: float, run_m: float, speed: float) -> float:
     """交換の途中の人に頼む時に、台の遅れに足す秒: 交換の残りのうち、台が、そこへ走って着くより後まで
     続く分 = max(0, 残り − 道のり ÷ 速さ)。run_m は、台の今の位置から、その人の横の範囲に着くまでの
-    道のり（台が通路の外にいる時は、入口まで枕地を走る分も入れる。起点の決め 2026-12-23）。
+    道のり（台が通路の外にいる時は、入口まで枕地を走る分も入れる。決め 2026-12-23）。
     """
     return max(0.0, exchange_left_s - run_m / speed)
 
@@ -190,7 +190,7 @@ def est_solo_stop(s_person: float, s_dest: float, s_stop: float, band: float, sp
     待つ = ta + service_s − tp。
     戻る: 乗り物は、入った側へ戻る（人 1 人の横も通れず、奥へ抜けない形）ので、人は、乗り物の後ろを歩く。
     元の位置に立てるのは、機体の中心が、元の位置の横を出た時（s_person − band まで戻った時）なので、
-    戻る = max(歩く, (s_stop − (s_person − band)) ÷ 速さ)（起点の決め 2026-12-23）。
+    戻る = max(歩く, (s_stop − (s_person − band)) ÷ 速さ)（決め 2026-12-23）。
     """
     t0 = _ask_at(approach_m + to_band(s_person, band), speed, lead_s)
     walk = max(0.0, s_dest - s_person) / walk_speed
@@ -212,7 +212,7 @@ def est_exit(back_m: float, s_end: float, passes_through: bool, band: float, spe
       先へ出た時（道の終わりに着いた時も）なので、
       戻り終える時刻 = max(歩く + band ÷ 速さ + 歩く, 歩く + r ÷ 速さ)、戻る = その時刻 − (歩く + band ÷ 速さ)。
     通り抜ける道は、この 1 度だけ。通路の中で終わる道は、乗り物が入った側へ戻るので、帰りにもう 1 度、
-    道を空けてもらう: 人の秒（歩く・待つ・戻る）は、同じ式の 2 度分（起点の決め 2026-12-23。「用を済ませて
+    道を空けてもらう: 人の秒（歩く・待つ・戻る）は、同じ式の 2 度分（決め 2026-12-23。「用を済ませて
     出て来るまで枕地で待つ」形は、取り下げ）。台の遅れは、行きの 1 度分。service_s は使わない。
     """
     walk = back_m / walk_speed
@@ -254,7 +254,7 @@ def est_pair(dist_to_band: float, walk_m: float, s_other: float, s_dest: float, 
 
 
 def for_kind(est: Est, kind: Kind, planned_walk_s: float) -> Est:
-    """人の種類ごとに、人が失う時間を直した見込みを返す（起点の決め 2026-12-22。台の遅れは変えない）。
+    """人の種類ごとに、人が失う時間を直した見込みを返す（決め 2026-12-22。台の遅れは変えない）。
 
     "back"（元の位置へ戻る人）: 歩く + 待つ + 戻る（そのまま）。
     "onward"（歩いて行く先のある人。次の房へ歩く・自分で運ぶ。戻らない）:

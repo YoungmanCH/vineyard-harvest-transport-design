@@ -1,4 +1,4 @@
-"""通らない行（trace/r3/unrun.md、4e の分）のうち、短いテストで通せる物。期待は文から（4e）。"""
+"""通らない行のうち、短いテストで通せる物。期待は文から。"""
 from __future__ import annotations
 
 from src.sim_rt import traffic

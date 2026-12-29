@@ -4,7 +4,7 @@ frame = ある tick の世界の実状態スナップ。DES の sim.records.Move
 あちらは「区間＋経路」を viz が等速補間する／こちらは「tick の実位置」をそのまま並べる（補間しない＝実状態投影）。
 sim_rt は sim(DES) に依存しないため、自分の契約を自分で持つ（兄弟結合を作らない）。
 
-果房の描画契約（設計 projects/exp008/00・旧 seqs の 3 責務分離）:
+果房の描画契約（旧 seqs の 3 責務分離）:
   harvest_events = 果房の消費イベント（動的・HarvestRecorder が毎 tick 検出）＝**果房の唯一の格納源**。
                    全果房を各 1 回被覆する（完走=finite・打ち切りは未収穫を t=inf で載せる・§5.2）。
   all_bunches    = 圃場の全果房座標（静的俯瞰）＝harvest_events から**導出**するプロパティ（D13・二重格納しない）。

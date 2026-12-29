@@ -1,7 +1,7 @@
 """cea15 F14（15-5: 配車の順の決まり。満杯になった順・近い順・待ちを見た順）の確かめ。
 
 設定の検査、配車（先に出す配車・置き運用）の当て方、自分で運ぶかの見積り、足し算との一致、刻みの一致、毎 tick の見張り。
-計画は CEA/experiments/projects/15-sim-fixes/F14-dispatch-order.md。期待値は計画書 §6.6 の手計算。
+期待値は手計算。
 手組みの世界は x = 0 の 1 本の線の上（距離は y の差。拠点は (0, 0)）。ロボットは 10 m/s、箱は 10 kg。
 """
 from __future__ import annotations
@@ -83,7 +83,7 @@ def test_best_pair_breaks_ties_by_item_then_robot():
     assert best_pair(2, 2, lambda k, j: 0.0 if k == 1 else 1.0) == (1, 0)             # 同じ値なら、番号の小さいロボット
 
 
-# ===== 先に出す配車: 満杯で待つ人の当て方（計画 §6.6.1） =====
+# ===== 先に出す配車: 満杯で待つ人の当て方 =====
 @pytest.mark.parametrize("order,serving", [("fifo", [1, 0]), ("nearest", [2, 1]), ("wait_aware", [2, 0])])
 def test_history_pairs_waiting_pickers_by_the_order(order, serving):
     w = _three_waiting()
@@ -92,7 +92,7 @@ def test_history_pairs_waiting_pickers_by_the_order(order, serving):
     assert all(r.phase is R.TO_PICKUP and r.goal is None and r.n_recalled == 0 for r in w.robots)
 
 
-# ===== 自分で運ぶかの見積り: 配車と同じ順でたどる（計画 §6.6.2） =====
+# ===== 自分で運ぶかの見積り: 配車と同じ順でたどる =====
 @pytest.mark.parametrize("order,want", [("fifo", (4.0, 4.5, 12.2)), ("nearest", (5.0, 0.5, 0.8)),
                                         ("wait_aware", (4.0, 4.5, 0.8))])
 def test_estimate_follows_the_order(order, want):
@@ -104,14 +104,14 @@ def test_estimate_follows_the_order(order, want):
 @pytest.mark.parametrize("order,want", [("fifo", (9.0, 13.5, 17.2)), ("nearest", (9.0, 4.5, 0.8)),
                                         ("wait_aware", (9.0, 13.5, 17.2))])
 def test_estimate_picks_by_the_order_among_those_left(order, want):
-    """ロボットは拠点の 1 台だけ。後の段（空いたロボットに、残りの 2 人から選ぶ）を通る（計画 §6.6.2 の後半）。"""
+    """ロボットは拠点の 1 台だけ。後の段（空いたロボットに、残りの 2 人から選ぶ）を通る。"""
     w, phys = _three_waiting(), _phys(order, 3)
     w.robots = (RobotRT(pos=(0.0, 0.0)),)
     got = tuple(_rollout_service_time(w, phys, pid, ([0], {})) for pid in range(3))
     assert got == pytest.approx(want, abs=1e-9)
 
 
-# ===== 置き運用: 畝の箱の当て方（計画 §6.6.3） =====
+# ===== 置き運用: 畝の箱の当て方 =====
 def _three_crates() -> tuple[World, list[GroundCrate]]:
     """畝の箱 3 つ。0 番 (0, 90) は時刻 0、1 番 (0, 45) は 28、2 番 (0, 8) は 29 に置かれた。配車は時刻 30。"""
     cs = [GroundCrate(0, 0, (0.0, 90.0), 10.0, 0.0), GroundCrate(1, 0, (0.0, 45.0), 10.0, 28.0),
@@ -129,7 +129,7 @@ def test_ground_pairs_crates_by_the_order(order, target):
     assert all(r.phase is R.TO_PICKUP for r in w.robots)
 
 
-# ===== 近い順は、組でいちばん近い所から決める（ロボットの番号順に取るのではない。計画 §6.6.5） =====
+# ===== 近い順は、組でいちばん近い所から決める（ロボットの番号順に取るのではない） =====
 def test_nearest_takes_the_closest_pair_first():
     ps = tuple(PickerRT(pos=(0.0, y), seq=(), crate_kg=10.0, phase=P.WAITING, cur_wait_s=wait)
                for y, wait in ((90.0, 30.0), (45.0, 2.0)))
@@ -143,7 +143,7 @@ def test_nearest_takes_the_closest_pair_first():
     assert [r.target.cid for r in g.robots] == [0, 1]
 
 
-# ===== 見積りの新しい枝: 交換の秒・満載で拠点へ戻る・積み降ろしの残り・ロボット無し・要求の無い人（計画 §6.6.6） =====
+# ===== 見積りの新しい枝: 交換の秒・満載で拠点へ戻る・積み降ろしの残り・ロボット無し・要求の無い人 =====
 def test_estimate_counts_exchange_unloading_and_the_robots_remaining_work():
     w, phys = _three_waiting(), _phys("nearest", 1)
     phys.robot.exchange_time = 10.0
@@ -161,7 +161,7 @@ def test_estimate_without_robots_and_for_one_with_no_request():
     assert _rollout_service_time(none, phys, 0, ([], {})) == math.inf
 
 
-# ===== 動かして確かめる: 足し算との一致（置き運用・1 台・積載 1 箱。計画 §6.6.4） =====
+# ===== 動かして確かめる: 足し算との一致（置き運用・1 台・積載 1 箱） =====
 @pytest.mark.parametrize("order,log", [
     ("fifo", [(0, -30.0, 9.0, 28.0), (1, 0.0, 40.0, 52.0)]),
     ("nearest", [(1, 0.0, 2.0, 14.0), (0, -30.0, 33.0, 52.0)]),
@@ -206,7 +206,7 @@ def _run_small(training: str, method: str, order: str, dt: float, probe=None):
     return w, metrics(w, c, erec.events)
 
 
-# 限界（計画書 §6.8・result.md）: 下の 3 つは、刻み 0.5 s と 0.05 s で結果が合わない。刻み 0.5 s より近い 2 つの
+# 限界: 下の 3 つは、刻み 0.5 s と 0.05 s で結果が合わない。刻み 0.5 s より近い 2 つの
 # 出来事（ロボットが空く・人が満杯になる）の順が、刻みで入れ替わる場面があるため（確かめ 2026-12-22: 棚 t = 1119.40 と
 # 1119.53、垣根 t = 8134.35 と 8134.59）。見込みの式の誤りではない。刻みは会議版から固定なので、変えない。テストは
 # 消さず、条件も許容も変えずに、外れる物として印を付ける（strict: 通るようになったら、気づけるように落とす）。

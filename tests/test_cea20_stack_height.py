@@ -1,7 +1,7 @@
 """cea20（棚の下の高さと段積み）: 積める段と箱の数、設定、箱の差し替え、出力、
 動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/20-stack-height/plan.md。期待値は計画書 §6.12 の手計算。
+期待値は手計算。
 シミュレーターのコードは変えない（積める数の計算と、設定と、箱の種類を順に回す実行スクリプトだけの実験）。
 """
 from __future__ import annotations
@@ -38,7 +38,7 @@ EXP = "cea20_stack_height"
 EXP03 = "cea03_milkrun_sweep"
 GATE = "predictive_adaptive_reject"
 
-# 積める数（計画 §6.12 の手計算）。(機体, 箱, 積み方) →
+# 積める数（手計算）。(機体, 箱, 積み方) →
 #   (平積みの数, 房・肩・重さ・現場の上限で積める段, 上限を決める物, 段, 積載, 荷の上端 [m])
 LOADS = {
     ("w038", "kg10", "flat"): (1, 5, 4, 5, 2, "cap", 1, 1, 0.473),
@@ -360,7 +360,7 @@ def test_three_crates_match_the_sum(crate, kappa, tours, total):
 
 
 # ===== 動かして確かめる 1: 刻みの一致 =====
-S1_KG = 3744.0                                           # 60 × 40 m の棚の総量（計画 §6.12）
+S1_KG = 3744.0                                           # 60 × 40 m の棚の総量
 
 
 @pytest.mark.parametrize("crate", ["kg10", "kg20"])
@@ -375,9 +375,9 @@ def test_dt05_matches_dt005_at_load_one(crate):
 
 @pytest.mark.parametrize("crate,kappa", [("kg10", 16), ("kg20", 8)])
 def test_dt_gap_at_the_largest_load_is_measured(crate, kappa, capsys):
-    """積載 2 箱以上の History-gate は、刻みで配車の分かれ道が入れ替わることがある（13 の result.md §2.2 の限界）。
+    """積載 2 箱以上の History-gate は、刻みで配車の分かれ道が入れ替わることがある（限界）。
 
-    本番の区画 S1（60 × 40 m・8 人）で、いちばん大きい積載の差を測って出す（合否は付けない。値は result.md に書く）。
+    本番の区画 S1（60 × 40 m・8 人）で、いちばん大きい積載の差を測って出す（合否は付けない。値は結果の記録に書く）。
     落とすのは、刻みに依らないはずの 2 つ（箱の数・届いた量）が食い違った時だけ。
     """
     _, a = _run(crate, kappa, 0.5, width=60.0, n=8)

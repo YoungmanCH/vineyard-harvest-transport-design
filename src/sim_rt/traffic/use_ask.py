@@ -1,7 +1,7 @@
 """すれ違いと混雑（cea15。作り直し B）: 道を空けてもらう（(h6)(p4)）を、世界と状態から呼ぶ所。
 
 est/ask.py の純関数に渡す値を、World と TrafficState から集める。状態は読むだけ（書かない）。
-書き手 daily-command-list-cc（2026-12-23）。使う側は asks.py（頼む）と loss.py（頼む時の秒）。
+使う側は asks.py（頼む）と loss.py（頼む時の秒）。
 
 口は 2 つ。どちらも「台 rid が、通路 k の中を、y0 から y1 へ進む」道について答える。
 y0 は、台が通路 k の中にいれば今の y、外にいれば入る枕地の y（0 か height）。
@@ -209,7 +209,7 @@ def _plan_solo(w: World, tr: TrafficState, rid: int, k: Key, y0: float, y1: floa
             back = ask.dest_exit(d, ru.height)
             raw = ask.est_exit(s, s_end, through, band, v, ru.walk, svc)
             x = _fix(w, tr, pid, raw, back, approach, v, y0 + d * s)
-            # 歩く先の選びは、人の種類で直す前の秒で比べる（起点の決め 2026-12-23。計画書 §6.9.1 の (p4)）
+            # 歩く先の選びは、人の種類で直す前の秒で比べる（決め 2026-12-23。要件 (p4)）
             if short or ask.exit_better(True, e, raw, ru.weight):   # cea15 F29 (4): 奥へ頼めない時は、入口へ
                 item = Item(pid, back, x, 0.0, s, True, (pid,), (), y0 + d * s, (approach, approach, approach + band))
         out.append(item)

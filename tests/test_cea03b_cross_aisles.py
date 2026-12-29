@@ -1,6 +1,6 @@
 """cea03b（畝を途中で区切る横断用の通路）: 道・果房・設定と、動かして確かめる 3 つ。
 
-計画は CEA/experiments/projects/03b-cross-aisles/plan.md。通路は lane の値（LanePitch.aisles）に載せるので、
+通路は lane の値（LanePitch.aisles）に載せるので、
 ロボットと人の動き・配車・見積りのコードは cea03 のまま（道の関数だけが変わる）。
 """
 from __future__ import annotations
@@ -294,7 +294,7 @@ def test_one_tour_through_the_aisle_matches_the_sum(lanes, total):
 # ===== 動かして確かめる 1・3: 刻みの一致と、毎 tick の見張り（小さな圃場・通路 y = 20・積載 3 箱） =====
 # 垣根は、平均の待ちの基準を 2.0 s にしている（横切れない棚は 02・03 と同じ 0.5 s）。実装の後に回すと、垣根は
 # 8.48 s（刻み 0.5 s）と 9.93 s（0.05 s）で 1.44 s 違った（箱数と完了時間は基準の内）。時間の刻み 0.5 s は固定なので、
-# 原因は調べず、限界として result.md に書く（ユーザー判断 2026-12-18）。
+# 原因は調べず、限界として記録する（2026-12-18 の判断）。
 @pytest.mark.parametrize("training,wait_tol", [("overhead_nocross", 0.5), ("vsp", 2.0)])
 def test_dt05_matches_dt005_with_an_aisle(training, wait_tol):
     _, a = _run_real(training, "predictive_adaptive_reject", 3, 0.5, exp=EXP, field=SMALL)

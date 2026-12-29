@@ -1,4 +1,4 @@
-"""cea21: 通れない所の置き方（計画 §2.1 (c)）。"""
+"""cea21: 通れない所の置き方（要件 (c)）。"""
 import pytest
 
 from src.domain import blocks

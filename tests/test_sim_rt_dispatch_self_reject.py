@@ -109,7 +109,7 @@ def test_determinism():
     assert a.makespan_s == b.makespan_s and a.delivered_kg == b.delivered_kg
 
 
-# ===== H15：oracle-reject（方式10）= reject 前パス ＋ 完全予測配車（設計書 projects/exp005/02）=====
+# ===== H15：oracle-reject（方式10）= reject 前パス ＋ 完全予測配車 =====
 
 def test_apply_reject_gate_fires_on_congested():
     """T1: 抽出した reject 前パスが、混雑時に『自分で運ぶ方が速い』満杯 picker を自己運搬へ回す。"""

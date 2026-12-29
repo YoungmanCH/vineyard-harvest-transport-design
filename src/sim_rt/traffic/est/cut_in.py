@@ -1,8 +1,8 @@
 """(p5) 人が、乗り物の行く手に入ろうとする時の比べ（cea15-4。手収穫の葡萄畑の、乗り物のすれ違い・混雑）。
 
-要件は 計画書 15-sim-fixes/F9-passing-congestion.md §2.4 の (p5)。純関数だけ（World や候補の状態を受け取らない。値を受けて値を返す）。
+要件は (p5)。純関数だけ（World や候補の状態を受け取らない。値を受けて値を返す）。
 長さは m、時間は s、速さは m/s。y は通路に沿った位置。band は横の範囲（全長 ÷ 2 + 0.5。(w5)）。
-幅の式は src.domain.vehicle（1e）の passes を使う。書き手 daily-command-list-3c（2026-12-22）。
+幅の式は src.domain.vehicle（1e）の passes を使う。
 
 使う順（人 1 人・乗り物 1 台・人の 1 歩ごと）:
   has_path（見ない乗り物を外す）→ ahead（行く手）→ blocks（歩く前は偽・歩いた先は真 = 新しく通れなくする）→
@@ -54,9 +54,9 @@ def has_path(toward_me: bool, handling: bool, held_at_entrance: bool,
     入口で人・台が離れるのを待っている乗り物（held_at_entrance。走ろうとしていないので、行く手を持たない）。
     入口で道を空けてもらっている乗り物（asked_at_entrance）は、入る通路の、これから通る範囲を行く手に持つ
     （held_at_entrance と両方が真でも、見る）。枕地を走って入口へ向かっている乗り物も、入る通路の、これから
-    通る範囲を行く手に持つ（起点の決め 2026-12-22。どの引数も偽で渡す。入口までの秒は person_wait_s の start_s）。
+    通る範囲を行く手に持つ（決め 2026-12-22。どの引数も偽で渡す。入口までの秒は person_wait_s の start_s）。
     通路の中で、満杯を待って止まっている乗り物（waiting_inside。(h10)）も、走ろうとしていないので、行く手を
-    持たない（起点の決め 2026-12-22。人は (p1) の横の範囲だけを見る）。
+    持たない（決め 2026-12-22。人は (p1) の横の範囲だけを見る）。
     """
     if toward_me or handling or waiting_inside:
         return False
@@ -132,7 +132,7 @@ def where_to_compare(dest_blocks: bool, solo: bool) -> Where:
 def person_wait_s(y_vehicle: float, y_spot: float, y_end: float, direction: float, band: float,
                   speed: float, ends_inside: bool, task_s: float, start_s: float = 0.0,
                   y_person: float | None = None, y_goal: float | None = None) -> float:
-    """人が待つ時間 [s] = その人が、行く先へ歩いて着けるようになるまで（起点の決め 2026-12-22）。
+    """人が待つ時間 [s] = その人が、行く先へ歩いて着けるようになるまで（決め 2026-12-22）。
 
     乗り物が、その人の入る所 y_spot を通り過ぎ（機体の中心が、横の範囲だけ先へ出る）、かつ、人の今の位置
     y_person と行く先 y_goal の間（± 横の範囲）からいなくなる時。つまり、機体の中心が、y_spot・y_person・
@@ -146,7 +146,7 @@ def person_wait_s(y_vehicle: float, y_spot: float, y_end: float, direction: floa
       （task_s は用の時間。交換の時間。箱を積みに行く台は、1 箱積む時間）。
     start_s は、乗り物が、その通路を走り始めるまでの秒（入口で道を空けてもらっている台が、頼んだ人が出るのを
     待つ秒。枕地を走って入口へ向かっている台は、入口までの道のり ÷ 速さ。通路の中を走っている台は 0）。
-    上の 3 つのどれにも足す（起点の決め 2026-12-22:「通り過ぎるまで」に含まれる）。
+    上の 3 つのどれにも足す（決め 2026-12-22:「通り過ぎるまで」に含まれる）。
     """
     points = [y for y in (y_spot, y_person, y_goal) if y is not None]
     past = max(direction * (y - y_vehicle) for y in points) + band

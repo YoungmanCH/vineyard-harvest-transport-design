@@ -1,7 +1,7 @@
-"""22 最終実験: 方法どうしの比べ（計画書 3.10 の A〜F と、待ち行列の Q）。tree8（本番の写し）で動かす。
+"""前の版の式（model/fitted.py。4 つの係数）の確かめ: 設計の選び方どうしの比べ（A〜F と、待ち行列の Q）。論文では使っていない。リポジトリの頭のフォルダで動かす。
 
-  python score.py pick <json>          C・D・Q が選ぶ設計を、記録を開かずに書き出す（圃場の条件と設計の一覧だけから）
-  python score.py score <記録のフォルダ> <表の名前,…>  A〜F・Q の選んだ設計を、混雑ありの 3 回の平均で比べる
+  python archive/score.py pick <json>          C・D・Q が選ぶ設計を、記録を開かずに書き出す（圃場の条件と設計の一覧だけから）
+  python archive/score.py score <記録のフォルダ> <表の名前,…>  A〜F・Q の選んだ設計を、混雑ありの 3 回の平均で比べる
 
 check で始まる表は、固定した式の記録（FIXED）がある時だけ読める。
 """
@@ -9,8 +9,8 @@ import dataclasses, glob, json, math, os, sys, time
 from collections import defaultdict
 from pathlib import Path
 import numpy as np, pandas as pd
-HERE = Path(__file__).resolve().parent; sys.dont_write_bytecode = True; sys.path[:0] = [str(HERE), "."]
-import model as M, pick6 as P, run_final_a as A
+HERE = Path(__file__).resolve().parent; sys.dont_write_bytecode = True; sys.path[:0] = [str(HERE), str(HERE.parent / "model"), str(HERE.parent)]
+import fitted as M, pick6 as P, run_final_a as A
 FIXED = HERE / "fixed.json"; AREA = 5.0; DUE, HOLD = P.CENTER; K = 3; Z = float(os.environ.get("Z", 2)); MAIN = P.MODES[0]
 STAGE = P.STAGE
 

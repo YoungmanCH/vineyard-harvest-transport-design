@@ -1,4 +1,4 @@
-"""数理モデルの値と、費用・許容利用料金。式は model.py、費用の定義は pick6.cost を呼ぶ。"""
+"""数理モデルの値と、費用・損益分岐料金。式は model.py、費用の定義は pick6.cost を呼ぶ。"""
 from __future__ import annotations
 
 import dataclasses
@@ -14,7 +14,7 @@ import pick6 as P
 import run_final_a as A
 
 LEASE = P.Mode(buy=False)                                  # 借りる形: 費用 = a × 賃金 + b × 料金
-OTHERS = ("self1", "self2", "handcart", "cart_wait", "cart_near")    # 許容利用料金の相手（人力と、運転する運搬車）
+OTHERS = ("self1", "self2", "handcart", "cart_wait", "cart_near")    # 損益分岐料金の相手（人力と、運転する運搬車）
 
 
 def frame(farm: A.Farm, designs: list[A.Design], v: A.Var) -> pd.DataFrame:
@@ -75,8 +75,8 @@ def need(s) -> int:
     return int(M.need(frame(farm, [d], v), tmax=s.due_h, smax=s.hold_h, wmax=s.wait_s)[0])
 
 
-def allowed_fee(s, r_need: int) -> dict:
-    """許容利用料金 =（相手の費用 − この設計の人の費用）÷（必要台数 × 完了時間）。"""
+def break_even_fee(s, r_need: int) -> dict:
+    """損益分岐料金 =（相手の費用 − この設計の人の費用）÷（必要台数 × 完了時間）。"""
     if r_need == 0:
         return {"yen": None, "why": msg("fee.no_need")}
     other = rival(s)
@@ -90,15 +90,9 @@ def allowed_fee(s, r_need: int) -> dict:
 
 def outside_why(s, row: P.Row, info: dict) -> list[dict]:
     """適用範囲（model.inside）の外の時の、当てはまる理由。判定そのものは model.inside が行う。"""
-    out, mech, body = [], row.design.way == "mech", bool(S.var(s).body)
+    out = []
     if row.design.N > info["rows"]:
         out.append(msg("outside.many_pickers", n=info["rows"]))
-    if mech and row.design.depot == "move" and info["machine_h"] > 1.1 * info["people_h"]:
-        out.append(msg("outside.move_mech"))
-    if body and s.training == "vsp" and s.spacing < 2.3 and row.design.way in ("mech", "follow_f1"):
-        out.append(msg("outside.narrow_jam"))
-    if mech and s.u == 0:
-        out.append(msg("outside.no_spread"))
     return out
 
 
@@ -117,7 +111,7 @@ def evaluate(s) -> dict:
             "sim_estimate_s": A.cost_s(farm, d, v)}
     if kind in S.ROBOT_KINDS:
         out["need"] = need(s)
-        out["fee"] = allowed_fee(s, out["need"])
+        out["fee"] = break_even_fee(s, out["need"])
     if v.body or d.way in A.CARTS:
         out["notes"].append(msg("note.jam"))
     if d.way == "handcart" and v.body:

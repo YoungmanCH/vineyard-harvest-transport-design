@@ -1,7 +1,7 @@
-"""15-4（すれ違いと混雑）の記録: 27 列の数え方の純関数（要件 (m1)(p2)。計画書 15-sim-fixes/F9-passing-congestion.md §2.8・§2.4）。
+"""15-4（すれ違いと混雑）の記録: 27 列の数え方の純関数（要件 (m1)(p2)）。
 
 World や候補の状態を受け取らない。前の tick の事（歩けた tick の数・もう選んだ入口・引き返した通路）は、
-呼ぶ側が持って、値で渡す。書き手 daily-command-list-00（2026-12-22）。
+呼ぶ側が持って、値で渡す。
 ここにあるのは、本体（use_record.py）が呼ぶ数え方だけ。待ちの回数の数え始め・tick の残りの秒・
 0.5 m 取れずに通った数（(m2)）・台数の最大・詰まり・1 人あたりは、本体の側（cars.py・core.py・base.py）
 に 1 つずつあるので、ここには置かない（同じ数え方を 2 か所に持たない。2026-12-23）。
@@ -51,7 +51,7 @@ def block_count(walked_ticks: int | None, merge_ticks: int) -> int:
 
 
 def walked_next(walked_ticks: int | None, blocked: bool, moved: bool) -> int | None:
-    """block_count に渡す「歩けた tick の数」を、1 tick 進める（起点の決め 2026-12-22）。
+    """block_count に渡す「歩けた tick の数」を、1 tick 進める（決め 2026-12-22）。
 
     止められた tick は 0 に戻す。歩いて位置が変わった tick（moved）だけ 1 足す。間に摘んでいた tick
     （歩いても止められてもいない）は、数えず、回の切れ目にもしない（そのまま）。
@@ -76,7 +76,7 @@ def lost_phase(waiting_robot: bool) -> LostPhase:
 
 
 def make_way_seconds(lost_s: float, waiting_robot: bool) -> float:
-    """`make_way_per_picker_s` の合計に足す秒（起点の決め 2026-12-22）。
+    """`make_way_per_picker_s` の合計に足す秒（決め 2026-12-22）。
 
     ロボットを待っている人が道を空ける・戻る秒は、足さない（0。ロボットを待つ時間に数える。
     待ちの記録を変えない）。そのほかの人は lost_s。回数（n_step_back。make_way_count）は、
@@ -98,8 +98,8 @@ def retreat_column(cause: Cause, turned: bool, counted_here: bool,
                    served_in_block: bool) -> RetreatColumn | None:
     """引き返し・後退を足す列（足さない時は None）。行き先が同じ間、通路ごとに 1 回。
 
-    箱だけの組からの後退・ほかの台のための後退も、同じに、通路ごとに 1 回（起点の決め 2026-12-22）。
-    「通路ごとに 1 回」は、原因（人・箱だけ・ほかの台）をまたいで 1 回（起点の決め B）。列は、初めに
+    箱だけの組からの後退・ほかの台のための後退も、同じに、通路ごとに 1 回（決め 2026-12-22）。
+    「通路ごとに 1 回」は、原因（人・箱だけ・ほかの台）をまたいで 1 回（決め B）。列は、初めに
     数えた時の原因で、2 つのうちのどちらか 1 つに入る。
 
     cause: "person" = 土台の道の先（その通路の残り）に、人・箱のために失う時間があり、反対の向きへ

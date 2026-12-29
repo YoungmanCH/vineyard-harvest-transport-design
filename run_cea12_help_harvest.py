@@ -1,4 +1,4 @@
-"""cea12: 終盤の手伝いと、畝間を振る。計画は CEA/experiments/projects/12-help-harvest/plan.md。
+"""cea12: 終盤の手伝いと、畝間を振る。
 
 手伝いの水準（なし・あり）ごとに、picker.help.enabled と仕立ての並びを差し替えた設定で、cea03・cea07 と同じ掃引
 （kappa_sweep.run_sweep）を順に回し、水準の列と畝間の列を付けて 1 つの runs.csv・cells.csv に書く。

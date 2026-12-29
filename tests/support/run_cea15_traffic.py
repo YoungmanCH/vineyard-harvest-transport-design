@@ -1,4 +1,4 @@
-"""cea15_traffic: すれ違いと混雑（15-4）。計画は CEA/experiments/projects/15-sim-fixes/F9-passing-congestion.md。
+"""cea15_traffic: すれ違いと混雑（15-4）。
 
 設定のかたまり（passing.blocks）ごとに、設定を 6 つだけ差し替える（block_setup）: 混雑の設定・仕立て・運び方・
 1 箱の量・摘む速さ [箱/h]・積載。全部のかたまりの試行を 1 つの列に並べ、重いと見込む試行から流す。試行は互いに
@@ -84,7 +84,7 @@ def traffic_of(setup: Cea15TrafficSetup, block: TrafficBlock) -> TrafficParams |
 
 
 def block_setup(setup: Cea15TrafficSetup, block: TrafficBlock) -> Cea15TrafficSetup:
-    """かたまり block の設定（元は変えない）。差し替えるのは 6 つだけ（計画書 (e1)(e2)）:
+    """かたまり block の設定（元は変えない）。差し替えるのは 6 つだけ（要件 (e1)(e2)）:
     ①混雑の設定 ②仕立て ③運び方 ④1 箱の量 ⑤摘む速さ [箱/h] ⑥積載。
 
     ⑤は kg/h を変えない: 箱/h = 元の箱/h × 元の 1 箱の量 ÷ この箱の 1 箱の量（3.5 × 20 ÷ 10 = 7.0）。
@@ -129,7 +129,7 @@ def all_trials(setup: Cea15TrafficSetup, trainings: dict[str, TrainingSpec]) -> 
 
 
 def count_by_body(trials: list[Trial]) -> dict[str, int]:
-    """機体ごとの試行数（回す前に出す。計画書 §3: none 288・w038 96・w060 96・w132 72）。"""
+    """機体ごとの試行数（回す前に出す。none 288・w038 96・w060 96・w132 72）。"""
     out: dict[str, int] = {}
     for t in trials:
         out[t.body] = out.get(t.body, 0) + 1

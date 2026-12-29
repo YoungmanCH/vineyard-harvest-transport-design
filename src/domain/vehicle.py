@@ -1,4 +1,4 @@
-"""乗り物の幅の決まり（cea15 混雑。純関数）。計画書 F9 §2.1 の (w1)〜(w7)。長さは m。"""
+"""乗り物の幅の決まり（cea15 混雑。純関数）。長さは m。"""
 from __future__ import annotations
 
 import math
@@ -25,7 +25,7 @@ def can_turn(size: Size, headland: float, side: float) -> bool:
 
 
 def can_turn_radius(radius: float, headland: float, side: float) -> bool:
-    """(w1) 枕地で、半径で回れる（cea14。計画 14 §2.9 の 2）: 最小回転半径 + 2 × side ≤ 枕地の幅。"""
+    """(w1) 枕地で、半径で回れる（cea14）: 最小回転半径 + 2 × side ≤ 枕地の幅。"""
     return radius + 2.0 * side <= headland + EPS
 
 

@@ -1,9 +1,9 @@
 ---
-# cea09（台数 = 人数）— 共有・区域固定・追従 F1・F2 を、1 人に 1 台の台数で比べる。計画 CEA/experiments/projects/09-assignment-follow/plan.md。
+# cea09（台数 = 人数）— 共有・区域固定・追従 F1・F2 を、1 人に 1 台の台数で比べる。
 #   区画の広さと人数・積載・仕立て・物理・割当・ばらつき・反復は cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値。
 #   違うのは 3 つ: 台数を人数と同じにすること（S1 は 8 台、M3 は 5 台）、方式が 4 つであること、追従 F2 が使う
 #   「箱を置く時間」「畝の箱を積む時間」を足すこと（cea07 と同じ 10 s）。区域固定の 2・3 台は params/cea09_zone/ で回す。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # 名前は <区画>R<台数>。台数は人数と同じ（kappa.robots は書かない）
   - {name: S1R8, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 8}

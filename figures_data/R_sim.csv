@@ -1,0 +1,4 @@
+panel,way,N,R,t_h,progress_pct,clusters,makespan_h,crates,ground,pickers,robots
+a,self1,4,0,12.003,36.5,15200,35.438,386,0,"['PICKING', 'PICKING', 'SELF_TO_DEPOT', 'PICKING']",['IDLE']
+b,hand,4,2,12.067,40.2,15200,30.369,386,0,"['PICKING', 'EXCHANGING', 'PICKING', 'PICKING']","['AT_PICKUP', 'TO_PICKUP']"
+c,mech,4,2,12.094,40.2,15200,30.395,386,2,"['EXCHANGING', 'PICKING', 'PICKING', 'PICKING']","['TO_PICKUP', 'TO_PICKUP']"

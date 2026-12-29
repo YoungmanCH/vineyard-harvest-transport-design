@@ -1,7 +1,7 @@
 """cea07（置き運用）: 設定、箱を置く動き、箱を集める動き、配車、記録、置き運用でない方式が変わらないこと、
 動かして確かめる 3 つ（刻みの一致・足し算との一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/07-crate-buffer/plan.md。期待値は計画書 §6.13 の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -375,7 +375,7 @@ def test_no_impossible_moves_with_crates_on_the_ground(training, n_robots, monke
     assert n_load[0] == m.n_ground == m.total_crates == m.n_exchanges == m.n_crates_eff > 0 and m.n_self == 0
     assert m.wait_s == pytest.approx(0.0, abs=1e-9) and m.max_wait_s == 0.0
     assert sorted(cid for cid, *_ in w.crate_log) == list(range(m.n_ground))
-    # 置かれた tick に、もう手前にいたロボットが積み始めると、2 つの時刻は 1e-9 s 以下の幅で前後しうる（計画 §6.12.10 の 4）
+    # 置かれた tick に、もう手前にいたロボットが積み始めると、2 つの時刻は 1e-9 s 以下の幅で前後しうる
     assert all(t_put <= t_load + 1e-6 and t_load <= t_depot for _cid, t_put, t_load, t_depot in w.crate_log)
     assert w.delivered_kg == pytest.approx(sum(p.carried_kg for p in w.pickers))    # 届いた量 = 手放した量
     assert m.harvest_end_s <= m.makespan_s

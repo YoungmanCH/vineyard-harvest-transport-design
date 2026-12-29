@@ -1,7 +1,7 @@
 """cea11（中間通路の上に拠点を置く）: 設定、置く線と置き方の値、通路の線の上の拠点への道、手組みの世界、
 動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）、本番と同じ道の通し。
 
-計画は CEA/experiments/projects/11-cross-aisle/plan.md。期待値は計画書 §6.12 の手計算。
+期待値は手計算。
 世界を組む助け・試行を回す助け・毎 tick の見張りは、cea10 のテスト（tests/test_cea10_depot_relocation.py）のものを使う。
 道の 1 区間ずつの確かめ（_check_path）と、人が立ちうる点（_random_points）は、cea03b のテストのものを使う。
 """
@@ -38,7 +38,7 @@ EXP10, EXP03B = "cea10_depot_relocation", "cea03b_cross_aisles"
 MID, MIDROW = DepotSpec("fixed", line="aisle"), DepotSpec("row_end", line="aisle")
 AISLE = {"aisles": (20.0,), "aisle_width": 2.0}             # 小さな圃場（畝 40 m）の通路: y = 20 m・幅 2 m
 M3_AISLE = {"aisles": (50.0,), "aisle_width": 2.0}          # M3（畝 100 m）の通路: y = 50 m・幅 2 m
-# 通路の帯で減った後の総量 [kg]（計画 §6.12.1）。棚の 1 房は 19.2 ÷ 38 kg、垣根の 1 房は 0.4875 kg
+# 通路の帯で減った後の総量 [kg]。棚の 1 房は 19.2 ÷ 38 kg、垣根の 1 房は 0.4875 kg
 KG_SMALL = {"overhead": 7 * 468 * 19.2 / 38, "vsp": 24 * 124 * 0.4875}          # 1,655.242105・1,450.8
 KG_M3 = {"overhead": 25 * 1228 * 19.2 / 38, "vsp": 80 * 324 * 0.4875}           # 15,511.578947・12,636.0
 
@@ -101,7 +101,7 @@ def test_placement_and_line_values_are_checked():
         build_conditions(spec, load_training_specs(EXP), "overhead")
 
 
-# ===== 置く線と、初めの位置（世界を組むだけで、回さない。期待値は計画 §6.12.2） =====
+# ===== 置く線と、初めの位置（世界を組むだけで、回さない。期待値は手計算） =====
 @pytest.mark.parametrize("h,aisles,y", [
     (100.0, (50.0,), 50.0),                      # M3: 畝の真ん中の 1 本
     (40.0, (20.0,), 20.0),                       # 小さな圃場
@@ -156,7 +156,7 @@ def test_guards():
             depot.check_policy(w, get_policy("haul"))
 
 
-# ===== 通路の線の上の拠点への道（距離の関数だけ。期待値は計画 §6.12.3） =====
+# ===== 通路の線の上の拠点への道（距離の関数だけ。期待値は手計算） =====
 H = 100.0
 VSP = LanePitch(2.5, "aisle", wall=0.2, aisles=(50.0,))     # 垣根。畝幅 2.5 m・面は樹冠の線 ± 0.2 m・通路 y = 50
 OPEN = LanePitch(4.0, "open", aisles=(50.0,))               # 棚（横切る）。畝幅 4 m
@@ -226,7 +226,7 @@ def test_random_paths_to_and_from_the_aisle_depot_are_legal():
             assert -1e-9 <= extra <= (2.5 + 1e-9 if on_line and p[1] != 50.0 else 1e-9)
 
 
-# ===== 手組みの世界（10 の手組みの世界に、通路 y = 20 を入れ、房を y = 30.25 に置く。期待値は計画 §6.12.4） =====
+# ===== 手組みの世界（10 の手組みの世界に、通路 y = 20 を入れ、房を y = 30.25 に置く。期待値は手計算） =====
 YA = 20.0
 C0, C1 = Bunch(X0, 30.25, 0.5), Bunch(X1, 30.25, 8.0)
 
@@ -246,7 +246,7 @@ def _aisle_world(spec: DepotSpec, extra_pickers: tuple[PickerRT, ...] = (), n_ro
 
 
 def test_one_move_along_the_aisle():
-    """計画 §6.12.4 の 1。時刻は 10 の手組みの 1 件目と同じで、拠点・押す人・ロボットの y が、通路の線（20 m）の側に移る。
+    """場面 1。時刻は 10 の手組みの 1 件目と同じで、拠点・押す人・ロボットの y が、通路の線（20 m）の側に移る。
     押す人: 呼ぶ 4.5 → 拠点に着く 15.25 → 押し始め 15.5 → 開く 19.75 → 戻る 33.75 → 次の房 37.5。待機していた
     ロボット 0 は通路の上を付いて行き 24.0 に着く。積んだロボット 1 は 18.75 に着いて 19.75 まで待つ。"""
     w, phys, c = _aisle_world(MIDROW, n_robots=2), _phys(), Clock(dt=0.5)
@@ -284,7 +284,7 @@ def test_one_move_along_the_aisle():
 
 
 def test_fixed_aisle_depot_takes_deliveries_and_never_moves():
-    """計画 §6.12.4 の 2。通路の端 (0, 20) に固定。自分で運ぶ作業者 B は 22.375 s に着いて 32.375 s まで降ろす。積んだ
+    """場面 2。通路の端 (0, 20) に固定。自分で運ぶ作業者 B は 22.375 s に着いて 32.375 s まで降ろす。積んだ
     ロボット 1 は 31.75 s に着いて 41.75 s まで降ろす。作業者 A が畝 1 へ移っても、誰も呼ばれず、拠点は動かない。"""
     b = PickerRT(pos=(X1, 36.0), seq=(), crate_kg=10.0, phase=P.SELF_TO_DEPOT, home=(X1, 36.0), rate_kg_s=0.125)
     w, phys, c = _aisle_world(MID, extra_pickers=(b,), n_robots=2), _phys(), Clock(dt=0.5)
@@ -307,7 +307,7 @@ def test_fixed_aisle_depot_takes_deliveries_and_never_moves():
     assert (r0.phase, r0.pos) == (R.IDLE, (0.0, YA))
 
 
-# ===== 動かして確かめる 2: 足し算との一致（1 人・1 台・置き運用・ばらつきなし・畝 40 m・通路 y = 20。計画 §6.12.5） =====
+# ===== 動かして確かめる 2: 足し算との一致（1 人・1 台・置き運用・ばらつきなし・畝 40 m・通路 y = 20） =====
 @pytest.mark.parametrize("training,width,crates,kg,t_end,push_row,push_midrow,dist", [
     # 棚 2 畝: 1 畝 468 房。畝 0 を 12,273.592704 に終え、拠点を畝 1 の前へ 4 m 動かす
     ("overhead", 8.0, 24, 936 * 19.2 / 38, 24569.618401, 111.253545, 60.937090, 4.0),
@@ -377,7 +377,7 @@ def test_no_impossible_moves_on_the_real_field(place, training, method):
 
 # ===== 本番と同じ道（掃引 → 集計 → CSV）を、小さな圃場で頭から終わりまで通す =====
 def test_sweep_pipeline_with_the_aisle_placements(tmp_path):
-    """run_cea02_milkrun.main が呼ぶ run_sweep・aggregate・write_records を、30 × 40 m・通路 y = 20・4 人の 3 区画
+    """掃引の run_sweep・aggregate・write_records を、30 × 40 m・通路 y = 20・4 人の 3 区画
     （隅に固定・通路の端に固定・通路の上で動かす）× 台数 1・2 × 積載 1 × 仕立て 2 × 運び方 2 × 反復 1 の 24 試行で通す。"""
     s = load_setup(EXP)
     base = {"scale": "t", "width": 30.0, "length": 40.0, "pickers": 4, "robots": 1,

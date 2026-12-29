@@ -1,4 +1,4 @@
-"""decide の覚えの名前（slot）が、ファイルをまたいで重ならない事（一覧 75。書き手 daily-command-list-71）。
+"""decide の覚えの名前（slot）が、ファイルをまたいで重ならない事。
 
 r5_early で、early.py の新しい slot を "way" にしたら、route.py の SLOT = "way"（道の選び）と同じ名前になり、
 early の forget が道の選びの覚えを消していた。ここでは src/sim_rt の全部の .py を読み（動かさない）、decide の

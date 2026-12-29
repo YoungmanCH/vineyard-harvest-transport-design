@@ -1,4 +1,4 @@
-"""cea15 F20: 混雑ありの世界の 2 台め（その人の通路の入口で待つ）。手計算の場面。期待値は計画書 §10。"""
+"""cea15 F20: 混雑ありの世界の 2 台め（その人の通路の入口で待つ）。手計算の場面。"""
 from __future__ import annotations
 
 import pytest
@@ -113,7 +113,7 @@ def test_waits_at_the_entrance_and_does_not_take_the_crate():
 
 
 # 混雑の世界で、配車から最後まで: 配車が 2 台めを出す → 入口で待つ → 1 台めが受け取る → 1 台めになって入る →
-# 端数の箱を受け取る → 拠点。1 台めは遅い（0.1 m/s）ので、2 台めは入口で待つ。計画 §10 の 10。
+# 端数の箱を受け取る → 拠点。1 台めは遅い（0.1 m/s）ので、2 台めは入口で待つ。
 def test_dispatch_to_the_end_in_traffic():
     phys = W.phys_real("w038", "kg10")                             # 積載 1（w060 は積載 2 で、2 台めを出さない: 要件 (3)）
     phys = phys.model_copy(update={"dispatch": phys.dispatch.model_copy(update={"second_robot": True})})
@@ -145,7 +145,7 @@ def test_dispatch_to_the_end_in_traffic():
     assert w.delivered_kg == pytest.approx(9.5 + 1.0)
 
 
-# §12 の取り替え（hand_over）と 2 台めの役。場面と手計算は計画 §12.3・§12.10。
+# §12 の取り替え（hand_over）と 2 台めの役。
 def _swap_world():
     phys = W.phys_real("w060", "kg10")
     phys = phys.model_copy(update={"dispatch": phys.dispatch.model_copy(update={"second_robot": True})})

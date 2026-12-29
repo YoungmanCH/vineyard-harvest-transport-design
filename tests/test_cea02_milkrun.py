@@ -1,6 +1,5 @@
 """cea02（複数箱の巡回集荷）: 幾何の横断、巡回の不変量、κ=1 の回帰、設計式、設定、要件 A〜E、動かして確かめる 3 つ。
 
-計画は CEA/experiments/projects/02-milkrun/plan.md。
 """
 from __future__ import annotations
 
@@ -398,7 +397,7 @@ def test_dt05_matches_dt005_with_tours(training, method):
     assert a.total_crates == b.total_crates
     assert abs(a.makespan_s - b.makespan_s) <= 1e-3 * b.makespan_s
     # 平均の待ちは 0.5 s 以内、または 2% 以内。予測型は、出る期限が刻みより近い 2 人の間でロボットの行き先が
-    # 入れ替わることがあり（01 から変えていない決まり）、入れ替わりが 1 回違うと 0.5 s を少し超える（計画 §6.24）
+    # 入れ替わることがあり（01 から変えていない決まり）、入れ替わりが 1 回違うと 0.5 s を少し超える
     assert abs(a.mean_wait_s - b.mean_wait_s) <= max(0.5, 0.02 * b.mean_wait_s)
 
 

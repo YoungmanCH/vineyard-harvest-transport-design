@@ -1,9 +1,9 @@
 ---
-# cea12 — 終盤の手伝いと、畝間を振る。計画 CEA/experiments/projects/12-help-harvest/plan.md。
+# cea12 — 終盤の手伝いと、畝間を振る。
 #   区画・台数・物理・割当・ばらつきは cea08（params/cea08_field_inputs/setup.yaml）と同じ値。
 #   違うのは、手伝いの水準（help_sweep:。なし・あり）、手伝いの下限（picker.help）、仕立て（基準の 2 つと、
 #   畝間の水準ごとに 1 つ。training/ の 8 個）。畝間の水準は、手伝いありだけで回す。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

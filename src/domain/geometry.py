@@ -2,7 +2,6 @@
 
 距離メトリック（Manhattan / Euclidean）の選択は sim・ρ 設計・分割に波及する全体設計の
 決定事項のため、ここに一元化する（field.py には置かない）。v1 は列内走行のため Manhattan。
-根拠: proposals_v1/03_field_model.md §3.5。設計: docs/field_model.md。
 """
 from __future__ import annotations
 

@@ -82,7 +82,7 @@ def test_clear_two_must_go() -> None:
 
 def test_clear_never_because_of_person() -> None:
     """w132・畝間 2.5・片側に寄った人: 台がいなくなっても 0.9 + 1.32 + 0.3 = 2.52 > 2.5 で、人のために通れない。
-    (h15) は「止めている台が離れるまでの見込み」で、人の分は (h5)(h6)(h9) が別に数える（判断と采配の決め
+    (h15) は「止めている台が離れるまでの見込み」で、人の分は (h5)(h6)(h9) が別に数える（決め
     2026-12-23）→ いちばん遅い台の離れる見込み 3.0（前は ∞ で、道を空けてもらう道まで消していた）。
     止めている台が無い時（並びが空）は、今までどおり ∞。"""
     assert clear_time(1.32, [(3.0, 1.32)], 0.40, None, 2.5, SIDE, GAP, PASS) == pytest.approx(3.0)
@@ -259,7 +259,7 @@ def test_blocked_action_retreating() -> None:
     assert blocked_action(True, False, False, INF, 0.0) == "wait"
 
 
-# ===== 起点の決め 4 つ（2026-12-22）に 1 件ずつ =====
+# ===== 決め 4 つ（2026-12-22）に 1 件ずつ =====
 def test_decision1_band_and_speed_of_blocker() -> None:
     """① 横の範囲と速さは、止めている台（離れていく側）の値。台ごとに違ってよい。
 

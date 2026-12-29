@@ -1,7 +1,7 @@
 """現行ノート exp001_vine.md の §4 主要表が results/exp001/data/summary.csv と一致するか検証する。
 
 「ノート＝データ」監査。表は run_exp001（output_formats.tables / regen_vine_tables）で再生成する。
-旧 exp001.md は凍結（比較用）なので対象外。生成物（results/）・リポジトリ外ノートが無い環境では skip。
+旧ノートは凍結（比較用）なので対象外。生成物（results/）・リポジトリ外ノートが無い環境では skip。
 """
 import csv
 from pathlib import Path

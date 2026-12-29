@@ -1,7 +1,7 @@
 """記録 27 列の数え方（単位 est/record.py）を、世界と状態から呼ぶ所（実装 B。要件 (m1)(m2)(p2)）。
 
 core.py・cars.py・fleet.py が、ここの関数を 1 行で呼ぶ。
-覚え（歩けた tick の数・前に選んだ入口など）は、TrafficState に `use_record` の名前で 1 つだけ載せる（vars(tr)）。書き手 daily-command-list-00（2026-12-22）。
+覚え（歩けた tick の数・前に選んだ入口など）は、TrafficState に `use_record` の名前で 1 つだけ載せる（vars(tr)）。
 """
 from __future__ import annotations
 

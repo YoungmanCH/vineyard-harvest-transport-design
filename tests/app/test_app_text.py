@@ -109,7 +109,7 @@ def test_messages_from_calculation_read_in_both_languages():
             for lang in LANGS:
                 got = say(m, lang)
                 assert "{" not in got and (lang == "ja" or not JA.search(got)), got
-    assert {"block.many_machines", "outside.many_pickers", "note.jam", "fee.no_need", "block.wide_mech", "outside.narrow_jam"} <= seen
+    assert {"block.many_machines", "outside.many_pickers", "note.jam", "fee.no_need", "block.wide_mech"} <= seen
 
 
 @pytest.mark.parametrize("bad", [dict(W=-1), dict(N=2.5), dict(N=None), dict(rate="x"), dict(way="fly"), dict(foo=1), dict(name="a" * 61), []])

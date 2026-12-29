@@ -1,0 +1,5 @@
+fee_yen_per_h,manual,both_same_design,both_different_design,together_only_cost,together_only_no_added_design,added_only_possible,not_classified,no_feasible_design,total
+100,71,258,49,10,3,3,12,1,407
+200,174,157,27,29,2,5,12,1,407
+300,305,49,7,22,0,3,20,1,407
+500,371,3,0,4,0,1,27,1,407

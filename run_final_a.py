@@ -1,12 +1,12 @@
-"""最終実験（上位の設計の選び直しと、境界の近くの追加のほか）。計画は projects/22-final/plan.md。
+"""論文の実験（上位の設計の選び直しと、境界の近くの追加のほか）。
 
 実験: compare 段階と作業体系の比べ / screen 選別の確かめ / machine 機械の性能 / system 残りの作業体系と圃場 / check 確かめ用 / check_jam 混雑ありの確かめ用 / check_spec 機械の性能の確かめ用。
 見込みの計算時間で約 10 分ずつのかたまりに分け、済むたびに results/final_a/<実験>_<初めの番号>.jsonl を書く。
 済んだかたまりは飛ばすので、止めても続きから回せる。check で始まる 3 つの結果は、式を固定するまで開かない。
   python run_final_a.py count                                             本数を数えるだけ
   python run_final_a.py run <実験か all> <同時に回す本数> <機体の番号> <機体の数>    本番。all は、全部の実験を 1 つの列にし、重いかたまりから回す
-  python run_final_a.py try <実験> <同時に回す本数>                         試し（計画 §5.2）
-  python run_final_a.py heavy <同時に回す本数>                             重い組の計算時間の測り（計画 §5.2）
+  python run_final_a.py try <実験> <同時に回す本数>                         試し
+  python run_final_a.py heavy <同時に回す本数>                             重い組の計算時間の測り
 """
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ def haul_hours(f: Farm, d: Design, v: Var) -> float:
 
 
 def runs(f: Farm, d: Design, v: Var) -> bool:
-    """回す組か（計画 §3.8）。"""
+    """回す組か。"""
     if d.depot == "move" and f.W * f.H < MOVE_FROM_M2:
         return False                                 # 小さい区画は、移す先が無い
     if d.way in CARTS and f.training != "vsp" and f.spacing < CART_MIN_M:
@@ -434,7 +434,7 @@ def system() -> list[tuple[Farm, Design, Var]]:
 
 EXPS = {"compare": compare, "screen": screen, "machine": machine, "system": system, "check": check, "check_jam": check_jam, "check_spec": check_spec,
         "fine": fine, "worker": worker, "narrow": narrow, "check_worker": check_worker}
-FIRST = ("compare", "screen", "fine", "worker")       # 先に終わらせる物（実験 6 の候補と、残す数 K を決めるのに要る）
+FIRST = ("compare", "screen", "fine", "worker")       # 先に終わらせる物（実験 3 の候補と、残す数 K を決めるのに要る）
 
 
 def table(exp: str) -> list[Trial]:
@@ -486,7 +486,7 @@ def run_chunk(name: str, trials: list[Trial]) -> tuple[int, int]:
 
 
 def queue() -> list[tuple[str, list[Trial]]]:
-    """全部の実験を 1 つの列にする。実験 6 の準備に要る物（FIRST）が先で、それぞれの中は見込みの重いかたまりから。"""
+    """全部の実験を 1 つの列にする。実験 3 の準備に要る物（FIRST）が先で、それぞれの中は見込みの重いかたまりから。"""
     todo = [c for exp in EXPS for c in chunks(table(exp))]
     return sorted(todo, key=lambda c: (c[1][0][3].exp not in FIRST, -sum(cost_s(*t[1:]) for t in c[1]), c[0]))
 

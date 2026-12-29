@@ -1,8 +1,8 @@
-"""cea21: 作業者の動き（渡す場所へ運ぶ・渡す・戻る）・自分で運ぶ見積り・記録の列・一緒に使えない設定（計画 §6.12）。
+"""cea21: 作業者の動き（渡す場所へ運ぶ・渡す・戻る）・自分で運ぶ見積り・記録の列・一緒に使えない設定。
 
 小さい世界: 垣根の通路 2（x = 3.3 の面。通路の中心は x = 4.0）。畝幅 2 m・樹冠の半分 0.3 m・畝の長さ 100 m・拠点 (0, 0)。
 通路 2 の y = 30 と y = 50 に「ロボットだけ通れない所」。箱 10 kg、歩く 1 m/s、箱を持って歩く 0.5 m/s、交換 10 s。
-期待値は計画書の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -427,7 +427,7 @@ def test_step_columns_read_their_own_phase():
     assert m.picker_walk_free_m == pytest.approx(20.0 - 8.0 - 3.0)
 
 
-# ===== 設定（params/cea21_impassable・params/cea21_slope）。試行数は計画 §3.2 =====
+# ===== 設定（params/cea21_impassable・params/cea21_slope） =====
 def test_impassable_setup_gives_112_trials():
     from src.config.conditions import build_conditions
     from src.config.loader import load_report, load_setup

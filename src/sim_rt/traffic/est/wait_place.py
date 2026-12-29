@@ -1,8 +1,7 @@
 """仕組み 6・(h10) 満杯前に出た台の「ちょうど着くように入る」と「満杯を待つ場所」。純関数（World や候補の状態を
 受け取らない）。y は通路に沿った位置 [m]（端は 0 と height）、時間は s。pick_dir は、相手が摘み進む向き（+1・-1）。
 
-要件は 計画書 15-sim-fixes/F9-passing-congestion.md §2.3 の (h10)。見込みの式は way_cost.early_way_cost。書き手 daily-command-list-71
-（2026-12-22）。
+要件は (h10)。見込みの式は way_cost.early_way_cost。
 """
 from __future__ import annotations
 
@@ -64,7 +63,7 @@ def unblock_s(y_car: float, y_partner: float, y_next: float, y_dest: float, band
     進む途中で、台の横の範囲（± band）が、その区間に当たらなくなるまで。もともと当たっていなければ 0。
     headland（y_dest が枕地: ②・③）は、枕地に着けば止めなくなるので、当たらなくなるまでと、枕地に着くまでの
     早い方（③）。ただし、相手の今の所 y_partner が進む向きの先にある（相手のいる側を通って枕地へ出る: ②）なら、
-    枕地 y_dest に着くまで（相手は道を空けて、台が出るまで待つ。判断と采配の決め 2026-12-23）。そうでない時（① の
+    枕地 y_dest に着くまで（相手は道を空けて、台が出るまで待つ。決め 2026-12-23）。そうでない時（① の
     待つ所）に、着いても当たる（動かない時も）なら ∞。道でほかの台を待つ秒は、呼ぶ側で足す。"""
     if headland and (y_dest - y_car) * (y_partner - y_car) > 0.0:
         return abs(y_dest - y_car) / speed

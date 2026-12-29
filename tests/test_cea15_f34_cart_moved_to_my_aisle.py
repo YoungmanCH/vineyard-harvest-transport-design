@@ -1,4 +1,4 @@
-"""F34（垣根越しに渡すつもりの人が、運搬車が自分の通路へ来たら決め直す）。計画 CEA/experiments/projects/15-sim-fixes/F34-cart-moved-to-my-aisle.md。"""
+"""F34（垣根越しに渡すつもりの人が、運搬車が自分の通路へ来たら決め直す）。"""
 from __future__ import annotations
 
 import os

@@ -1,5 +1,4 @@
-"""cea14_cart_transport: 乗り物で運ぶ（運搬専任の人が 1 台を運転する）。計画は
-CEA/experiments/projects/14-cart-transport/plan.md。
+"""cea14_cart_transport: 乗り物で運ぶ（運搬専任の人が 1 台を運転する）。
 
 setup.yaml の cart.levels（水準の行）ごとに、設定を差し替える（level_setup）: 混雑の設定（機体 + 箱 + cart.common）・
 14 の値（haul:）・積載・走る速さ・載せる/積む時間・拠点で降ろす時間・仕立て・運び方・1 箱の量・摘む速さ [箱/h]。
@@ -165,7 +164,7 @@ def all_trials(setup: Cea14CartSetup, trainings: dict[str, TrainingSpec]) -> lis
 
 
 def count_by_part(trials: list[Trial]) -> dict[str, int]:
-    """部分ごとの試行数（回す前に出す。計画書 §3.3: A 176・B 192・C 68・self 8）。"""
+    """部分ごとの試行数（回す前に出す。A 176・B 192・C 68・self 8）。"""
     out: dict[str, int] = {}
     for t in trials:
         out[t.part] = out.get(t.part, 0) + 1

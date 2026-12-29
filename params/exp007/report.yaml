@@ -1,5 +1,5 @@
 ---
-# report.yaml（exp007）— 指標(metrics)・図(figures)・表示語彙のカタログ。概要 logs/exp007.md／設計 projects/exp007/01。
+# report.yaml（exp007）— 指標(metrics)・図(figures)・表示語彙のカタログ。
 # 各 u で 1 完全ツリー results/exp007/u_<u>/ を作る（run_exp007）。figures[] は各ツリー内の per-condition 図。
 #   u 横断（x=u）の CI/分離曲線は run_exp007 が variability 宣言（下）で別途生成（results/exp007/compare/）。
 #   zone vs adjacent（モード横断）の棒・gap-vs-u は exp006 の結果が揃っていれば compare/gap/・u_<u>/compare/ に出る。
@@ -68,7 +68,7 @@ trainings:
   - {name: overhead, label: 一文字（棚）}
   - {name: vsp,      label: vsp（垣根）}
 
-# detail 図（per-picker 内訳／空間・タイムライン）。record once（設計 projects/exp006/04・基準4）で解禁済み:
+# detail 図（per-picker 内訳／空間・タイムライン）。record onceで解禁済み:
 #   ①本ラン（harvest_mode=adjacent）の rep 0 の記録（traces/）から描く＝実ランの絵（旧 record_detail の zone 固定経路を通らない）。
 detail:
   dist_conds: [C1, C2, C3, C4, C5, C6, C7, C8]
@@ -91,7 +91,7 @@ detail:
     robot_load:          'ロボ別の空車/実車移動と util/deadhead。'
     box_across_seeds:    'seed 間の分布（箱ひげ）。x=方式・y=指標。平均が隠す裾・最悪ケース＝u>0 の頑健性（H10・設計03）。'
 
-# u 横断（ばらつき）出力の宣言（設計 projects/exp006/03 と同契約）。run_exp007 が rspec.variability として読む＝run に選択を持たない。
+# u 横断（ばらつき）出力の宣言。run_exp007 が rspec.variability として読む＝run に選択を持たない。
 #   帯を出す指標/方式・分離図・分布指標・std/median・どの u にフル図（fig_u）を YAML で宣言＝ハードコード回避。
 #   zone vs adjacent（Phase 2）の render_mode_bars/gap-vs-u の指標も ci_metrics が単一ソース。
 variability:
@@ -114,8 +114,8 @@ variability:
                        util, throughput_kg_h, eff_p_gap, active_eff_gap, crates_gap]
   fig_u:              [0.0, 0.10, 0.20, 0.30]   # 全 u にフル図（setup.yaml u_levels と一致・record once＝detail は traces を読むだけ。summary は常に全 u）
 
-# gif/mp4 は record once（設計 projects/exp006/04）で解禁済み: ①の記録（traces/）からレンダリング（再シムしない）。
-#   出力の ON/OFF は setup.yaml の output_formats.trace。概念アニメは projects/exp007/00_dynamic_motion.html。
+# gif/mp4 は record once で解禁済み: ①の記録（traces/）からレンダリング（再シムしない）。
+#   出力の ON/OFF は setup.yaml の output_formats.trace。
 viz:
   full_formats: [mp4]
   win_formats:  [mp4]

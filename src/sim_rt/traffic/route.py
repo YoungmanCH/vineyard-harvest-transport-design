@@ -1,4 +1,4 @@
-"""すれ違いと混雑（cea15。作り直し B）: 道の候補（(h5)）。持つ人 2e。
+"""すれ違いと混雑（cea15。作り直し B）: 道の候補（(h5)）。
 
 ways(w, tr, rid, job) が、今の位置から行き先までの道の候補を、平らに並べる: 折れ線（まっすぐ・どちらの枕地へ
 出るか × どちらの枕地から入るか × 渡る通路）ごとに、通れない組のある通路の足を「待つ」「道を空けてもらう」に
@@ -139,7 +139,7 @@ def _lines(w: World, tr: TrafficState, rid: int, job: Job) -> list[list[Coordina
         if not cut(w, ka, pos[1], ty):                     # cea21 F21 (r1): 点を越えるまっすぐの道は出さない
             add([pos, _dest(tr, job, 1.0 if pos[1] <= ty else -1.0)], None, pos[0])
             if job.early or job.straight:                  # 満杯を待つ所へは、通路の中を寄るだけ（出る候補は early が渡す）。
-                return [out[0][1]]                         # 引き返して渡す台も、まっすぐ戻る道だけ（(h10)。一覧 91）
+                return [out[0][1]]                         # 引き返して渡す台も、まっすぐ戻る道だけ（(h10)）
     if ka is None:
         heads = [([pos], _end(tr, pos[1]), pos[0])]        # (枕地へ出るまで, 出た枕地, その x)
     else:

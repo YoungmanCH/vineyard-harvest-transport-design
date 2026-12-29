@@ -1,4 +1,4 @@
-"""終盤の手伝い（cea12）。計画は CEA/experiments/projects/12-help-harvest/plan.md。
+"""終盤の手伝い（cea12）。
 
 世界を読んで手伝う相手の候補（domain.helping.Candidate）を作り、domain.helping.choose で相手と分け目を決め、
 2 人の列（seq）を差し替える。相手の列は分け目の手前までに縮め、手伝う人の列は分け目から末尾までを逆順に

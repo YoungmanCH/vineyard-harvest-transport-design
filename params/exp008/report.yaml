@@ -1,5 +1,5 @@
 ---
-# report.yaml（exp008）— 指標(metrics)・図(figures)・表示語彙のカタログ。概要 logs/exp008/exp008.md／設計 projects/exp008/01。
+# report.yaml（exp008）— 指標(metrics)・図(figures)・表示語彙のカタログ。
 # ★本ファイルは params/exp007/report.yaml のコピーに新 3 方式（methods・variability の ci/separation）を追記したもの。
 #   ⚠ ci_methods/separation_methods は setup.methods とのフィルタ（if method in setup.methods）なので、
 #     ここに新方式を書かないと CI 帯・方式分離図から新方式が黙って落ちる（設計書01 §5.2）。
@@ -33,7 +33,7 @@ figures:
   - {key: heat_p95_wait, kind: heatmap, metric: p95_wait_s,    category: overview, ylabel: 'p95 wait [s]',       title: 'p95 wait: method x condition', desc: '待ち裾の俯瞰。'}
   - {key: heat_idle,  kind: heatmap, metric: idle_per_picker_s, category: overview, ylabel: 'idle per picker [s]', title: 'Idle: method x condition', desc: '全条件×全方式の手すきを俯瞰。'}
   - {key: time_budget, kind: stacked_budget, category: timing, title: 'Worker time budget', desc: '作業者の時間内訳（収穫/待ち/交換/歩行/自己運搬/手すき）。動的で手すき帯が縮むか。'}
-  # 待ち行列理論 vs 実測（projects/exp008/03・P3-1）。x=境界補正済み理論量（§1.4b）・y=実測・破線 y=x。生の A/Wq_s は使わない。
+  # 待ち行列理論 vs 実測。x=境界補正済み理論量・y=実測・破線 y=x。生の A/Wq_s は使わない。
   - {key: theory_A_vs_avail, kind: scatter_theory, x_metric: A_wait, metric: worker_avail, category: theory,
      xlabel: 'theoretical A_wait = 1 - lam_eff*W_wait/(3600N)', ylabel: 'measured worker availability (1 - wait/active)',
      title: 'M/M/R//N availability (boundary-corrected) vs measured',
@@ -81,7 +81,7 @@ trainings:
   - {name: overhead, label: 一文字（棚）}
   - {name: vsp,      label: vsp（垣根）}
 
-# detail 図（per-picker 内訳／空間・タイムライン）。record once（設計 projects/exp006/04・基準4）で解禁済み:
+# detail 図（per-picker 内訳／空間・タイムライン）。record onceで解禁済み:
 #   ①本ラン（harvest_mode=adjacent）の rep 0 の記録（traces/）から描く＝実ランの絵（旧 record_detail の zone 固定経路を通らない）。
 detail:
   dist_conds: [M1, M2, M3, S2, L, M4, M5, M6, M7, S1, M8]
@@ -104,7 +104,7 @@ detail:
     robot_load:          'ロボ別の空車/実車移動と util/deadhead。'
     box_across_seeds:    'seed 間の分布（箱ひげ）。x=方式・y=指標。平均が隠す裾・最悪ケース＝u>0 の頑健性（H10・設計03）。'
 
-# u 横断（ばらつき）出力の宣言（設計 projects/exp006/03 と同契約）。run_exp007 が rspec.variability として読む＝run に選択を持たない。
+# u 横断（ばらつき）出力の宣言。run_exp007 が rspec.variability として読む＝run に選択を持たない。
 #   帯を出す指標/方式・分離図・分布指標・std/median・どの u にフル図（fig_u）を YAML で宣言＝ハードコード回避。
 #   ⚠ render_mode_bars/gap-vs-u（zone vs adjacent 比較）の消費者は run_exp007 のみ＝exp008 に該当コード無し（監査 2026-07-11）。
 variability:
@@ -130,8 +130,8 @@ variability:
                        util, throughput_kg_h, eff_p_gap, active_eff_gap, crates_gap]
   fig_u:              [0.0, 0.10, 0.20, 0.30]   # 全 u にフル図（setup.yaml u_levels と一致・record once＝detail は traces を読むだけ。summary は常に全 u）
 
-# gif/mp4 は record once（設計 projects/exp006/04）で解禁済み: ①の記録（traces/）からレンダリング（再シムしない）。
-#   出力の ON/OFF は setup.yaml の output_formats.trace。概念アニメは projects/exp007/00_dynamic_motion.html。
+# gif/mp4 は record once で解禁済み: ①の記録（traces/）からレンダリング（再シムしない）。
+#   出力の ON/OFF は setup.yaml の output_formats.trace。
 viz:
   full_formats: [mp4]
   win_formats:  [mp4]
@@ -225,7 +225,7 @@ viz_cells: []   # 全コメントアウト（None）だと ReportSpec 検証が�
 #   無条件に総当たり出力する（対・指標の宣言なし＝宣言漏れの黙落を構造的に排除）。ここは判定の閾値 2 つだけ。
 ci: {equivalence_margin_eff: 0.005, crossing_conds: [M4, M5]}   # P7-1 等価マージン／P7-2 判定条件（旧 C5・C6）
 
-# 新旧 gap（設計 projects/exp008/06 §3.3）: 新方式 vs 既存最良の差を各ツリーの compare/ に出す（単一ソース＝ここ）。
+# 新旧 gap: 新方式 vs 既存最良の差を各ツリーの compare/ に出す（単一ソース＝ここ）。
 #   new_methods=「新方式」の宣言（既存＝setup.methods との差集合・run が ⊆ を検査）。metrics={指標: max|min}（方向つき）。
 gap:
   new_methods: [predictive_oracle_aging, predictive_adaptive_reject, predictive_oracle_aging_reject]

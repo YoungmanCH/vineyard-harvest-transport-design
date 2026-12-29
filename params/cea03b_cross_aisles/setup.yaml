@@ -1,8 +1,8 @@
 ---
-# cea03b — 畝を途中で区切る横断用の通路。計画 CEA/experiments/projects/03b-cross-aisles/plan.md。
+# cea03b — 畝を途中で区切る横断用の通路。
 #   cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値で、違うのは 2 つだけ: 区画を M3 だけにすること
 #   （S1 は畝が 40 m で区切らない）、M3 の畝の真ん中に通路を 1 本入れること。通路なしは cea03 の結果を読む。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   # 通路は 50 m ごと（畝 100 m の真ん中 y = 50 m に 1 本）。幅 2 m の帯には果房を実らせない

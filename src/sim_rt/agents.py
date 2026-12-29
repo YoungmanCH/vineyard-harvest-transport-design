@@ -957,7 +957,7 @@ def _pickup(w: World, rid: int, phys: PhysicsParams, budget: float) -> float:
                      w.tick_end - (budget - used))   # cea16-2: 行き先の手前に着いたら、人を放す
         if leave and full and geometry.field_distance(r.pos, p.pos, w.field.H, vp) <= radius + EPS:
             used = min(budget, moved / v)          # cea15 F9 (w4): 受け渡しは、着いた時刻から
-            traffic.took_back(w, rid, budget - used)   # 一覧 112: 着いた後の秒は、混雑の待ちに数えない
+            traffic.took_back(w, rid, budget - used)   # 着いた後の秒は、混雑の待ちに数えない
     arrived = geometry.field_distance(r.pos, p.pos, w.field.H, vp) <= radius + EPS
     if not (arrived and p.phase is P.WAITING):     # まだ遠い・早着（満杯まで人手前で待つ）
         idle = budget - used                       # cea15 記録: 走り終えてから tick の終わりまで、満杯を待った秒

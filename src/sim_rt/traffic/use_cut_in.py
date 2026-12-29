@@ -1,7 +1,7 @@
 """すれ違いと混雑（cea15。作り直し B）: (p5) cut_in の、台の側の値を、世界と状態から作る所。
 
 人の側（core.cut_hit）が読む、台の行く手（core.Ahead）を作る（ahead_of）。状態は読むだけ。cars._go が、
-進んだ後に呼び、tr.path[rid] に書く（None なら消す）。要件は (p5)。書き手 daily-command-list-3c（2026-12-22）。
+進んだ後に呼び、tr.path[rid] に書く（None なら消す）。要件は (p5)。
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def ahead_of(w: World, tr: TrafficState, rid: int, pts: Sequence[Coordinate], po
     ・通路の中にいる台（tr.at が通路）: 今の位置から、その通路での道の終わりまで。人・箱・台に止められて
       いても、走ろうとしているので、行く手を持つ。道の終わりに着いた台（待つ所に着いた・用を始める）は None。
     ・枕地を走って入口へ向かっている台（cause が None）: 入る通路の、これから通る範囲。Ahead.start_s は、
-      入口までの枕地の道のり ÷ 速さ（起点の決め 2026-12-22）。
+      入口までの枕地の道のり ÷ 速さ（決め 2026-12-22）。
     ・入口で、人に道を空けてもらっている台（cause が "person" で、頼んでいる人がいる）: 入る通路の、これから
       通る範囲（asked = True）。Ahead.start_s は、引数 start_s（動き出すまでの秒。出すのは cars.py）。
     ・入口で、人・台が離れるのを待っている台（ほかの cause）: None（走ろうとしていないので、行く手を持たない）。

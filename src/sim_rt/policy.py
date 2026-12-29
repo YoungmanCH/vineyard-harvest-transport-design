@@ -926,7 +926,7 @@ class PredictiveOracleAgingReject(PredictiveOracleAging):
 
 
 # 方式名 → sim_rt policy（DES の get_dispatcher と同一名）。reactive 3 ＋ 予測 3 ＋ 巡回 1 ＋ picker 2 ＋ reject 2 ＝10方式。
-# exp008 追加分（sim_rt 専用・設計書 projects/exp008/01）: aging/adaptive-reject/aging-reject の 3 方式＋
+# exp008 追加分（sim_rt 専用）: aging/adaptive-reject/aging-reject の 3 方式＋
 #   命名規約 predictive_<推定器>[_aging][_reject] に沿う別名 predictive_oracle_reject（=oracle_reject・同一クラス。
 #   旧キーは exp005〜007 の config/結果参照を壊さないため併存）。
 _POLICIES = {

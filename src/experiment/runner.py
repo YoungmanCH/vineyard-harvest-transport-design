@@ -48,7 +48,7 @@ def run_arg_parser() -> argparse.ArgumentParser:
 def speed_setup(setup: ExperimentSpec, v: float) -> ExperimentSpec:
     """robot.speed を v[m/s] に上書きした複製（pydantic model_copy・元は不変）。ρ は theory が v から再計算する。
 
-    掃引の単一ソースは robot_speed_levels（設計 projects/exp007/04 §B・先頭=基準速度）。
+    掃引の単一ソースは robot_speed_levels（先頭=基準速度）。
     """
     return setup.model_copy(update={"robot": setup.robot.model_copy(update={"speed": v})})
 
@@ -65,7 +65,7 @@ def u_setup(setup: ExperimentSpec, u: float) -> ExperimentSpec:
 def mode_setup(setup: ExperimentSpec, mode: str) -> ExperimentSpec:
     """harvest_mode を mode に上書きした複製（speed_setup/u_setup と同型・元は不変・実験非依存）。
 
-    掃引の単一ソースは HarvestModesConfig.harvest_modes（先頭=基準モード・設計 projects/exp008/06）。
+    掃引の単一ソースは HarvestModesConfig.harvest_modes（先頭=基準モード）。
     harvest_mode は Exp006 以降の Config 側フィールド（注釈はコードベース慣習で ExperimentSpec）。
     """
     return setup.model_copy(update={"harvest_mode": mode})

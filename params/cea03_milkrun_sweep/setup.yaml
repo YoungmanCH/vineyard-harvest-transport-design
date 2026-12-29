@@ -1,8 +1,8 @@
 ---
-# cea03 — 積載 κ × 台数 R の掃引。計画 CEA/experiments/projects/03-milkrun-sweep/plan.md。
+# cea03 — 積載 κ × 台数 R の掃引。
 #   物理・方式・割当・ばらつき・反復は cea02（params/cea02_milkrun/setup.yaml）と同じ値。違うのは、区画を 2 つに
 #   絞ること、台数を kappa.robots で振ること、積載を 3 通りにすること、横切れない棚を足すこと。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

@@ -1,8 +1,7 @@
 """15-4（手収穫の葡萄畑の、乗り物のすれ違い・混雑）: ほかの台を待つか回るか (h15)・輪 (h13) の純関数。
 
-要件は 計画書 15-sim-fixes/F9-passing-congestion.md §2.3 の (h13)(h15)。World や候補の状態を受け取らない（値だけ）。
+要件は (h13)(h15)。World や候補の状態を受け取らない（値だけ）。
 時間は s、長さは m、速さは m/s、tick は整数、台は番号（int）。幅の式は domain/vehicle.passes。
-書き手 daily-command-list-e2（2026-12-22）。
 """
 from __future__ import annotations
 
@@ -42,9 +41,9 @@ def leave_time(handling_left_s: float, held_estimate_s: float, leaving: bool, ba
     出ると決めた台〈leaving〉は 0）+ 横の範囲 × 2 を走る時間（2 × band ÷ speed）。
     走っている台は、handling_left_s = held_estimate_s = 0 を渡す（最後の項だけになる）。
     toward_m は、待つ台のいる側へ走って来る台の、2 台がすれ違える初めの所（枕地を含む）までの道のり。渡すと、
-    最後の項は、横の範囲 × 2 の代わりに、これを走る時間（判断と采配の決め 2026-12-23。問い 22）。
+    最後の項は、横の範囲 × 2 の代わりに、これを走る時間（決め 2026-12-23）。
     band・speed は、止めている台（離れていく側）の横の範囲と速さ。止めている台ごとに呼ぶ
-    （機体・速さが台ごとに違ってよい。起点の決め 2026-12-22）。
+    （機体・速さが台ごとに違ってよい。決め 2026-12-22）。
     """
     held = 0.0 if leaving else held_estimate_s
     return handling_left_s + held + (2.0 * band if toward_m is None else toward_m) / speed

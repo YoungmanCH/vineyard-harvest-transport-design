@@ -1,6 +1,5 @@
 """cea15 F25-1: 拠点の移動（10）を、すれ違いと混雑（15-4）の世界で使う確かめ。小さい圃場 86 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F25-1-moving-depot-in-traffic.md（§3）。
 実行（同時に回す本数は、環境変数 F25_WORKERS。既定は 6）:
   python run_cea25_f251.py row      垣根・作業中の畝の前へ動かす 28
   python run_cea25_f251.py sub      垣根・畝の帯ごとに動かす 28

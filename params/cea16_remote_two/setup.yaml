@@ -1,9 +1,9 @@
-# cea16-2 — 遠隔操作で、1 人が 2 台を受け持つ（同時に走らせるのは 1 台）。計画 CEA/experiments/projects/16-2-remote-two-vehicles/plan.md。
+# cea16-2 — 遠隔操作で、1 人が 2 台を受け持つ（同時に走らせるのは 1 台）。
 #   区画・基準のロボットと作業者・配車・ばらつきは cea15 F18（params/cea15_two_crates/setup.yaml）の History-gate と同じ値。
 #   箱は 20 kg・摘む速さ 3.5 箱/h（16 と同じ）。自分で運ぶ時に持つ箱は 1 箱（土台の既定）。
 #   違うのは、掃引を remote.cases の 3 つで組むこと（1 人の台数・切り替えの秒・台数・積載）と、刻みの一致（remote.dt_check）を回すこと。
 #   下の kappa・robot の per_operator・switch_time の値は基準で、cases が掃引ごとに差し替える。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は cases の robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

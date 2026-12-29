@@ -1,4 +1,4 @@
-"""wait_est（(h9) 待つ見込み）を、世界と状態から呼ぶ所（書き手 daily-command-list-71。cars.py・loss.py・early.py が呼ぶ）。
+"""wait_est（(h9) 待つ見込み）を、世界と状態から呼ぶ所（cars.py・loss.py・early.py が呼ぶ）。
 
 状態は読むだけ。純関数は est/wait_est.py。
 """
@@ -93,7 +93,7 @@ def person_of(w: World, tr: TrafficState, pid: int, rid: int, k: Key,
 
 def _walk_to(w: World, tr: TrafficState, pid: int, k: Key) -> float | None:
     """通路 k の中を歩いている人 pid が、歩いて行く先の y（ほかの通路・拠点へ行く人は、この通路を出る枕地の y）。
-    道を空けた後で元の所へ戻る途中の人は、元の所（一覧 116）。歩いていない人・乗り物のために歩けない人・道を空けている人は None。"""
+    道を空けた後で元の所へ戻る途中の人は、元の所。歩いていない人・乗り物のために歩けない人・道を空けている人は None。"""
     ru, p = tr.rules, w.pickers[pid]
     a = tr.ask.get(pid)
     if p.rest_remaining_s > 0.0 or (a is not None and a[1] >= tr.tick - 1):
@@ -276,7 +276,7 @@ def group_wait_of(tr: TrafficState, rid: int, y0: float, y_end: float, people: l
     d_car, v_car, lead = (1.0 if y_end >= y0 else -1.0), ru.speeds[rid], max(0.0, lead_m)
 
     def car_at(t: float, u: float) -> float:
-        """一覧 115: 今から t 秒後の台の中心。lead の分は遅れて y0 から走り出し、y_s で止まる。人 u の手前で必ず止まる
+        """今から t 秒後の台の中心。lead の分は遅れて y0 から走り出し、y_s で止まる。人 u の手前で必ず止まる
         ので、u から横の範囲より近くへは来ない。まだ y0（入口）に着いていない間は、通路にいない（だれも止めない）。"""
         if v_car * t < lead - EPS:
             return y0 - d_car * 1e9
@@ -311,7 +311,7 @@ def group_wait_of(tr: TrafficState, rid: int, y0: float, y_end: float, people: l
         else:
             times.append(wait_est.leave_range_s(per, lo, hi, band, ru.walk, ru.exchange_time,
                                                 y_car=None if alone else y_s,
-                                                car_at=None if alone else car_at))   # 一覧 115: 台が組の手前で待つ所から見る
+                                                car_at=None if alone else car_at))   # 台が組の手前で待つ所から見る
 
     def passable(left: frozenset[int]) -> bool:
         return judge(tr, rid, [sides[i] for i in sorted(left)], cside) < HARD_PERSON
@@ -323,7 +323,7 @@ def group_wait_s(w: World, tr: TrafficState, rid: int, k: Key, y0: float, y_end:
                  who: list[int], crate_ys: list[float], beyond: Sequence[Near] = (), to: int | None = None) -> float:
     """group_wait_of を、世界の人 who・箱の y crate_ys（cars._sweep の返す物）で呼ぶ。beyond は、道の先の、組の外も
     入れた人・箱（(h9) ② のすれ違いを見る時だけ使う）。to は台の向かう相手（組の中にいれば、group_wait_of の target。
-    loss.leg と同じ。道が相手を通り越す時も、世界の歩き（core.person_hit）は、向かう相手として見る。一覧 73）。"""
+    loss.leg と同じ。道が相手を通り越す時も、世界の歩き（core.person_hit）は、向かう相手として見る）。"""
     y_car = y0 if tr.rules.regime == 3 else None
     mem = members(w, tr, rid, k, who, y_car)
     target = next((m for pid, (m, _) in zip(who, mem) if pid == to), None)

@@ -1,10 +1,10 @@
 ---
-# cea13 — 作業者の条件（収穫速度・歩く速さ）を振る。計画 CEA/experiments/projects/13-worker-inputs/plan.md。
+# cea13 — 作業者の条件（収穫速度・歩く速さ）を振る。
 #   区画・台数・ロボットの物理・基準の作業者・割当・ばらつきは cea07（params/cea07_crate_buffer/setup.yaml）と同じ値。
 #   違うのは、作業者の 2 つの値を水準ごとに差し替えること（worker:）、運び方が 2 つ、積載が 1・5 箱、反復が 2 回、
 #   仕立てが棚（横切る）と垣根の 2 つ、速い 2 水準に 4・5 台を足すこと、ロボットを使わない基準（自分で運ぶだけ）を
 #   足すこと、図を作らないこと。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

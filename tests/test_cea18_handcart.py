@@ -1,7 +1,7 @@
 """cea18（手押し運搬車）: 設定と掃引、場所のまとめ方、房の取り方、組の動き（満杯・往復・待ち・終わり）、終盤の手伝い、
 使えない組み合わせ、記録と集計、動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/18-handcart/plan.md。期待値は計画書 §6.12 の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ def test_report_columns_cover_cea12_and_add_the_level_and_handcart_columns():
     check_columns({"runs": (rep.runs, CartRun), "cells": (rep.cells, CartCell)})
 
 
-# ===== 場所のまとめ方・房の取り方（計画 §6.12.1） =====
+# ===== 場所のまとめ方・房の取り方 =====
 def _unit(key: tuple[int, int], bunches: tuple[Bunch, ...]) -> HarvestUnit:
     return HarvestUnit(key, bunches, (bunches[0].x, bunches[0].y), (bunches[-1].x, bunches[-1].y))
 
@@ -174,7 +174,7 @@ def test_a_fast_person_crosses_to_the_side_that_is_behind():
 
 def test_one_person_keeps_a_side_until_it_is_more_than_the_reach_ahead():
     """片側を続ける長さ 2 m。1 人が、a を 3 個（次の a4 は、b1 より 3 m 先 → 渡る）、b を 6 個（a4 より 2 m 先までで、
-    列が尽きる）、a の残り 3 個。渡るのは 2 回（計画 §6.12.1）。"""
+    列が尽きる）、a の残り 3 個。渡るのは 2 回。"""
     a, b = _line(2.0, 6), _line(4.0, 6)
     c = _cart((0,), a, b, reach=2.0)
     assert [handcart._take(c, 0) for _ in range(13)] == [*a[:3], *b, *a[3:], None]
@@ -182,7 +182,7 @@ def test_one_person_keeps_a_side_until_it_is_more_than_the_reach_ahead():
 
 def test_two_people_keep_their_sides_and_the_one_ahead_helps_the_other_side():
     """片側を続ける長さ 2 m。作業者 0 だけが進むと、a2・a3・a4 までは自分の側（a5 は、b2 より 3 m 先 → 渡る）。
-    渡った先の b2 を取り、作業者 1 は自分の側の b3 を取る（計画 §6.12.1）。"""
+    渡った先の b2 を取り、作業者 1 は自分の側の b3 を取る。"""
     a, b = _line(2.0, 6), _line(4.0, 6)
     c = _cart((0, 1), a, b, reach=2.0)
     got = [handcart._take(c, pid) for pid in (0, 1, 0, 0, 0, 0, 1)]
@@ -197,7 +197,7 @@ def test_one_line_is_shared_in_order():
     assert [handcart._take(c, pid) for pid in (0, 1, 1, 0)] == [a[0], a[1], a[2], None]
 
 
-# ===== 手組みの世界（棚の下を横切れる圃場。道のり = |dx| + |dy|。値は 2 進数でちょうど表せる。計画 §6.12.2） =====
+# ===== 手組みの世界（棚の下を横切れる圃場。道のり = |dx| + |dy|。値は 2 進数でちょうど表せる） =====
 LP = geometry.LanePitch(4.0, "open")
 
 
@@ -273,7 +273,7 @@ def test_two_people_fill_the_cart_one_pushes_and_the_other_waits():
 
 def test_one_person_goes_and_comes_back_alone_and_the_time_is_the_sum():
     """1 人・箱 1 個（2 kg）。左の面に 3 個、右の面に 2 個。歩く 9 s + 摘む 40 s + 往復 20 s + 18 s + 最後の片道 15 s
-    = 102 s（計画 §6.12.3）。"""
+    = 102 s。"""
     phys = _hp(1, 1)
     w = _hand_world(phys, 1, _unit((0, 1), _line(2.0, 3)), _unit((1, 0), _line(4.0, 2)))
     clock = _steps(w, phys, 205)                                         # 102.5 s
@@ -299,7 +299,7 @@ def test_the_pusher_with_no_bunch_left_still_takes_the_full_cart():
     """2 人・箱 1 個（2 kg）。1 畝に、1 kg の房（y = 1）と 3 kg の房（y = 2.25）。作業者 0 は 11 s に摘み終えて、取る房が
     無く待つ。12.25 s に作業者 1 が満杯にし、待っていた作業者 0 が往復する（行き 3 s・積み降ろし 10 s・帰り 3 s）。
     44.25 s に、また満杯になり（房もちょうど終わる）、同じ往復をして 60.25 s に戻る。運搬車は空なので、最後の往復は
-    無く、その場で終わる。作業者 0 の待ちは、1.25 s・16 s と、終わる tick の残り 0.25 s（計画 §6.11.3 の B）。"""
+    無く、その場で終わる。作業者 0 の待ちは、1.25 s・16 s と、終わる tick の残り 0.25 s。"""
     phys = _hp(2, 1)
     w = _hand_world(phys, 2, _unit((0, 0), (Bunch(2.0, 1.0, 1.0), Bunch(2.0, 2.25, 3.0))))
     clock = _until_done(w, phys)
@@ -435,7 +435,7 @@ def test_cells_of_does_not_mix_levels():
     assert [(c.lv, c.agg.n_reps, c.agg.makespan_h) for c in cells] == [(a, 2, 2.0), (b, 2, 3.0)]
 
 
-# ===== 動かして確かめる（計画 §6.13） =====
+# ===== 動かして確かめる =====
 def _phys(load: str, team: int, cv: float = 0.0, u: float = 0.1):
     s = load_setup(EXP)
     lv, x = next((lv, x) for lv, x in sweeps(s)
@@ -466,7 +466,7 @@ def _run(training: str, phys, dt: float, *, width: float = 30.0, length: float =
     return w, metrics(w, c, erec.events)
 
 
-# 小さな圃場（30 × 40 m）の総量 [kg] と、本番の区画の総量（cea12 の計画 §6.12.4 の手計算と同じ値）
+# 小さな圃場（30 × 40 m）の総量 [kg] と、本番の区画の総量（cea12 の手計算と同じ値）
 _SMALL = {"overhead": 1747.2, "vsp": 1521.0}
 _REAL = {"S1": (60.0, 40.0, {"overhead": 3744.0, "vsp": 3042.0}),
          "M3": (100.0, 100.0, {"overhead": 15840.0, "vsp": 12870.0})}
@@ -509,7 +509,7 @@ def test_one_person_crosses_the_alley_once_per_vine_on_the_real_layout():
     assert sum(1 for x, y in zip(sides, sides[1:]) if x != y) == 26
 
 
-# --- 1. 足し算との一致: 1 人・1 台・ばらつきなし・棚 1 畝（計画 §6.12.6） ---
+# --- 1. 足し算との一致: 1 人・1 台・ばらつきなし・棚 1 畝 ---
 def test_one_person_one_row_matches_the_sum():
     """棚・幅 4 m × 長さ 40 m（1 畝・13 株・494 房・249.6 kg）。1 人・20 kg × 2 箱。歩き・摘む・往復を、
     シミュレーターを使わずに足す。満杯は 40 kg ごとに 6 回、最後は 9.6 kg（1 箱）の片道。"""

@@ -1,6 +1,5 @@
 """cea15 F20: 混雑ありの世界の 2 台め（その人の通路の入口で待つ）の確かめ。34 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F20-second-robot-traffic.md。
 実行: python run_cea15_second_traffic.py same <15-4 の runs.csv>   （書かなければ変わらない 16。second_robot は書かない）
       python run_cea15_second_traffic.py watch                      （毎 tick の見張り 12。second_robot は真）
       python run_cea15_second_traffic.py dt                         （刻み 6。second_robot は真）
@@ -73,7 +72,7 @@ def _roles(w, idle=frozenset()) -> dict[int, tuple[int, bool]]:
 
 def second_watched(base: type) -> type:
     """F19 の見張り（watched）に、配車の後の役を控える所と、混雑の本体の取り替え（hand_over）の見張りを足した型
-    （見るだけ。計画 §12.5・§12.10）。取り替えで 1 台めが替わり、2 台めだけが残った 1 tick は、要件 4 の動きなので、
+    （見るだけ）。取り替えで 1 台めが替わり、2 台めだけが残った 1 tick は、要件 4 の動きなので、
     外れでなく alone_by_swap に数え、次の配車で 1 台めになるかを見る。"""
 
     class W(watched(base)):

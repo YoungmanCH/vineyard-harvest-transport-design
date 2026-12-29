@@ -1,6 +1,5 @@
 """cea15 F17（15-8）: 最後の房の残りを満杯の箱に載せる直しの確かめ。12 と 02 の History-gate の 156 試行を回す。
 
-計画は CEA/experiments/projects/15-sim-fixes/F17-top-up-last-bunch.md。
 実行: uv run python run_cea15_top_up.py before   （直す前。芯は土台のまま）
       uv run python run_cea15_top_up.py after    （直した後。before の結果と比べる）
 試行の組と 1 試行の回し方は、15-7 の run_cea15_last_crate（JOBS・run_one）と同じ。設定も同じ。

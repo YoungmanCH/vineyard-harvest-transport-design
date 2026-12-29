@@ -69,7 +69,6 @@ def test_variants_differ_at_u_positive():
     assert len(waits) >= 2                             # 全部同じではない（rate 推定が効く）
     # 変更（cea01 改訂 2）: 「oracle の待ち ≤ predictive の待ち」は 1 つの種の向きを固定していただけなので消した。
     #   種 0〜15 で oracle の待ちが少ないのは 8/16、差は −287〜+130 s（平均 −53 s）で、向きは種で揺れる
-    #   （CEA/experiments/projects/01-crew-size/plan.md §9.8）
     for m in (p, o, a):
         assert m.delivered_kg == pytest.approx(_TOTAL)   # u に依らず収量保存
 

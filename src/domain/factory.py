@@ -1,4 +1,4 @@
-"""エンティティ生成の factory 層（docs/*_state_model.md の生成規約）。
+"""エンティティ生成の factory 層。
 
 Robot/Picker（純データ＝不変パラメータ）は必ずここ経由で生成し、直接コンストラクタを呼ばない規約。
 モデルは純 dataclass（raise を持たない）ため、入力検証はこの層に集約する。初期 status・位置などの

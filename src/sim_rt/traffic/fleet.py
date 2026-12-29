@@ -203,7 +203,7 @@ def _fill_wait_s(w: World, tr: TrafficState, q: int) -> float | None:
     """(h15) 通路の中で、相手の満杯を待って止まっている台 q の、満杯までの残り + 交換の残り（そうでなければ None）。
     止まっている = 前の tick から、今の相手のために、その所に居る（tick の頭の控え tr.stood。相手に付いて動く間も続く）。
     この tick に頼まれたばかりの台は入らない。相手が、乗り物のために歩けずにいる間は、満杯が来ないので ∞（(h9) ② と
-    同じ見方。判断と采配の決め 2026-12-23）。∞ は、台 q が止まっている間だけ: 相手に付いて動いている間は、None。"""
+    同じ見方。決め 2026-12-23）。∞ は、台 q が止まっている間だけ: 相手に付いて動いている間は、None。"""
     r = w.robots[q]
     s = mate(r)                                            # cea15 F20: 2 台めの役は、相手なし（止まって満杯を待つ台でない）
     if s is None or r.phase is not R.TO_PICKUP or r.busy_s > EPS or tr.stood.get(q) != (tr.at.get(q), s):
@@ -214,7 +214,7 @@ def _fill_wait_s(w: World, tr: TrafficState, q: int) -> float | None:
     if path is not None and path.tick == tr.tick and path.k == tr.at[q] and not path.ends_inside:
         return None                                        # この tick に、この通路を出始めた（控えは、次の tick の頭に消える）
     if use_wait_est.is_stuck(tr, s):                       # 歩けない・道を空けている・戻る途中
-        return INF if path is None or path.tick < tr.tick - 1 else None   # 動いている間は、止まっている台でない（一覧 90）
+        return INF if path is None or path.tick < tr.tick - 1 else None   # 動いている間は、止まっている台でない
     return fill_s(w, tr, s) + tr.rules.exchange_time
 
 

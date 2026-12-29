@@ -1,7 +1,7 @@
-"""最終実験: 回し直し（計画書 22-final の §5.2「回し直しの決まり」）。
+"""論文の実験: 回し直し。
 
 直す前のコードで回した本のうち、直しで結果が変わり得る物と、詰まった本だけを、同じ条件・同じ種で回し直す。書き出しは results/final_a/redo_<元の
-かたまりの名前>.jsonl で、後で、同じ実験・同じ番号の行を差し替える（merge）。担当 5 の、時間の上限で切れた残りのかたまりも、一緒に回す。
+かたまりの名前>.jsonl で、後で、同じ実験・同じ番号の行を差し替える（merge）。時間の上限で切れた残りのかたまりも、一緒に回す。
 
   python run_final_redo.py count [詰まった本の一覧.json]
   python run_final_redo.py run <並列> [詰まった本の一覧.json]
@@ -40,7 +40,7 @@ def todo(jams: set[tuple[str, int]]) -> list[tuple[str, list[A.Trial]]]:
     return X.order(out)
 
 
-LONG_S = 50400                                         # 打ち切った本の、1 本の計算の上限 [s]（計画書 5.2）
+LONG_S = 50400                                         # 打ち切った本の、1 本の計算の上限 [s]
 
 
 def long_one(name: str, trial: A.Trial) -> tuple[int, int]:

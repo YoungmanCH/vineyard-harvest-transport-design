@@ -1,7 +1,7 @@
 """cea13（作業者の条件: 収穫速度・歩く速さ）: 設定、水準の差し替え、出力、摘む速さの合わせ込み、
 動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/13-worker-inputs/plan.md。期待値は計画書 §6.11 の手計算。
+期待値は手計算。
 シミュレーターのコードは変えない（設定と、水準を順に回す実行スクリプトだけの実験）。
 """
 from __future__ import annotations
@@ -36,10 +36,10 @@ EXP03 = "cea03_milkrun_sweep"
 EXP07 = "cea07_crate_buffer"
 GATE, GROUND, SELF = "predictive_adaptive_reject", "ground_oldest", "self_transport"
 
-# 水準の名前 → (収穫速度 [箱/h], 歩く速さ [m/s])。計画 §3
+# 水準の名前 → (収穫速度 [箱/h], 歩く速さ [m/s])。
 LEVELS = {"base": (3.5, 0.79), "h15": (1.5, 0.79), "h60": (6.0, 0.79), "h85": (8.5, 0.79),
           "w050": (3.5, 0.5), "w100": (3.5, 1.0), "w120": (3.5, 1.2)}
-# 手計算（計画 §6.11.1）: 仕立て → 房の間の道のり [m/kg]（畝 40 m）
+# 手計算: 仕立て → 房の間の道のり [m/kg]（畝 40 m）
 WALK_M = {"overhead": 0.159631929, "vsp": 0.625823092}
 V_REF = 0.79          # 摘む手の速さを出す時の歩く速さ [m/s]（基準の作業者）
 
@@ -265,7 +265,7 @@ def test_walking_speed_levels_keep_the_picking_hand_rate(training):
             assert r / mean == pytest.approx(r0 / mean0, rel=1e-9)
 
 
-# ===== 動かして確かめる 2: 足し算との一致（1 人・1 台・ばらつきなし・畝 40 m。計画 §6.11.2） =====
+# ===== 動かして確かめる 2: 足し算との一致（1 人・1 台・ばらつきなし・畝 40 m） =====
 @pytest.mark.parametrize("level,training,width,crates,kg,t_done", [
     # 収穫の終わり = 歩き（入る + 単位を移る + 房の間）÷ 歩く速さ + 総量 × 摘む秒 + 置く 10 s × 箱数
     ("h15", "overhead", 4.0, 13, 249.6, 30084.630298),   # 53.065905 + 29901.564393 + 130
@@ -304,14 +304,14 @@ def test_one_picker_self_transport_matches_the_sum(level, training, width, crate
     assert 0.0 <= m.makespan_s - m.harvest_end_s < 0.5                   # 完了は、その tick の終わり
 
 
-# ===== 動かして確かめる 1・3 で使う組（水準の両端。計画 §6.12） =====
+# ===== 動かして確かめる 1・3 で使う組（水準の両端） =====
 # 収穫速度の両端は、ロボットを使う 2 つの運び方。歩く速さの両端は、作業者が箱を運ぶ 2 つ（History-gate・自分で運ぶだけ）
 CASES = [("h15", "vsp", GATE), ("h15", "vsp", GROUND),
          ("h85", "overhead", GATE), ("h85", "overhead", GROUND),
          ("w050", "vsp", GATE), ("w050", "vsp", SELF),
          ("w120", "overhead", GATE), ("w120", "overhead", SELF)]
 KAPPA = {GATE: 5, GROUND: 5, SELF: 1}                    # 積載 [箱]。自分で運ぶだけは積載を読まない
-TOTAL_KG = {"overhead": 1747.2, "vsp": 1521.0}           # 30 × 40 m の総量（計画 §6.11.3）
+TOTAL_KG = {"overhead": 1747.2, "vsp": 1521.0}           # 30 × 40 m の総量
 
 
 # ===== 動かして確かめる 1: 刻みの一致 =====

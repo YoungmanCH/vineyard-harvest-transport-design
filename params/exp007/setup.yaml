@@ -1,5 +1,5 @@
 ---
-# exp007 — 動的・最寄りフリー畝の収穫（H6/H5）。概要 logs/exp007.md／設計 projects/exp007/01・03・04。
+# exp007 — 動的・最寄りフリー畝の収穫（H6/H5）。
 #   作業者は「1畝(overhead)/1面(vsp)を収穫し終えたら最も近い空き単位へ移動」を繰り返す（vsp は空き面へ＝同一畝の
 #   向かい合いペアが動的成立）。exp007 は adjacent 単独で自己完結（設計03 §D）。zone 基準は exp006 が担い、
 #   exp006 の結果が揃っていれば zone vs adjacent の横断比較（Phase 2）を speed_<v>/u_<u>/compare/ に出す。

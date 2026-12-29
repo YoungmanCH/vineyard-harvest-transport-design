@@ -1,8 +1,8 @@
 ---
-# cea08 — 圃場の条件（反収）を振る。計画 CEA/experiments/projects/08-field-inputs/plan.md。
+# cea08 — 圃場の条件（反収）を振る。
 #   区画・台数・物理・割当・ばらつきは cea07（params/cea07_crate_buffer/setup.yaml）と同じ値。
 #   違うのは、仕立て（反収の水準ごとに 1 つ。training/ の 10 個）、方式が 2 つ、積載が 1・5 箱、反復が 2 回、
-#   図を作らないこと。絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   図を作らないこと。絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

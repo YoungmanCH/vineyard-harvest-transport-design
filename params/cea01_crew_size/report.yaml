@@ -30,7 +30,7 @@ figures:
 stdout:
   u: 0.1                                       # 標準出力に出す u（速度は setup の base_speed）
 
-# mp4（窓）。本ランと同じ seed で記録付きに回し直し、指標が runs.csv と厳密一致したセルだけ描く（run_cea01_viz.py）。
+# mp4（窓）。本ランと同じ seed で記録付きに回し直し、指標が runs.csv と厳密一致したセルだけ描く。
 viz:
   win_speedup: 16                              # 30 分の窓 → 約 2 分
   win_formats: [mp4]

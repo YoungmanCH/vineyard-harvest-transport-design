@@ -1,7 +1,7 @@
 """圃場モデル: 幾何データのみ（不変）。
 
 Field は寸法・座標を持つだけ。距離・分割・平均距離などの計算は空間計算層 (geometry.py)・
-作業範囲の分割は layout、入力検証は config 層が担う。設計: docs/field_model.md。
+作業範囲の分割は layout、入力検証は config 層が担う。
 """
 from __future__ import annotations
 from dataclasses import dataclass

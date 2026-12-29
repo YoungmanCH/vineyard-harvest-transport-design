@@ -1,10 +1,10 @@
 ---
-# cea20 — 棚の下の高さと段積み。計画 CEA/experiments/projects/20-stack-height/plan.md。
+# cea20 — 棚の下の高さと段積み。
 #   区画・基準のロボットと作業者・配車・割当・ばらつきは cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値。
 #   違うのは、積載を、機体・箱・房の下の空き・人が積む高さ・現場で積む段の上限（stacking:）から決めること、箱を 10 kg と 20 kg の
 #   2 種で回すこと、仕立てが棚（横切れる）だけ、運び方が History-gate だけ、台数が 1・2・4 台、反復が 2 回で
 #   あること、図と動画を作らないこと。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
@@ -34,9 +34,9 @@ u_levels: [0.10]                               # 摘む手の速さの個人差�
 stacking:
   fruit_clearance: 1.60                        # m  まだ摘んでいない房の下端の地上高（低い所）
   lift_height: 1.3635                          # m  人が箱を積む高さの上限（肩の高さ）
-  max_levels: 2                                # 段 現場で積む段の上限（資料にあるのは 2 段まで。計画 §3.2）
+  max_levels: 2                                # 段 現場で積む段の上限（資料にあるのは 2 段まで）
   # 箱の種類: 1 箱に入れる量 [kg]・箱だけの重さ [kg]・1 段の高さ [m]（箱の外寸の高さ）。
-  #   箱だけの重さ（tare）は、販売店の型番の一覧の質量（1,610 g・1,930 g。計画 §3.2）。
+  #   箱だけの重さ（tare）は、販売店の型番の一覧の質量（1,610 g・1,930 g）。
   crates:
     kg10: {capacity: 10.0, tare: 1.61, height: 0.240}   # 三甲 サンテナー B#29
     kg20: {capacity: 20.0, tare: 1.93, height: 0.305}   # 三甲 サンテナー B#50

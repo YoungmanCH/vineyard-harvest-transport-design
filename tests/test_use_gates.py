@@ -1,8 +1,8 @@
 """use_gates.py（gates の (h7)(h8) を、世界と状態から呼ぶ所）のテスト。期待値は手計算。
 
-世界は、場面のテストの助け（R/scenes/tests/_world15.py）で作る: 60 × 40 m の垣根・畝間 2.0 m・2 台。
+世界は、場面のテストの助け（tests/_world15.py）で作る: 60 × 40 m の垣根・畝間 2.0 m・2 台。
 畝の長さ 40 m、速さ 0.5 m/s、重み 1.0、拠点 (0, 0)（拠点の側の枕地は y = 0）、通路 k の中心は x = 2k。
-回し方: cd R/implB/work2 && PYTHONPATH=.:R/scenes/tests <python> -m pytest -q tests/test_use_gates.py
+回し方: <python> -m pytest -q tests/test_use_gates.py
 """
 from __future__ import annotations
 

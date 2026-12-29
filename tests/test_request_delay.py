@@ -1,6 +1,6 @@
 """満杯と運搬要求(call)の分離（request_delay）の TDD テスト。
 
-設計は 11_review_and_plan.md §2.2。要点:
+要点:
 - request_delay=0（既定）は満杯と同時に call＝従来挙動（byte 一致の baseline）。
 - request_delay=D>0 は満杯から D 秒後に call。`SimState.requested` で is_pending を gate するので、
   **呼出前にはどのロボも配車されない**（早取り防止）。よってロボ交換した全箱の待ち ≥ D が厳密に成立。

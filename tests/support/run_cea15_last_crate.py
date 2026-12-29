@@ -1,6 +1,6 @@
 """cea15 F16（15-7）: 最後の端数の箱の直しの確かめ。12 と 02 の History-gate の 156 試行を回し、前の結果と比べる。
 
-計画は CEA/experiments/projects/15-sim-fixes/F16-last-crate.md。実行: uv run python run_cea15_last_crate.py
+実行: uv run python run_cea15_last_crate.py
 設定は、土台の params/cea12_help_harvest・params/cea02_milkrun のまま（02 は、15-5 と同じく反復だけ 2）。
 書く物: results/cea15_last_crate/runs.csv（156 行）と compare.csv（前の結果の同じ行との差）。
 前の結果: results/cea12_help_harvest/runs.csv と results/cea15_order/cea02_milkrun/fifo/runs.csv（どちらも 61310d3）。

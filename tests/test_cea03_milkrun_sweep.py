@@ -1,6 +1,6 @@
 """cea03（積載 κ × 台数 R の掃引）: 台数の格子、設定、巡回ごとの箱数と次の行き先の記録、横切れない棚の確かめ。
 
-計画は CEA/experiments/projects/03-milkrun-sweep/plan.md。シミュレーターの動きは cea02 のまま（足すのは記録だけ）。
+シミュレーターの動きは cea02 のまま（足すのは記録だけ）。
 """
 from __future__ import annotations
 
@@ -134,7 +134,7 @@ def test_dt05_matches_dt005_without_crossing(method):
     _, b = _run_real("overhead_nocross", method, 3, 0.05, exp=EXP)
     assert a.total_crates == b.total_crates
     assert abs(a.makespan_s - b.makespan_s) <= 1e-3 * b.makespan_s
-    assert abs(a.mean_wait_s - b.mean_wait_s) <= max(0.5, 0.02 * b.mean_wait_s)     # 02 と同じ基準（02 計画 §6.24）
+    assert abs(a.mean_wait_s - b.mean_wait_s) <= max(0.5, 0.02 * b.mean_wait_s)     # 02 と同じ基準
 
 
 def test_nobody_crosses_the_rows_mid_field_without_crossing():

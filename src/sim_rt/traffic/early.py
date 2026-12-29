@@ -1,5 +1,4 @@
 """すれ違いと混雑（cea15。作り直し B）: 満杯前に出た台の行き先（仕組み 6・(h10) の土台）と、配車の側 hand_over。
-持つ人 71。
 
 cars が呼ぶ: job_of(w, tr, rid, target, stop) -> Job。agents が traffic 経由で呼ぶ: hand_over。
 ここでは、見込みを比べない・覚えを持たない。止まる所の候補は decide（slot "spot"）が選び、入口と道は
@@ -337,7 +336,7 @@ def _in_time(full: float, run_s: float, car: float, per: float, cars: list[float
 
 
 def _held_back(tr: TrafficState, rid: int, q: int, p) -> bool:
-    """一覧 113: 人 q が、道を空けた後で元の位置へ戻る途中で、前の tick 以後に、台 rid のために戻れずにいるか
+    """人 q が、道を空けた後で元の位置へ戻る途中で、前の tick 以後に、台 rid のために戻れずにいるか
     （core.blocked の戻る枝が控える back_by）。摘む相のまま戻る人も入る。ロボットを待って立つ人・休憩の人・
     交換の人・摘み終えた人は除く。"""
     if q not in tr.displaced or p.phase in (P.WAITING, P.EXCHANGING, P.DONE) or p.rest_remaining_s > 0.0:
@@ -415,7 +414,7 @@ def _keeps_waiting(w: World, tr: TrafficState, rid: int, k: Key, pid: int, yr: f
     SELF_RETURN・STEP_OUT・STEP_BACK（cea21 F21）・DEPOT_PUSH（cea15 F25-1）〉で、止められた tick が前の tick 以後、この台から横の範囲 + 1 歩以内で、通路 k の台のうち、この台が
     いちばん近い人。ロボットを待って立つ人・この台が道を空けてもらっている人・空けた後で戻る途中の人は除く。ただし
     この台が、この相手の満杯を待って止まっている間〈tr.stood で、行く手 tr.path が前の tick 以後に無い〉は、空けた後で戻る途中の人のうち、この台から横の範囲 + 1 歩以内で、
-    前の tick 以後にこの台のために戻れずにいる人は数える〈一覧 113。_held_back。走る途中・道をふさがれて止まる台は、満杯を待っていない〉）がいる、
+    前の tick 以後にこの台のために戻れずにいる人は数える〈_held_back。走る途中・道をふさがれて止まる台は、満杯を待っていない〉）がいる、
     か、すれ違えないほかの台が、この通路の入口で待っている。出る枕地・通り方は (h5) と同じ見込みで比べる（両方の
     枕地 × 通り方。相手のいる側へ出る道は、相手も、ほかの人と同じに見る〈② と同じ〉）。出るのは、相手が満杯になる
     までの見込み > max(選んだ道で、出て、見込んだ場所へ戻って来るまで + 台が失う, 選んだ道で人が失う) + 入口で
@@ -425,14 +424,14 @@ def _keeps_waiting(w: World, tr: TrafficState, rid: int, k: Key, pid: int, yr: f
     v, H = ru.speeds[rid], ru.height
     mine = [j for j in range(len(w.robots)) if tr.at.get(j) == k]
     reach = ru.band(rid) + ru.walk * tr.dt                 # 台の横の範囲 + 1 歩
-    path = tr.path.get(rid)                                # 一覧 113: この相手の満杯を待って止まっていて、前の tick 以後に走ろうとしていない台
+    path = tr.path.get(rid)                                # この相手の満杯を待って止まっていて、前の tick 以後に走ろうとしていない台
     standing = tr.stood.get(rid) == (k, pid) and (path is None or path.tick < tr.tick - 1)
     held = 0
     for q in people_in(w, tr, k):
         p = w.pickers[q]
         if q != pid and q not in tr.asking.get(rid, {}) and _held_back(tr, rid, q, p) \
                 and standing and abs(p.pos[1] - yr) <= reach + EPS:
-            held += 1                                      # 一覧 113: 空けた後、この台のために元の所へ戻れずにいる人
+            held += 1                                      # 空けた後、この台のために元の所へ戻れずにいる人
             continue
         if q == pid or p.phase not in (P.MOVING, P.SELF_TO_DEPOT, P.SELF_RETURN, P.STEP_OUT, P.STEP_BACK, P.DEPOT_PUSH) \
                 or q in tr.asking.get(rid, {}) \
@@ -515,7 +514,7 @@ def _next_y(w: World, tr: TrafficState, pid: int) -> float:
 
 
 def _stops_partner(tr: TrafficState, rid: int, pid: int) -> bool:
-    """相手 pid が、向かうこの台 rid に止められて歩けずにいるか（(h10)。ユーザー判断 2026-12-23）。次の房へ歩けずにいる（前の tick 以後）。
+    """相手 pid が、向かうこの台 rid に止められて歩けずにいるか（(h10)。2026-12-23 の判断）。次の房へ歩けずにいる（前の tick 以後）。
     この間は摘めないので、満杯までの見込みは減らない。"""
     tick, by = tr.blocked_by.get(pid, (-9, ()))            # blocked_tick は、道を空ける・戻る歩きでも進むので、使わない
     return tick >= tr.tick - 1 and rid in by
@@ -940,12 +939,12 @@ def _hand_back(w: World, tr: TrafficState, rid: int, k: Key, pid: int, stop: flo
     ただし、戻る道が「待つ」も「頼む」も選べない（どれも ∞）時だけ、出る道から選び直し、選べたら「出続ける」と決めた
     事にする（_still_out の例外の逆。その後は出続ける側の決まりのまま）。出る道も全部 ∞ なら、引き返すのまま待つ。
     fresh は、この tick に引き返すと決めた（_full_on_the_way・_still_out が選んだ）事: その tick は選び直さない（同じ
-    tick の中で 2 つの選び直しが呼び合わない。7d の注意）。相手が今の通路 k にいない間は、どちらも当てない（一覧 96）。"""
+    tick の中で 2 つの選び直しが呼び合わない）。相手が今の通路 k にいない間は、どちらも当てない。"""
     ru, r, p = tr.rules, w.robots[rid], w.pickers[pid]
     near = _near(w, tr, rid, p.pos, stop, frozenset({pid}))
     if key_of(ru, w.lane_pitch, p.pos) != k:
         # 相手が今の通路にいない（ほかの台に頼まれて、隣の通路・枕地の上へ離れた）間は、戻る道が無い: まっすぐの決まりも
-        # 選び直しも当てず、(h5) のとおり道を選ぶ。HAND_BACK の覚えは消さない（相手が戻れば、また当てる。一覧 96）
+        # 選び直しも当てず、(h5) のとおり道を選ぶ。HAND_BACK の覚えは消さない（相手が戻れば、また当てる）
         return near
     back = replace(near, straight=True)
     if fresh:
@@ -968,7 +967,7 @@ def _hand_back(w: World, tr: TrafficState, rid: int, k: Key, pid: int, stop: flo
 
 
 def went_around(tr: TrafficState, rid: int) -> bool:
-    """(h15) この受け渡しで、もう 1 度、引き返すから回るへ替えたか（一覧 101）。"""
+    """(h15) この受け渡しで、もう 1 度、引き返すから回るへ替えたか。"""
     return decide.committed(tr, rid, AROUND) is not None
 
 
@@ -1066,7 +1065,7 @@ def _full_on_the_way(w: World, tr: TrafficState, rid: int, stop: float, fresh: b
     # (h10) 出る道では、相手にも頼める（② と同じ。相手も、ほかの人と同じに見る）
     out_all = _legs(w, tr, rid, here, yr, end, pid, True)
     # (h10)「まだだれにも頼んでいない間は、待つと道を空けてもらうを毎 tick 比べ」: 頼んだ後だけ、頼む方に限る（頼んだ後か
-    # の見方は _still_out の asked と同じ。覚えの通り方が ASK なだけで、まだ頼んでいなければ、両方を比べる。一覧 93）
+    # の見方は _still_out の asked と同じ。覚えの通り方が ASK なだけで、まだ頼んでいなければ、両方を比べる）
     old = decide.committed(tr, rid, WAY)
     was = old if isinstance(old, tuple) and old[:2] == (end, pid) else None
     asked = bool(tr.asking.get(rid)) or (was is not None and was[3])
@@ -1095,7 +1094,7 @@ def _full_on_the_way(w: World, tr: TrafficState, rid: int, stop: float, fresh: b
     decide.commit(tr, rid, SPOT, c.key)
     decide.commit(tr, rid, FULL, pid)
     # 比べで決めた後は、どれを選んでも「ほかを待たせるので出る」を解く（この後の出る訳は、この比べ。通り方は (h10) の
-    # 見込みで比べる。すぐ後に呼ぶ _still_out が OTHERS を読むので、その前に。一覧 95）
+    # 見込みで比べる。すぐ後に呼ぶ _still_out が OTHERS を読むので、その前に）
     decide.release(tr, rid, OTHERS)
     if c.key[0] == HAND_BACK:
         _start_out(w, tr, rid, here, y_back, hb, pid, back=True)
@@ -1227,7 +1226,7 @@ def _way_to(w: World, tr: TrafficState, rid: int, pid: int, stop: float
             ) -> tuple[tuple[Coordinate, ...], float, float]:
     """台 rid が人 pid へ向かう時の、今の位置から行く先（満杯の人なら受け渡しの所・満杯前の人なら待つ場所）までの、
     選ぶ道の (折れ線, その道で台と人が失う秒〈(h5)。人は重みを掛ける〉, そのうち台が失う秒)。
-    見込むだけ: 台の用と、道・待つ所の覚えと、頼んでいる人の覚えは、元へ戻す（一覧 103）。
+    見込むだけ: 台の用と、道・待つ所の覚えと、頼んでいる人の覚えは、元へ戻す。
     job_of と route.way(dry) の先で TrafficState を書くのは、tr.plan[rid]（decide）・tr.asking[rid] の中身
     （_start_out が前の道の頼みを消す）・tr.stops_memo（use_wait_est の写し。中身は替えないので戻さない）だけ。
     台の用の 3 つのほか、台・人・箱は書かない。"""

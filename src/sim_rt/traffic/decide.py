@@ -6,7 +6,6 @@
 
 slot は、選ぶ事の名前（1 つの台が同時に持つ、別々の選び。例: "way" = 行き先への道、"spot" = 満杯前の
 止まる所、"gate" = 満杯を待つ入口、"cross" = 渡る通路）。行き先が変わった時は、作り手が forget を呼ぶ。
-書き手 daily-command-list-2e（2026-12-23）。
 """
 from __future__ import annotations
 

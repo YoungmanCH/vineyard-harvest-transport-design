@@ -1,4 +1,4 @@
-"""record-once（設計 projects/exp006/04）テスト共通の小型セットアップ。
+"""record-once テスト共通の小型セットアップ。
 
 C4 を縮小（30×20・2人・1台）・overhead 1 仕立て・2 方式＝sim が数秒で完走する（test_rt_detail と同じ流儀）。
 detail spec は C4×overhead×全方式に絞る（rspec の他部分は exp004 実物＝カタログ整合はそのまま検証される）。

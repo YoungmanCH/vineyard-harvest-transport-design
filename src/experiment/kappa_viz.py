@@ -2,7 +2,6 @@
 
 どのセルを描くかは report.yaml（viz_cells・viz_kappas・viz_modes・viz）が単一ソース。記録の計画は
 recording.viz_record_plan、描画は batch_viz_rt.render_bundle_jobs（bundle 欠損は fail-fast）。
-計画は CEA/experiments/projects/02-milkrun/plan.md §6。
 """
 from __future__ import annotations
 

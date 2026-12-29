@@ -1,4 +1,4 @@
-"""cea15 F22: 追従（F1・F2）を、混雑の世界で使う。期待値は、計画書 F22 §8.2 の手計算。"""
+"""cea15 F22: 追従（F1・F2）を、混雑の世界で使う。期待値は、手計算。"""
 from __future__ import annotations
 
 import pytest

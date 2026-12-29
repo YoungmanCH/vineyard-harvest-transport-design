@@ -5,7 +5,7 @@
 - make_plot            … セグメント列に収量を付けて HarvestPlot を作る（面分配は呼ぶ側が yield_per_vine に織り込む）。
 - position / progress  … route を蛇行で歩いた実位置 ↔ 進捗（互いに逆関数）。全 topology 共有。
 - subpath              … 進捗 [f0,f1] のポリライン（viz の収穫区間の動き）。
-config 非依存に保つため、畝間/株間/1株収量は呼び出し側（training）から注入する。設計: proposals_v1/09。
+config 非依存に保つため、畝間/株間/1株収量は呼び出し側（training）から注入する。
 """
 from __future__ import annotations
 

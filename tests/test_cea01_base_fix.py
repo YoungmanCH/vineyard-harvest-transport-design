@@ -1,6 +1,5 @@
 """cea01 改訂 2（土台の修正）: 刻みの収束、足し算との一致、垣根の通路、保存、収穫速度の意味、待ちの記録。
 
-計画 CEA/experiments/projects/01-crew-size/plan.md §9。
 """
 from __future__ import annotations
 

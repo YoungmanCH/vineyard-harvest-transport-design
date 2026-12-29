@@ -1,10 +1,10 @@
-# cea21 — 通れない所（ロボットだけ・人もロボットも）。計画 CEA/experiments/projects/21-slope-impassable/plan.md。
+# cea21 — 通れない所（ロボットだけ・人もロボットも）。
 #   物理・割当・ばらつき・反復は cea19（params/cea19_crop_unevenness/setup.yaml）と同じ値。
 #   違うのは、区画が通れない所を持つこと、区画が M3 だけ、方式が History-gate だけ、積載 5 箱・2 台だけであること。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 # 通れない所: 書かない = 0 か所（基準）
 #   blocks_kind   = robot（ロボットだけ通れない）・both（人もロボットも通れない）・split（分けるだけ: 人もロボットも通れる。
-#                   収穫の単位だけを、同じ数・種の both と同じ点の所で分ける。both と比べる相手。ユーザー承認 2026-12-24）
+#                   収穫の単位だけを、同じ数・種の both と同じ点の所で分ける。both と比べる相手。2026-12-24 の判断）
 #   blocks_per_ha = 1 ha あたりの数。区画の数 = 四捨五入（M3 は 1 ha なので、そのままの数）
 #   blocks_seed   = 置き方の種。同じ種では、数を増やすと前の点に足されていく
 #   blocks_at     = 場所を手で書く時の点の並び [[畝間の番号, y], …]。blocks_per_ha・blocks_seed とは片方だけ

@@ -1,4 +1,4 @@
-"""F31（運搬車が畝の入口で往復し続けない）。計画 CEA/experiments/projects/15-sim-fixes/F31-cart-back-and-forth.md。"""
+"""F31（運搬車が畝の入口で往復し続けない）。"""
 from __future__ import annotations
 
 import os

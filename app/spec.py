@@ -18,7 +18,7 @@ WAYS = {                       # 画面の運搬手段 → (芯の運び方, pic
     "cart_wait": ("cart_wait", "cart"), "cart_near": ("cart_near", "cart"), "remote": ("hand", "remote"),
     "follow_f1": ("follow_f1", "follow"), "follow_f2": ("follow_f2", "follow"), "hand": ("hand", "hand"), "mech": ("mech", "mech"),
 }
-ROBOT_KINDS = ("remote", "follow", "hand", "mech")       # 許容利用料金を出す種類
+ROBOT_KINDS = ("remote", "follow", "hand", "mech")       # 損益分岐料金を出す種類
 SPACING_FIT = {"vsp": (2.0, 3.5), "overhead": (2.5, 6.0), "overhead_nocross": (2.5, 6.0)}
 WALK0 = 0.79                                             # もとの設定の歩く速さ [m/s]
 
@@ -32,7 +32,7 @@ class Item:
     unit: str = "none"                       # text.json の unit.<unit>
     lo: float = 0.0                          # 受け付ける範囲
     hi: float = 0.0
-    fit: tuple[float, float] | None = None   # 式の係数を合わせた計算で使った範囲
+    fit: tuple[float, float] | None = None   # 論文の実験で用いた値の範囲
     step: float = 0.0
     choices: tuple[str, ...] | None = None
 
@@ -213,7 +213,7 @@ def sim_blockers(s) -> list[dict]:
 
 
 def out_of_fit(s) -> list[dict]:
-    """式の係数を合わせた計算の範囲から外れた項目（この運搬手段で使う物だけ）。"""
+    """論文の実験で用いた値の範囲から外れた項目（この運搬手段で使う物だけ）。"""
     skip, out = unused(s), []
     for i in ITEMS:
         lim = SPACING_FIT[s.training] if i.key == "spacing" else i.fit

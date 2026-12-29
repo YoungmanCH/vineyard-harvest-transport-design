@@ -1,6 +1,6 @@
 """cea15 F17（15-8: 最後の房の残りを、満杯の箱に載せる）の確かめ。
 
-計画は CEA/experiments/projects/15-sim-fixes/F17-top-up-last-bunch.md。期待値は計画書 §6.5 の手計算。
+期待値は手計算。
 世界は test_cea15_early と同じ線の上（x = 0。拠点は (0, 0)。箱 10 kg。歩く 1 m/s）。単位 U は (0, 40) と (0, 60) に
 1 kg の房が 1 つずつ。作業者は 0.125 kg/s（1 kg に 8 s）。
 """
@@ -57,7 +57,7 @@ def _help(monkeypatch) -> None:
     monkeypatch.setattr(helping, "plan_help", lambda w, pid, phys, pos=None, after_s=0.0: (1, 0))
 
 
-# ===== 摘む所（agents._pick。計画 §6.5.1） =====
+# ===== 摘む所（agents._pick） =====
 def test_the_rest_of_the_last_bunch_goes_on_the_full_crate():
     p = _picker(9.0, 2.0)
     w = _alone(p)
@@ -95,7 +95,7 @@ def test_no_top_up_without_harvest_units():
     assert p.phase is P.WAITING and (p.crate_kg, p.pick_left) == pytest.approx((10.0, 1.0))
 
 
-# ===== 摘む物がもう無いか（agents.nothing_left。計画 §6.5.2） =====
+# ===== 摘む物がもう無いか（agents.nothing_left） =====
 @pytest.mark.parametrize("i,left,free,out,expect", [
     (1, 0.0, False, False, True),         # 満杯と最後の房の終わりが重なった（今までは偽）
     (1, 1.0, False, False, False),        # 今の房の残りがある
@@ -128,7 +128,7 @@ def test_self_carry_estimate_is_one_way_for_the_topped_crate():
     assert carry(_alone(p, free=True), _phys(), 0) == pytest.approx(120.0)   # 往復
 
 
-# ===== 手伝い先へ歩く時の見積り（agents.help_detour_m。計画 §6.5.6） =====
+# ===== 手伝い先へ歩く時の見積り（agents.help_detour_m） =====
 def test_self_carry_estimate_walks_from_the_depot_to_the_helped_row(monkeypatch):
     _help(monkeypatch)                                                    # 手伝う相手は、番号 1 の人
     p = _picker(10.0, 0.0)
@@ -151,7 +151,7 @@ def test_no_detour_without_someone_to_help():
 
 
 def test_the_helper_check_passes_the_place_so_the_pair_partner_is_not_dropped(monkeypatch):
-    seen = []                                                             # 計画 §6.4.2 の③
+    seen = []
     monkeypatch.setattr(helping, "enabled", lambda phys: True)
     monkeypatch.setattr(helping, "plan_help", lambda w, pid, phys, pos=None: seen.append(pos))
     w = _alone(_picker(10.0, 0.0))
@@ -160,7 +160,7 @@ def test_the_helper_check_passes_the_place_so_the_pair_partner_is_not_dropped(mo
     assert seen == [(0.0, 60.0), (0.0, 60.0)]                             # どちらも、今の場所を渡して調べる
 
 
-# ===== 載せている途中は、休憩に入らず、拠点を押す役にもならない（計画 §6.5.7） =====
+# ===== 載せている途中は、休憩に入らず、拠点を押す役にもならない =====
 def test_picker_finishes_topping_before_the_break():
     p = _picker(9.0, 2.0)
     w, phys = _alone(p), _phys()
@@ -178,7 +178,7 @@ def test_depot_pusher_is_not_a_picker_who_is_topping(crate, expect):
     assert run.pusher == expect
 
 
-# ===== 拠点から畝へ戻るか（agents._stays_at_depot。計画 §6.5.5） =====
+# ===== 拠点から畝へ戻るか（agents._stays_at_depot） =====
 def _carry_the_full_crate(w: World, p: PickerRT, until: int) -> None:
     """9 kg の箱に、最後の房の残り 1 kg を摘んで満杯（8 s）。20 s に自分で運び始め、until tick まで進める。"""
     phys = _phys()
@@ -208,7 +208,7 @@ def test_picker_walks_back_when_a_unit_is_free():
     assert p.return_m == pytest.approx(60.0)
 
 
-# ===== 足し算（計画 §6.5.3・§6.5.4） =====
+# ===== 足し算 =====
 def test_picker_carries_the_topped_crate_and_ends_at_the_depot():
     p = _picker(9.0, 2.0)
     w, phys = _alone(p), _phys()

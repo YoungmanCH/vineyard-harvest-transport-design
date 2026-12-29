@@ -1,4 +1,4 @@
-"""通らない行（trace/r3/unrun.md、4e の分）の 2 回目。期待は、関数の説明と文から（4e）。"""
+"""通らない行の 2 回目。期待は、関数の説明と文から。"""
 from __future__ import annotations
 
 from src.sim_rt import traffic

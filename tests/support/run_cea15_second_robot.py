@@ -1,6 +1,5 @@
 """cea15 F19（15-9）: 最後の端数の箱に 2 台めを先に出す直しの確かめ。12 と 02 の History-gate の 156 試行を回す。
 
-計画は CEA/experiments/projects/15-sim-fixes/F19-second-robot.md。
 実行: python run_cea15_second_robot.py before   （直す前。芯は土台のまま。2 台めの設定を書かない）
       python run_cea15_second_robot.py after    （直した後。dispatch.second_robot を真にする。before の結果と比べる）
       python run_cea15_second_robot.py dt [区画] [刻み]   （刻みの確かめ。6 組 × 刻み 0.5 s・0.05 s。second_robot は真。

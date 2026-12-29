@@ -1,4 +1,4 @@
-"""cea21: 通れない所がある時の道（計画 projects/21-slope-impassable/plan.md §6.5 の手計算）。"""
+"""cea21: 通れない所がある時の道（手計算）。"""
 import importlib.util
 import pickle
 import random

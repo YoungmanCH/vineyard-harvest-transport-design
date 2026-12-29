@@ -1,8 +1,8 @@
 """cea15 F15（15-6: 満杯の見込みに、終盤の手伝いへ移ることを入れる）の確かめ。
 
 手伝い先の選び方（helping._remaining・candidates・plan_help。場所と時刻をずらした選び方）、見込み
-（predict.forecast）、足し算との一致。計画は CEA/experiments/projects/15-sim-fixes/F15-forecast-help.md。
-期待値は計画書 §6.6 の手計算。世界は、棚の下を横切れる圃場（道のり = |dx| + |dy|。12 のテストの手組みの世界と同じ形）。
+（predict.forecast）、足し算との一致。
+期待値は手計算。世界は、棚の下を横切れる圃場（道のり = |dx| + |dy|。12 のテストの手組みの世界と同じ形）。
 歩く 1 m/s・摘む 0.125 kg/s・畑の平均の収量 1 kg/m・株 1 本 2 kg（取り分の下限 2 kg）。
 """
 from __future__ import annotations
@@ -71,7 +71,7 @@ def _fc(f: predict.Forecast) -> tuple[float, float, float, bool]:
     return (f.dt, f.place[0], f.place[1], f.last)
 
 
-# ===== 手伝い先の選び方: 場所と時刻をずらす（計画 §6.6.1） =====
+# ===== 手伝い先の選び方: 場所と時刻をずらす =====
 @pytest.mark.parametrize("after_s,expect", [
     (0.0, (0, (1.0,) * 20)), (32.0, (4, (1.0,) * 16)), (36.0, (4, (0.5,) + (1.0,) * 15)), (200.0, (20, ()))])
 def test_remaining_after_some_seconds(after_s, expect):
@@ -118,7 +118,7 @@ def test_candidates_at_a_later_time(pid, after_s, expect):
     assert helping.candidates(w, pid, _phys(), (2.0, 13.0), after_s) == expect
 
 
-# ===== 見込み（計画 §6.6.2） =====
+# ===== 見込み =====
 # cea15 F9（15-4）: 今の単位でまだ摘める量 = 今の房の残り ＋ 残りの長さ × 平均の収量 × (B − U) ÷ B。台帳は、手伝う人の畝
 # U0（房 3 個）と相手の畝 ROW（房 20 個）の 2 単位なので、(B − U) ÷ B = (23 − 2) ÷ 23 = 21/23。手伝い先の範囲は、
 # 今までどおり、入口から数えて 長さ × 平均の収量（1 kg/m）。手伝い先を選ぶ時刻は、今の単位を摘み終える見込みの時刻。
@@ -156,7 +156,7 @@ def test_forecast_does_not_send_one_onto_the_other_end_of_the_same_row():
     assert _fc(predict.forecast(w, phys, 1, 0.125)) == pytest.approx((own_s, 2.0, 13.0, True), abs=1e-9)
 
 
-# ===== 動かして確かめる: 足し算との一致（計画 §6.6.3） =====
+# ===== 動かして確かめる: 足し算との一致 =====
 def test_robot_leaves_for_the_helpers_next_crate_at_the_summed_time():
     """History-gate・1 台。作業者 0 は 16.0 s に自分の房を摘み終え、相手の末尾へ 23 m 歩いて、65.0 s に満杯になる。
 
@@ -184,7 +184,7 @@ def test_robot_leaves_for_the_helpers_next_crate_at_the_summed_time():
     assert r.n_served == 1 and r.travel_empty_m == pytest.approx(20.0, abs=1e-9)
 
 
-# ===== 見直しの指摘で足した分（計画 §6.6.4）: pos なしの候補・(h5b) が見込みを変える場面・手伝い先が 1 房・移った後も箱が空 =====
+# ===== 見直しの指摘で足した分: pos なしの候補・(h5b) が見込みを変える場面・手伝い先が 1 房・移った後も箱が空 =====
 ROW2 = tuple(Bunch(2.0, float(y), 2.0) for y in (2, 4, 6, 8, 10))        # 2 kg の房が 2 m おきに 5 個（手伝い先が 1 房になる世界）
 
 

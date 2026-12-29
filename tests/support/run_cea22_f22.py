@@ -1,6 +1,5 @@
 """cea15 F22: 終盤の手伝い（12）と追従（09）を、混雑の世界（15-4）で使う確かめ。67 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F22-help-follow-in-traffic.md（§3）。
 実行（同時に回す本数は、環境変数 F22_WORKERS。既定は 3）:
   python run_cea22_f22.py same15 <15-4 の runs.csv>    一致: 混雑だけ 13
   python run_cea22_f22.py same12 <12 の runs.csv>      一致: 手伝いだけ 4
@@ -8,8 +7,8 @@
   python run_cea22_f22.py help                         手伝い × 混雑 22
   python run_cea22_f22.py follow                       追従 × 混雑 22
   python run_cea22_f22.py dt                           刻み 0.05 s の 4（0.5 s は help・follow の行）
-  python run_cea22_f22.py trace                        刻みで外れた 3 条件の、動きの記録つき 6（計画 §3.3）
-  python run_cea22_f22.py second                       手伝いと 2 台めが一緒に働く区画 L の 4（計画 §3.3）
+  python run_cea22_f22.py trace                        刻みで外れた 3 条件の、動きの記録つき 6
+  python run_cea22_f22.py second                       手伝いと 2 台めが一緒に働く区画 L の 4
 書く物: results/cea22_f22/{same15,same12,same09,help,follow,dt}.csv。
 """
 from __future__ import annotations
@@ -58,10 +57,10 @@ HELP = tuple((f, b, tr, m) for f in FIELDS
 FOLLOW = tuple((f, b, tr, m) for f in FIELDS
                for m, pairs in ((F1, GATE_PAIRS), (F2, GROUND_PAIRS)) for b, tr in pairs)
 DT = tuple(("S1", "w060", "vsp_r20", m) for m in (GATE, GROUND, F1, F2))
-TRACE = tuple((*j, dt) for j in DT[:3] for dt in (0.5, 0.05))                    # 計画 §3.3
+TRACE = tuple((*j, dt) for j in DT[:3] for dt in (0.5, 0.05))
 SECOND = tuple(("L", b, tr, GATE) for b in ("w038", "w060") for tr in ROWS)
 KEY12 = ("help", "row_spacing") + KEY21
-HARD = ("V1", "V1h", "V2a", "V2b", "V3", "V3in", "V6", "V7", "V8", "V10")   # 合否に使う見張り（計画 §3.1）
+HARD = ("V1", "V1h", "V2a", "V2b", "V3", "V3in", "V6", "V7", "V8", "V10")   # 合否に使う見張り
 READ = ("V1b", "V4_ticks", "V4_longest_s", "V5_n", "V5_longest_s", "V9_max")           # 数えるだけ
 EPS = 1e-9
 
@@ -173,7 +172,7 @@ class BunchProbe:
 
 
 class NearCount:
-    """追従の台が、相手から付く距離（pickup_radius。台の道のりで測る）の中へ、外から入った回数（前提の確かめ。計画 §3.1 の 3）。
+    """追従の台が、相手から付く距離（pickup_radius。台の道のりで測る）の中へ、外から入った回数（前提の確かめ）。
     初めの tick は人も台も拠点にいるので、控えるだけで数えない。"""
 
     def __init__(self) -> None:
@@ -191,7 +190,7 @@ class NearCount:
 
 
 class Trace:
-    """動きの記録（見るだけ。計画 §3.3）。人・台の様子が変わった tick だけを控える。書く形: (時刻, "p" か "r", 番号, 様子, 位置, 値)。"""
+    """動きの記録（見るだけ）。人・台の様子が変わった tick だけを控える。書く形: (時刻, "p" か "r", 番号, 様子, 位置, 値)。"""
 
     def __init__(self) -> None:
         self.rows: list[tuple] = []
@@ -217,7 +216,7 @@ class Trace:
 
 def watch_trial(field: str, body: str, training: str, method: str) -> rt.Trial:
     """見張りの 1 本。15-4 の S1・M3（2 台）の試行から、手伝いは「手伝いあり・2 台めあり」、追従は「台数 = 人数・配車」を変える。
-    区画 L は、F20 と同じ大きさ・人数・台数（計画 §3.3）。"""
+    区画 L は、F20 と同じ大きさ・人数・台数。"""
     if method in (GATE, GROUND):
         t = _pick15(body, training, method, "M3R2" if field == "L" else f"{field}R2")
         if field == "L":

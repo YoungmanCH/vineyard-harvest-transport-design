@@ -1,4 +1,4 @@
-"""(p5)「入口で道を空けてもらっている乗り物」が動き出すまでの秒（cars._start_s。書き手 4e）。
+"""(p5)「入口で道を空けてもらっている乗り物」が動き出すまでの秒（cars._start_s）。
 
 w132（全長 2.023 → 横の範囲 2.023 ÷ 2 + 0.5 = 1.5115）・畝間 2.5（通路 2 の中心 5.0・面 3.95 と 6.05）。台 0 は、
 通路 2 の手前の入口 (5.0, 0.0) で、人に道を空けてもらっている。文 (p4): 頼まれた人は、入口の枕地へ出る（出るまで
@@ -39,7 +39,7 @@ def test_p5_start_seconds_at_the_entrance_are_the_slowest_person() -> None:
     assert cars._start_s(w, tr, 0, 0.0) == 0.0
 
 
-# ===== 場面で 1 度も通らなかった枝を、1 つずつ通す（書き手 4e。枝を消すと外れる） =====
+# ===== 場面で 1 度も通らなかった枝を、1 つずつ通す（枝を消すと外れる） =====
 from src.sim_rt.traffic import asks, use_ask
 from src.sim_rt.traffic.core import INF, Ahead
 from src.sim_rt.traffic.est import cut_in

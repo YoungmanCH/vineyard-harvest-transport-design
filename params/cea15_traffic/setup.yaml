@@ -1,9 +1,9 @@
 ---
-# cea15_traffic — すれ違いと混雑（15-4）。計画 CEA/experiments/projects/15-sim-fixes/F9-passing-congestion.md。
+# cea15_traffic — すれ違いと混雑（15-4）。
 #   区画・物理・配車・割当・ばらつきは cea08（params/cea08_field_inputs/setup.yaml）と同じ値。
 #   違うのは、仕立て（垣根の畝間 2.0 m・2.5 m の 2 つ）、台数が 1・2・4 台、混雑の掃引（passing: 機体 3 つ × 箱の種類 2 つ）。
 #   積載・1 箱の量・摘む速さ（箱/h）は、かたまり（passing.blocks）ごとに差し替える（run_cea15_traffic.block_setup）。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}
@@ -32,8 +32,8 @@ robot_speed_levels: [0.5]                      # m/s
 u_levels: [0.10]                               # 収穫速度の変動係数
 
 # 混雑の掃引。crates = 箱の種類、bodies = 機体、common = 機体・箱によらない値、blocks = 回すかたまり。
-#   機体の全幅・全長は、実在する運搬の機体の値（箱の寸法から出さない。ユーザー判断 2026-12-21）。借りるのは外形と
-#   積める数だけで、走る速さ・交換・降ろす時間・その場で回ることは、上の robot: の値のまま。出どころは計画書 §5.5。
+#   機体の全幅・全長は、実在する運搬の機体の値（箱の寸法から出さない。2026-12-21 の判断）。借りるのは外形と
+#   積める数だけで、走る速さ・交換・降ろす時間・その場で回ることは、上の robot: の値のまま。
 passing:
   crates:                                      # 箱の種類: 1 箱に入れる量 [kg] と外寸 [m]
     kg10: {capacity: 10.0, length: 0.450, width: 0.345, height: 0.240}   # 三甲 サンテナー B#29（10 kg の葡萄が収まる）
@@ -44,11 +44,11 @@ passing:
     w132: {width: 1.32, length: 2.023, turn: in_place, kappa: {kg10: 8, kg20: 8}}   # 輝翠 Adam（箱の数の記述は無い。幅の近い機体の平積み 8 個を借りた）
   common:
     person: {work_width: 0.6, yield_width: 0.25, yield_time: 5.0}   # m・m・s  摘む人の幅・寄った人の幅・よける 1 回の時間（仮定値）
-    side_margin: 0.3                           # m  畝の中心線から機体まで（ユーザー判断 2026-12-17）
+    side_margin: 0.3                           # m  畝の中心線から機体まで（2026-12-17 の判断）
     pass_gap: 0.5                              # m  すれ違う 2 台の間（同）
     person_gap: 0.5                            # m  人・地面の箱から機体まで（同）
     headland_width: 4.0                        # m  枕地の幅（仮定値）
-    depot_spots: 1                             # 拠点で同時に降ろせる台数（ユーザー判断 2026-12-17）
+    depot_spots: 1                             # 拠点で同時に降ろせる台数（2026-12-17 の判断）
     person_time_weight: 1.0                    # 人の 1 秒を、台の何秒と数えるか（道を空けてもらうかを決める時。仮定値）
   blocks:                                      # body: none は混雑なし（traffic を書かない＝満杯の見込みの直しのほかは土台と同じ動き）
     # 混雑なし（比べる相手）: 箱 2 × 積載 3 × 畝間 2 × 運び方 2 = 24 組

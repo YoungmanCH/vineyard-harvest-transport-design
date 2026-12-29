@@ -1,6 +1,6 @@
 """15-4（すれ違いと混雑）の、場面のテストの助け。実装の中身に寄らない。
 
-使うのは、土台の関数（runner・agents・engine・metrics・設定の読み方）と、混雑の差し込み口（r15/plumb/API.md の
+使うのは、土台の関数（runner・agents・engine・metrics・設定の読み方）と、混雑の差し込み口（
 begin_tick・drive・handed・stats）だけ。`w.traffic` の中身は読まない・書かない。
 約束（実装の側に求める事）:
 - 台の位置を書き換えるのは、枕地の上（y = 0 か y = H）だけ。通路の中の初めの位置は、空の通路へ、枕地の入口から

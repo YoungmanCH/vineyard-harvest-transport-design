@@ -1,6 +1,5 @@
 """積載容量 κ の掃引: κ ごとに robot.bin_capacity を上書きした物理で sim_rt を回し、試行の記録を返す。
 
-計画は CEA/experiments/projects/02-milkrun/plan.md §6（κ の軸）と 03-milkrun-sweep/plan.md §6（台数の軸）。
 sim は batch_rt.rep_rows（並列・CRN）に任せる。
 """
 from __future__ import annotations

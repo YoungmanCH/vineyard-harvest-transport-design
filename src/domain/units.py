@@ -56,7 +56,7 @@ def _make_unit(key: tuple[int, int], vines: tuple[Vine, ...]) -> HarvestUnit:
 
 
 def _split(unit: HarvestUnit, lane_pitch: float | None) -> list[HarvestUnit]:
-    """収穫単位を、人が越えられない点の所で分ける（cea21。計画 §2.1 (f2)）。
+    """収穫単位を、人が越えられない点の所で分ける（cea21）。
 
     同じ単位の房のうち、geometry.blocks_below（その房の下の側にある点の数）が同じ房どうしを 1 つの単位にする
     （点とちょうど同じ y の房は、下の単位）。房の順は元の単位のまま、単位の並びは下の側から。key は元のまま。

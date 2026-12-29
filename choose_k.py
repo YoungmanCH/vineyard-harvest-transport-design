@@ -1,8 +1,8 @@
-"""実験 6 で残す候補の数 K と、混雑の見込みの使い方を決める（計画書 22-final の 3.10「K の決め方」）。
+"""実験 3 で残す候補の数 K と、混雑の見込みの使い方を決める。
 
 候補を残す回 a（混雑なし）・残した中から選ぶ回 b（混雑あり）・損を測る回 c（混雑あり）を、別の回にする。同じ回で選んで測ると、たまたま安く出た
 設計が基準になり、残し方が完全でも損が出る。回 0〜2 の並べ替えの全部（screen_move は、混雑なしが回 0 だけなので 2 通り）の平均を、損とする。
-守れる設計が残ったかは、回 a = 0 で残し、混雑ありの回 1・2 の両方で見る（実験 6 の選定と同じ）。運転する運搬車は、いつも混雑ありの世界。
+守れる設計が残ったかは、回 a = 0 で残し、混雑ありの回 1・2 の両方で見る（実験 3 の選定と同じ）。運転する運搬車は、いつも混雑ありの世界。
 圃場は screen の 10 と、拠点を移す形の screen_move の 4。check で始まる表は使わない。
 
   python choose_k.py <結果のフォルダ> <書き出す json>
@@ -85,7 +85,7 @@ def inside(rows: list, line) -> np.ndarray:
 
 
 def money(kind: str, rows: list, mode: P.Mode) -> np.ndarray:
-    """順位と同じく、8 人以下は引いた速さで割り戻した時間を使う（計画 3.10「順位の付け方」）。"""
+    """順位と同じく、8 人以下は引いた速さで割り戻した時間を使う。"""
     return np.array([P.cost(kind, r, mode, P.fair_hours(r)) if r else (np.inf, 0.0) for r in rows])
 
 
@@ -98,7 +98,7 @@ def losses(kind: str, big: bool, names: list, rep: dict, shorts: dict) -> dict:
         for line in P.LINES:
             ok = {c: inside(rep[c], line) for c in rep}
             for a, b, c in permutations((0, 1, 2)):
-                keeps = ok[b] & ok[c]                                             # 線は、実験 6 と同じく、見る 2 回の両方で守る物だけ
+                keeps = ok[b] & ok[c]                                             # 線は、実験 3 と同じく、見る 2 回の両方で守る物だけ
                 if a not in kept or not (keeps & kept[a]).any():
                     continue
                 for q in P.points(kind, mode):

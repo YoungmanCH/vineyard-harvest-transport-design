@@ -1,7 +1,7 @@
 ---
 # ============================================================================
 # report.yaml — 指標(metrics)・図(figures) の**定義カタログ**（値の計算は metrics.Metrics が単一ソース）。
-# 出力 ON/OFF（output_formats）は「実験の振る舞い」なので **各 params/<exp>/config.yaml** へ移設済み（計画書 §7.E）。
+# 出力 ON/OFF（output_formats）は「実験の振る舞い」なので **各 params/<exp>/config.yaml** へ移設済み。
 # ※ 注意: コメントはエディタの YAML 自動整形（sort keys）で消えやすい。params/ では整形を切ること。
 #
 # metrics の各項目: key=指標名（metrics.py が計算）／source=別名参照（既定 key）／group=crate|picker|robot|total|design
@@ -272,7 +272,7 @@ metrics:
     precision: 0
     source: design.T_cycle
     unit: s
-# ※ 出力 ON/OFF（output_formats: figures_png/trace/tables 等）は **各 params/<exp>/config.yaml** へ移設（計画書 §7.E）。
+# ※ 出力 ON/OFF（output_formats: figures_png/trace/tables 等）は **各 params/<exp>/config.yaml** へ移設。
 #   report.yaml は指標(metrics)・図(figures) の定義カタログのみ。
 
 # ============================================================================

@@ -1,6 +1,6 @@
 """見張り（monitor.py）の単体テスト。世界は、土台の World を直に組む最小の物（sim は回さない）。
 
-回し方: cd R/base && PYTHONPATH=.:R/fc <python> -m pytest R/fc/test_monitor.py
+回し方（リポジトリの最上位で）: <python> -m pytest tests/test_cea15_monitor.py
 通路は番号 2。畝間 2.5 m: 中心 x = 5.0、面は 3.95（左）・6.05（右）。畝間 2.0 m: 中心 4.0、面 3.2・4.8。H = 40。
 機体（全幅・全長）と横の範囲（L ÷ 2 + 0.5）: w132 = (1.32, 2.023) → 1.5115、w060 = (0.60, 0.89) → 0.945、
 w038 = (0.38, 0.53) → 0.765。期待値は、docstring の手計算。

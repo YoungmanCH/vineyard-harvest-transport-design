@@ -1,4 +1,4 @@
-"""照らし 1・2 周目の決め（一覧 24〜27・51・52・55〜57。(h5)(h6)(h9) だれに頼むか・人が待つ秒）。値は文からの手計算（66。2026-12-23）。
+"""照らし 1・2 周目の決め（(h5)(h6)(h9) だれに頼むか・人が待つ秒）。値は文からの手計算。
 
 幅 0.38 m（横の範囲 band = 0.53 ÷ 2 + 0.5 = 0.765 m）・畝間 2.0 m（通路 2 の中心 x = 4.0・面 3.2 と 4.8）・台 0.5 m/s・
 人 0.79 m/s。向かい合う 2 人（通路に沿って 2 × band = 1.53 m 以内）の間は通れない。歩く先 = 残る人・箱から
@@ -80,7 +80,7 @@ def _asked(w: World, y_end: float = 40.0, y0: float = 5.0) -> dict[int, float] |
 def test_24_person_who_stays_still_blocks_with_the_next_person(
         ys: tuple[float, float, float], all_ok: dict[int, float], one_not: dict[int, float],
         why: str) -> None:
-    """一覧 24: 左・右・左の 3 人。右の人は、左の 2 人のどちらとも通れない組。
+    """左・右・左の 3 人。右の人は、左の 2 人のどちらとも通れない組。
     - みな頼める: 右の 1 人が空ければ足りる。歩く先は、左の奥の人から 1.58 m 先（11.2 → 12.78・12 → 13.58）。
     - 右の人が、ほかの台に頼まれて着いて待っている・ほかの台に止められていて頼めない: 右の人は残るので、左の 2 人の
       どちらにも頼む。歩く先は、どちらも右の人から 1.58 m 先（10 → 11.58・11 → 12.58）。"""
@@ -101,7 +101,7 @@ def test_24_person_who_stays_still_blocks_with_the_next_person(
     ids=["free", "vehicle_leaves", "vehicle_stands"])
 def test_25_asks_the_other_person_when_the_asked_one_cannot_walk(
         jammed: bool, leaving: bool, asked: dict[int, float]) -> None:
-    """一覧 25・(h5): 向かい合う 2 人が y = 10。人 1 にもう頼んである。人 1 が歩ける間と、止めた台が人 1 から離れている間
+    """(h5): 向かい合う 2 人が y = 10。人 1 にもう頼んである。人 1 が歩ける間と、止めた台が人 1 から離れている間
     （12.0 → 12.25）は、人 1 のまま。止めた台が動かない時は、頼めないと見て比べ直すので、人 2 に頼む。"""
     w = _world([(LEFT, 10.0), (RIGHT, 10.0)])
     tr = w.traffic
@@ -117,7 +117,7 @@ def test_25_asks_the_other_person_when_the_asked_one_cannot_walk(
     (False, None), (True, {2: 11.78})], ids=["opens", "stays_blocked"])
 def test_26_asks_the_one_left_when_walking_away_does_not_open_the_way(
         crate: bool, asked: dict[int, float] | None) -> None:
-    """一覧 26・(h9) ②: 左の人 1 が、台 1 のために 14.0 へ歩いている途中。右の人 2 が残る。どちらも今は y = 10。
+    """(h9) ②: 左の人 1 が、台 1 のために 14.0 へ歩いている途中。右の人 2 が残る。どちらも今は y = 10。
     - 箱が無い: 人 1 が歩き終えれば通れるので、人 2 には頼まずに待つ（頼む道は無い = None）。
     - 左の y = 10.2 に箱: 人 1 が歩き終えても、人 2 と箱の間は通れないので、人 2 に頼む（箱から 1.58 m 先 = 11.78）。"""
     w = _world([(LEFT, 10.0), (RIGHT, 10.0)])
@@ -130,7 +130,7 @@ def test_26_asks_the_one_left_when_walking_away_does_not_open_the_way(
 
 @pytest.mark.parametrize("left_s", [0.0, 20.0])
 def test_27_wait_leaves_out_a_stop_after_the_vehicle_has_passed(left_s: float) -> None:
-    """一覧 27・(h6): 道の終わり 11.0。組 1 = y 10 の 2 人、組 2 = y 11.7 の 2 人（交換の残り left_s）。組 1 の人の歩く先は
+    """(h6): 道の終わり 11.0。組 1 = y 10 の 2 人、組 2 = y 11.7 の 2 人（交換の残り left_s）。組 1 の人の歩く先は
     11.58 だと組 2 の人と並ぶので、11.7 + 1.58 = 13.28（道の終わりより先）。
     台が組 1 を通り過ぎるのは中心 10.765、組 2 のために止まるのは 11.7 − 0.765 = 10.935 で、後。だから、組 1 の人の
     「待つ」は、組 2 の遅れによらない: 着くまで 4.235 ÷ 0.5 = 8.47 s、その 1.0 s 前 = 7.47 s に歩き終え、
@@ -152,7 +152,7 @@ def test_27_wait_leaves_out_a_stop_after_the_vehicle_has_passed(left_s: float) -
     (False, math.inf), (True, 0.0)], ids=["opens", "stays_blocked"])
 def test_51_delay_leaves_out_the_group_that_opens_when_the_asked_person_moves(
         crate: bool, delay_s: float) -> None:
-    """一覧 51・(h9) ②: 26 と同じ場面で、道を比べる所（loss）の「頼む」の、台が遅れる秒。
+    """(h9) ②: 上の test_26_asks_the_one_left_when_walking_away_does_not_open_the_way と同じ場面で、道を比べる所（loss）の「頼む」の、台が遅れる秒。
     - 箱が有る: 人 2 がどけば、残るのは左の人 1 と左の箱だけ（同じ側）なので通れる。人 1 を待つ秒は入らない。人 2 は、台が
       着く（4.235 ÷ 0.5 = 8.47 s）より前に歩き終える（1.78 ÷ 0.79 = 2.25 s）ので、台の遅れは 0。人 1 と 2 と箱の組は、
       待つと 0 s より長くかかるので、台の失う秒が少ないのは「頼む」。
@@ -172,7 +172,7 @@ def test_51_delay_leaves_out_the_group_that_opens_when_the_asked_person_moves(
                          ids=["vehicle_leaves", "vehicle_stands"])
 def test_52_request_to_the_person_who_cannot_walk_ends_when_the_other_is_asked(
         leaving: bool, asked: dict[int, float]) -> None:
-    """一覧 52・(h5): 向かい合う 2 人が y = 7。人 1 に頼んである（7 + 1.58 = 8.58 へ）。人 2 に頼む時も来ている（着くまで
+    """(h5): 向かい合う 2 人が y = 7。人 1 に頼んである（7 + 1.58 = 8.58 へ）。人 2 に頼む時も来ている（着くまで
     (7 − 0.765 − 5) ÷ 0.5 = 2.47 s ≤ 歩く 1.58 ÷ 0.79 = 2.0 s + 1.0 s）。
     - 人 1 を止めた台が動かない: 人 1 への頼みは消え、人 2 だけに頼む。同じ tick に 2 人が頼まれている形にならない。
     - 止めた台が人 1 から離れて行く: 人 1 に頼み続け、人 2 には頼まない。"""
@@ -187,7 +187,7 @@ def test_52_request_to_the_person_who_cannot_walk_ends_when_the_other_is_asked(
 
 
 def test_52_wide_vehicle_drops_only_the_person_who_cannot_walk() -> None:
-    """一覧 52・幅 1.32 m（道にいる人みなに頼む）: 人 1 と 2 に頼んであり、人 1 だけが、動かない台 1 に止められた。
+    """幅 1.32 m（道にいる人みなに頼む）: 人 1 と 2 に頼んであり、人 1 だけが、動かない台 1 に止められた。
     消えるのは人 1 の頼みだけで、人 2 の頼みは残る（30 + 1.5115 + 0.05 = 31.5615 へ）。人 1 には頼み直さない。"""
     w = _world([(LEFT, 6.9), (RIGHT, 7.2)], W.W132)
     _booked_then_jammed(w, {1: 31.5615, 2: 31.5615}, False)
@@ -201,7 +201,7 @@ def test_52_wide_vehicle_drops_only_the_person_who_cannot_walk() -> None:
 
 @pytest.mark.parametrize("y0, by, to", [(5.0, 1, 14.0), (9.235, 0, 8.42)], ids=["other", "self"])
 def test_55_asks_the_one_left_when_the_walker_is_held(y0: float, by: int, to: float) -> None:
-    """一覧 55・(h9) ②「頼まずに待つ」は、歩いている間だけ。左の人 1 は、台 1 に頼まれたが、止まっている台のために進めない。
+    """(h9) ②「頼まずに待つ」は、歩いている間だけ。左の人 1 は、台 1 に頼まれたが、止まっている台のために進めない。
     人 1 は頼めない人として今の位置（y = 10）に残るので、右の人 2 に頼む（10 + 1.58 = 11.58）。
     - other: ほかの台に止められている。
     - self: 台 0 自身が止めている。奥から来る台 1 のために 10 − 1.58 = 8.42 へ歩く人 1 を、y = 9.235 の台 0（横の範囲の
@@ -216,7 +216,7 @@ def test_55_asks_the_one_left_when_the_walker_is_held(y0: float, by: int, to: fl
     ({}, {3: 11.98}), ({4: 11.98}, {4: 11.98})], ids=["new", "booked"])
 def test_56_keeps_the_asked_person_while_others_walk_away(
         booked: dict[int, float], asked: dict[int, float]) -> None:
-    """一覧 56・(h5) 頼んだら、選び直さない: 左の人 1・右の人 2（y = 10）が、台 1 のために 23・26 へ歩いている途中。左の人 3・
+    """(h5) 頼んだら、選び直さない: 左の人 1・右の人 2（y = 10）が、台 1 のために 23・26 へ歩いている途中。左の人 3・
     右の人 4（y = 10.4）が残り、1 と 2 が去っても通れない。歩く先は 10.4 + 1.58 = 11.98。
     - まだだれにも頼んでいない: 見込みも場所も同じなので、番号の若い人 3。
     - 人 4 に頼んである: 人 4 のまま。"""
@@ -232,7 +232,7 @@ def test_56_keeps_the_asked_person_while_others_walk_away(
 @pytest.mark.parametrize("chosen, asked", [(False, {1}), (True, {1, 2})], ids=["wait", "ask"])
 def test_57_vehicle_stopped_by_people_asks_a_new_one_only_when_asking_is_chosen(
         monkeypatch: pytest.MonkeyPatch, chosen: bool, asked: set[int]) -> None:
-    """一覧 57・(h5): 台 0 が、y = 10 の 2 人（もう頼んだ人 1 と、頼んでいない人 2）の手前 9.235 で止められた。頼む時が来た人として
+    """(h5): 台 0 が、y = 10 の 2 人（もう頼んだ人 1 と、頼んでいない人 2）の手前 9.235 で止められた。頼む時が来た人として
     人 2 が出ても、選んだ道が「待つ」なら、頼まない。「頼む」なら、頼む。（だれが出るか・どの道を選ぶかは、ここでは与える。）"""
     w = _world([(LEFT, 10.0), (RIGHT, 10.0)], y0=9.235)
     tr = w.traffic

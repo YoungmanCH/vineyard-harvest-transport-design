@@ -1,4 +1,4 @@
-"""設定アーキテクチャの番兵（計画書 §7.E/§7.G）。今回の事故クラスを構造的に固定する。
+"""設定アーキテクチャの番兵。今回の事故クラスを構造的に固定する。
 
 - YAML 重複キー = error（safe_load の last-wins 黙認＝trainings が黙って化けた事故の再発防止）。
 - behavior 回帰: exp003 のみ休憩 ON・各実験 config の output_formats（trace/tables 既定 OFF）。

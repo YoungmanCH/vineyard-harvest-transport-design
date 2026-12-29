@@ -11,7 +11,7 @@
 - 戦略分類 cyclic / partition / reactive: Chevaleyre 2004、Machado ら（patrolling survey）。
   本方式は cyclic。発想元は物流の milk-run（事前順序で複数地点を巡回し回収）。
 - 農業収穫物流で固定巡回を明示ベースラインにした実証研究は未特定＝「配車なしの下限」を本研究で
-  自前に測る意義（literature/topic-fixed-patrol-vineyard.md）。
+  自前に測る意義。
 """
 from __future__ import annotations
 

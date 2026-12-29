@@ -1,6 +1,6 @@
 """cea15 F14（15-5）: 配車の順の決まり（満杯になった順・近い順・待ちを見た順）を替えて、02 と 07 の条件を回す。
 
-計画は CEA/experiments/projects/15-sim-fixes/F14-dispatch-order.md。実行: uv run python run_cea15_order.py
+実行: uv run python run_cea15_order.py
 設定は、土台の params/cea02_milkrun・params/cea07_crate_buffer を読み、dispatch.full_order と rt.n_reps だけを
 替える（新しい設定ファイルは作らない）。書く物: results/cea15_order/<土台>/<決まり>/runs.csv と compare.csv。
 """

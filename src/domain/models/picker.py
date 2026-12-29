@@ -2,7 +2,7 @@
 
 5 方式共通の方式非依存モデル。実行中に変わる状態（位置・FSM・収穫進捗）は sim 層の
 `PickerRuntime`（sim/state.py）が持つ。完了などの判定は sim が駆動し、通知の仕組み（Web UI 発信か等）は
-配車システム層の関心で picker には含めない。設計の詳細は docs/picker_state_model.md。
+配車システム層の関心で picker には含めない。
 """
 from __future__ import annotations
 from dataclasses import dataclass

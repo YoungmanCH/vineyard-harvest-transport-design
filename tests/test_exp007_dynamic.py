@@ -1,4 +1,4 @@
-"""exp007: 動的・最寄りフリー畝の収穫（設計書 projects/exp007/01）の TDD。
+"""exp007: 動的・最寄りフリー畝の収穫の TDD。
 
 - units.build_units: overhead=畝／vsp=面 の単位分割（純関数・被覆）。
 - UnitBoard.claim_nearest: 最寄りの空き単位を1つ払い出す（取得後は返らない・空は None）。
@@ -126,7 +126,7 @@ def test_u_levels_rejects_negative():
     from src.config.schema import Exp007Setup
     base = dict(
         robot={"exchange_time": 10, "unload_time": 10, "initial_status": "waiting_at_depot"},
-        robot_speed_levels=[0.5],                              # 速度の単一ソース（設計 projects/exp007/04 §B）
+        robot_speed_levels=[0.5],                              # 速度の単一ソース
         picker={"harvest_rate": 3.5, "walk_speed_mean": 0.79, "walk_speed_cv": 0, "self_unload_time": 10},
         crate={"capacity": 20}, dispatch={"wait_aware_dwell_weight": 1.0},
         breaks={"enabled": False, "work_block": 1, "break_dur": 1}, methods=["fifo"], harvest_mode="adjacent",

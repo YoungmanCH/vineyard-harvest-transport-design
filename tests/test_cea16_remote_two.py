@@ -1,6 +1,6 @@
 """cea16-2（遠隔操作で 1 人が 2 台を受け持つ。同時に走らせるのは 1 台）の確かめ。
 
-計画は CEA/experiments/projects/16-2-remote-two-vehicles/plan.md。期待値は計画書 §9 の手計算。
+期待値は手計算。
 手組みの世界は線の上（x = 0。拠点は (0, 0)。台の速さ 1 m/s・手前で止まる距離 0・交換 0 s・拠点で降ろす 1 箱 10 s）。
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ EXP = "cea16_remote_two"
 # ===== 設定 =====
 
 def test_setup_gives_the_planned_trials():
-    """計画 §3.3: 1 人 1 台 48・1 人 2 台 32 × 2・刻みの一致 24 = 136。"""
+    """試行の数: 1 人 1 台 48・1 人 2 台 32 × 2・刻みの一致 24 = 136。"""
     t = run.n_trials(load_setup(EXP))
     assert t == {"solo": 48, "pair_sw0": 32, "pair_sw10": 32, "dt_check": 24}
     assert sum(t.values()) == 136
@@ -78,7 +78,7 @@ def test_odd_robots_or_three_per_operator_are_stopped_when_read(bad):
         RemoteCase(name="x", switch_time=0.0, kappa=[1], **bad)
 
 
-# ===== 組と、止める組み合わせ（計画 §2 の (a)・(d)） =====
+# ===== 組と、止める組み合わせ（要件 (a)・(d)） =====
 
 def _world(n_robots: int, per: int = 2, switch: float = 0.0, robots=None, pickers=()) -> tuple[World, SimpleNamespace]:
     ph = _base(speed=1.0)
@@ -147,7 +147,7 @@ def test_the_planned_form_passes_and_one_per_operator_is_never_checked():
     remote.check(w1, ph1, SelfTransport())                    # 1 人 1 台は何も見ない
 
 
-# ===== 手組みの足し算（計画 §9.1。2 人が満杯で待ち、台 0 が人 0、台 1 が人 1 へ向かう） =====
+# ===== 手組みの足し算（2 人が満杯で待ち、台 0 が人 0、台 1 が人 1 へ向かう） =====
 
 class _NoDispatch:
     """配車しない（台の行き先は、手で書いた物だけ）。"""
@@ -167,7 +167,7 @@ def _two_waiting(y0: float, y1: float, per: int, switch: float):
 
 
 def _run(w: World, ph, dt: float = 0.5):
-    """回して、毎 tick の見張り（計画 §2 の 10）の外れを bad に積む。"""
+    """回して、毎 tick の見張りの外れを bad に積む。"""
     c, erec = Clock(dt=dt), CrateEventRecorder()
     erec.capture(w, c.t)
     bad: list[tuple] = []
@@ -182,7 +182,7 @@ def _run(w: World, ph, dt: float = 0.5):
 
 
 class _Watch:
-    """毎 tick の見張り（計画 §2 の 10）。tick の終わりに読む。
+    """毎 tick の見張り。tick の終わりに読む。
 
       a. 同じ人の 2 台が、同じ tick に動かない。
       b. 人を持っていない台が、その tick に動いたなら、その tick のうちに人を放している（走り終えた台）。
@@ -258,7 +258,7 @@ def test_one_per_operator_runs_both_at_once(y0, makespan):
     assert m.util_less_op == m.util
 
 
-# ===== 人が空くまでの見込み（計画 §9.2） =====
+# ===== 人が空くまでの見込み =====
 
 def _holding():
     """台 1 が人を持って (0, 30) から拠点へ走っている。台 0 は (0, 20) で満載、拠点へ走りたいが待っている。"""
@@ -307,7 +307,7 @@ def test_one_per_operator_ready_in_is_busy_s():
     assert remote.ready_in(w, w.robots[0], ph) == 7.25
 
 
-# ===== 動かして確かめる（小さい圃場。History-gate。計画 §10.1） =====
+# ===== 動かして確かめる（小さい圃場。History-gate） =====
 
 def _real_run(per: int, switch: float, training: str, dt: float = 0.5, kappa: int = 1, robots: int = 2,
               seed: int = 0, watch: bool = True):
@@ -340,7 +340,7 @@ def test_small_field_has_no_impossible_move(training, switch, kappa, robots):
     assert bad == []
     assert m.op_wait_s > 0.0 and m.n_op_switch > 0
     assert m.n_operators == robots // 2
-    # 人を待つ秒の上限（計画 §8.4）: 相方の 1 回の走り（圃場の端から端の道 W + 2H を走る秒）＋ 切り替え 2 回 ＋ 2 tick
+    # 人を待つ秒の上限: 相方の 1 回の走り（圃場の端から端の道 W + 2H を走る秒）＋ 切り替え 2 回 ＋ 2 tick
     v = load_setup(EXP).base_speed
     assert longest <= (w.field.W + 2 * w.field.H) / v + 2 * switch + 2 * 0.5
 
@@ -355,7 +355,7 @@ def test_pair_delivers_the_same_crop_as_solo(training):
     assert solo.op_wait_s == 0.0 and solo.n_operators == 2 and pair.n_operators == 1
 
 
-# 刻みの一致（小さい圃場）。基準は 0.1%。外れた時は、緩めずに計画書を直してから扱いを決める（計画 §10.1）。
+# 刻みの一致（小さい圃場）。基準は 0.1%。外れた時は、緩めずに計画書を直してから扱いを決める。
 @pytest.mark.parametrize("per, switch, training", [(1, 0.0, "overhead"), (2, 0.0, "overhead"),
                                                    (2, 10.0, "overhead"), (2, 10.0, "vsp")])
 def test_dt05_matches_dt005(per, switch, training):

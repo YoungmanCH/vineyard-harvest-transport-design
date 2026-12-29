@@ -502,7 +502,7 @@ class Monitor:
         寄っても 0.5 m 取れない形で新しく入った。V3in: もう中にいて、台の側へ歩いた（過ぎたも）。
         向かう相手（TO_PICKUP・並ぶ台なし）は、次の房が台の向こう側でなければ、0.5 m を取らずに近づいてよい。
         ただし、機体の真横（中心 ± L ÷ 2 の中）に入ったら、摘む人の体が入らない機体（P ÷ 2 − w ÷ 2 < 摘む人の端
-        0.75）では破れ。次の房が台の向こう側の相手は、ほかの人と同じに見る（(p1)。起点の決め 2026-12-22）。"""
+        0.75）では破れ。次の房が台の向こう側の相手は、ほかの人と同じに見る（(p1)。決め 2026-12-22）。"""
         ru = self.rules
         for pid, p in enumerate(w.pickers):
             a, b = self._ppos[pid], pnow[pid]
@@ -526,14 +526,14 @@ class Monitor:
                 if fits(ru, ru.sizes[rid][0], left, right, extra):
                     continue
                 # 向かう相手は、tick の初めの控えで見る（位置も初めの rold。engine.step は、人の歩き → 配車 → 台の順
-                # なので、人が歩いた時の相手は、初めの相手。判断と采配の決め 2026-12-23）
+                # なので、人が歩いた時の相手は、初めの相手。決め 2026-12-23）
                 serves = self._rserv[rid] == pid and self._rphase[rid] is R.TO_PICKUP
                 if serves and not cars:
                     dest = p.seq[p.i].y if p.phase is P.MOVING and p.i < len(p.seq) else None
                     if p.phase is P.DEPOT_PUSH:   # cea15 F25-1: 拠点（手前の枕地）へ歩く・元の場所へ戻る
                         dest = w.depot_run.home[1] if w.depot_run.stage == "back" else 0.0
                     ref = a[1] if self._key(a) == k else b[1]
-                    # 向かう相手（起点の決め 2026-12-22）: 歩く先が台の向こう側でなければ、0.5 m を取らずに
+                    # 向かう相手（決め 2026-12-22）: 歩く先が台の向こう側でなければ、0.5 m を取らずに
                     # 近づいてよい。機体の真横（中心 ± L ÷ 2）へは、摘む人の体が入る時（P ÷ 2 − w ÷ 2 ≥ 摘む人の
                     # 端）だけ。入らない機体では、機体の端の手前まで
                     wd, half = ru.sizes[rid][0], ru.sizes[rid][1] / 2

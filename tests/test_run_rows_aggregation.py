@@ -1,4 +1,4 @@
-"""src/experiment/batch_rt.py の反復集計（aggregate_reps / aggregate_rep_rows / summary_cols / rep_cols）の TDD。設計 projects/exp006/03。
+"""src/experiment/batch_rt.py の反復集計（aggregate_reps / aggregate_rep_rows / summary_cols / rep_cols）の TDD。
 
 sim を回さず合成 rep dict で検算。exp005 非破壊（既定＝従来と同一列・n_reps=1 で byte 一致）を固定する。
 """

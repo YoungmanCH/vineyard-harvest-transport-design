@@ -22,7 +22,7 @@ class _Strict(BaseModel):
 class OutputFormats(_Strict):
     """どの成果物を出力するかの ON/OFF（実験の振る舞い＝各 params/<exp>/setup.yaml が持つ）。
 
-    旧: 共有 report.yaml にあり再生成のたびグローバル反転＝事故源だった（計画書 §7.E）。実験別に分離。
+    旧: 共有 report.yaml にあり再生成のたびグローバル反転＝事故源だった。実験別に分離。
     """
     raw_csv: bool = True          # 箱別・ロボ別の生 CSV（crates.csv / robots.csv）
     summary_csv: bool = True      # 全指標の要約 CSV（summary.csv）
@@ -85,7 +85,7 @@ class PickerOverride(_Strict):
 
 
 class HelpParams(_Strict):
-    """終盤の手伝い（cea12。計画 CEA/experiments/projects/12-help-harvest/plan.md）。既定は手伝いなし＝従来と同じ。
+    """終盤の手伝い（cea12）。既定は手伝いなし＝従来と同じ。
 
     自分の単位（棚は畝・垣根は面）を摘み終え、誰も取っていない単位も無い人が、1 人で摘み切る時間がいちばん長い人の
     残りを、残りの末尾から相手の方へ摘む。2 人が同時に終わる所で列を分ける（sim_rt.helping）。
@@ -98,7 +98,7 @@ class HelpParams(_Strict):
 
 
 class HandcartParams(_Strict):
-    """手押し運搬車（cea18。計画 CEA/experiments/projects/18-handcart/plan.md）。既定は使わない＝従来と同じ。
+    """手押し運搬車（cea18）。既定は使わない＝従来と同じ。
 
     作業者を team_size 人の組に分け、組ごとに運搬車を 1 台持たせる。摘んだ房は、運搬車に載せた crates 個の箱へ直接
     入れ、全部満杯になったら、組の先頭の人が拠点まで押して行く（sim_rt.handcart）。配車は handcart と一緒に使う。
@@ -256,7 +256,7 @@ class DispatchParams(_Strict):
     #   ロボットの今の場所からその場所までの走る時間で出す。出たロボットは、満杯で待つ人に回す時のほかは付け替えない）
     early: Literal["legacy", "path"] = "legacy"
     # cea15 F19（15-9）: 次の箱が最後の端数の箱なら、その箱に間に合うように 2 台めを先に出すか（既定 false。
-    #   書かなければ今までと同じ）。early: path と一緒に使う。計画 CEA/experiments/projects/15-sim-fixes/F19-second-robot.md
+    #   書かなければ今までと同じ）。early: path と一緒に使う。
     second_robot: bool = False
 
     @model_validator(mode="after")
@@ -276,7 +276,7 @@ class BreaksParams(_Strict):
     break_dur: float = PField(ge=0)          # s 休止（昼休み）の長さ
 
 
-# ---- 混雑（15-4。計画 15-sim-fixes/F9-passing-congestion.md §2.1・§5.1）: 1 試行の世界が持つ traffic: ----
+# ---- 混雑（15-4）: 1 試行の世界が持つ traffic: ----
 class VehicleBody(_Strict):
     """機体の外形（(w6)。実在する運搬の機体の資料の値を書く）。"""
     width: float = PField(gt=0)                    # m  全幅 w
@@ -336,7 +336,7 @@ class TrafficParams(TrafficCommon):
 
 
 class HaulParams(_Strict):
-    """14（乗り物で運ぶ・計画 CEA/experiments/projects/14-cart-transport/plan.md）の 1 試行の値。書かなければ 14 の動きは無い。"""
+    """14（乗り物で運ぶ）の 1 試行の値。書かなければ 14 の動きは無い。"""
     part: Literal["A", "B", "C"]                   # A 運搬車を置き場で待たせる・B 乗り物を摘む人の後ろへ・C ゴンドラ
     reposition_m: float = PField(gt=0)             # m  止める位置・置き場を移すきっかけ（§2.4・§2.5）
     cross_time: float = PField(ge=0)               # s  垣根 1 枚越しに渡す時間（§2.7）
@@ -593,7 +593,7 @@ class Exp004Setup(ExperimentSpec, Exp004Config):
     pass
 
 
-# ---- 速度掃引水準（robot_speed_levels）＝exp005/006/007 の共通部（設計 projects/exp007/04 §B）----
+# ---- 速度掃引水準（robot_speed_levels）＝exp005/006/007 の共通部 ----
 SpeedMps = Annotated[float, PField(gt=0)]           # 速度 [m/s]。要素単位の gt=0 を宣言的に
 
 
@@ -659,21 +659,21 @@ class Exp005Config(SpeedLevelsConfig):
     output_formats: OutputFormats = PField(default_factory=OutputFormats)
     rt: RtParams = PField(default_factory=RtParams)    # sim_rt の tick 設定（Phase 2 で dt 再検討）
     # 速度掃引（H14・設計書 exp005/03）は SpeedLevelsConfig.robot_speed_levels（必須・先頭=基準速度）。
-    # 旧 robot_speed_sweep は廃止（設計 projects/exp007/04 §A/§B）。
+    # 旧 robot_speed_sweep は廃止。
 
 
 class Exp005Setup(ExperimentSpec, Exp005Config):
     pass
 
 
-# exp006（u>0 ばらつき・固定休憩[バックログ型]・設計書 projects/exp006/01・02）: sim_rt 実行形は exp005 と同一だが
+# exp006（u>0 ばらつき・固定休憩[バックログ型]）: sim_rt 実行形は exp005 と同一だが
 # per-exp 自己完結の方針で専用 Config を持つ。主軸は u 掃引（作業速度 CV）＝各 u で 1 完全ツリー results/exp006/u_<u>/。
 # 固定休憩は共有 breaks（作業者だけ止まりロボは動く＝バックログ型）を setup.yaml で ON/OFF する。
 HarvestMode = Literal["zone", "adjacent"]   # 収穫時の作業割当方式の唯一の宣言（zone=均等分割ゾーン / adjacent=最寄り空き単位）
 
 
 class ULevelsConfig(_Strict):
-    """u（作業速度 CV）掃引軸の共通部品（設計 projects/exp008/06。exp006/007/008 で三重複していた宣言＋validator を単一ソース化）。
+    """u（作業速度 CV）掃引軸の共通部品（exp006/007/008 で三重複していた宣言＋validator を単一ソース化）。
 
     各 u で rt.u を上書きし 1 完全ツリー results/<exp>/…/u_<u>/ を作る（掃引軸は config が単一ソース・
     robot_speed_levels と同流儀）。既定=[0.0]（掃引なし＝決定論）。u=0 は run 側で n_reps=1 に落ちる（u_setup）。
@@ -688,7 +688,7 @@ class ULevelsConfig(_Strict):
 
 
 class HarvestModesConfig(_Strict):
-    """収穫割当モードの掃引軸の共通部品（実験非依存・設計 projects/exp008/06）。
+    """収穫割当モードの掃引軸の共通部品（実験非依存）。
 
     **宣言は yaml が単一ソース**＝コード側に実験別の既定値を置かない。yaml は次のどちらかを必ず宣言する：
     - `harvest_modes: [adjacent, zone]`（推奨・trainings と同じ流儀＝複数宣言されたら run が全モードを回す。
@@ -728,7 +728,7 @@ class Exp006Setup(ExperimentSpec, Exp006Config):
     pass
 
 
-# exp007（動的・最寄りフリー畝の収穫・設計書 projects/exp007/01）: sim_rt 実行形は exp006 と同一だが per-exp 自己完結の
+# exp007（動的・最寄りフリー畝の収穫）: sim_rt 実行形は exp006 と同一だが per-exp 自己完結の
 # 方針で専用 Config を持つ。掃引軸（u・速度・収穫モード）は共通部品（mixin）が単一ソース。
 # exp007 の yaml は harvest_mode: adjacent を宣言（主題は adjacent 単独＝zone 基準は exp006 が担う）。
 class Exp007Config(SpeedLevelsConfig, ULevelsConfig, HarvestModesConfig):
@@ -741,7 +741,7 @@ class Exp007Setup(ExperimentSpec, Exp007Config):
     pass
 
 
-# exp008（優先分離・配備可能 gate・設計書 projects/exp008/01・06）: sim_rt 実行形は exp007 と同一だが per-exp 自己完結の
+# exp008（優先分離・配備可能 gate）: sim_rt 実行形は exp007 と同一だが per-exp 自己完結の
 # 方針で専用 Config を持つ（掃引軸 speed×u×harvest_modes は共通 mixin・params は exp007 の完全コピー＋methods 追記）。
 # exp008 の yaml は harvest_modes: [adjacent, zone] を宣言＝run が両モードを回す（trainings と同じ流儀・設計書06）。
 # Phase 2（設計書02）の degrade: 節は exp007 に触れずこの Config に生やす＝Exp007Config を継承せず並置する理由。
@@ -768,7 +768,7 @@ class QueueingParams(_Strict):
 
 
 class EconParams(_Strict):
-    """台数の経済性評価（projects/exp008/04）。値の単一ソース＝params/exp008/setup.yaml の econ:。
+    """台数の経済性評価。値の単一ソース＝params/exp008/setup.yaml の econ:。
 
     掃引の幾何・軸は queueing.conditions を共有する（二重定義しない）。econ 未宣言＝経済評価を回さない。
     """
@@ -878,7 +878,7 @@ class KappaReportSpec(_Strict):
     viz_modes: list[str] = PField(default_factory=list)
 
 
-# cea13（作業者の条件・CEA/experiments/projects/13-worker-inputs/plan.md）: 収穫速度と歩く速さを水準ごとに差し替えて、
+# cea13（作業者の条件）: 収穫速度と歩く速さを水準ごとに差し替えて、
 # cea03・cea07 と同じ掃引（kappa_sweep.run_sweep）を回す。水準と、本体に足す小さな掃引は worker: が単一ソース。
 class WorkerLevel(_Strict):
     """作業者の条件の 1 水準。書かない値は picker: の値（基準）のまま。"""
@@ -944,7 +944,7 @@ class WorkerReportSpec(_Strict):
     columns: WorkerColumns
 
 
-# cea12（終盤の手伝い・畝間。CEA/experiments/projects/12-help-harvest/plan.md）: 手伝いなし・ありを水準にして、
+# cea12（終盤の手伝い・畝間）: 手伝いなし・ありを水準にして、
 # 水準ごとに仕立て（畝間の水準）の並びを差し替え、cea03・cea07 と同じ掃引（kappa_sweep.run_sweep）を回す。
 class HelpLevel(_Strict):
     """手伝いの 1 水準。"""
@@ -992,7 +992,7 @@ class HelpReportSpec(_Strict):
     columns: HelpColumns
 
 
-# cea18（手押し運搬車・CEA/experiments/projects/18-handcart/plan.md）: 運搬車の積み方 × 組の人数 × 押す速さの個人差を
+# cea18（手押し運搬車）: 運搬車の積み方 × 組の人数 × 押す速さの個人差を
 # 水準にして、cea03・cea07 と同じ掃引（kappa_sweep.run_sweep）を回す。比べる相手（自分で運ぶ・ロボット）も、同じ人数で回す。
 class HandcartLoad(_Strict):
     """運搬車の積み方の 1 水準（箱の大きさと、載せる数）。"""
@@ -1063,7 +1063,7 @@ class HandcartReportSpec(_Strict):
     columns: HandcartColumns
 
 
-# cea16（機体の条件・CEA/experiments/projects/16-vehicle-handling/plan.md）: 箱を扱う時間と走る速さを水準ごとに
+# cea16（機体の条件）: 箱を扱う時間と走る速さを水準ごとに
 # 差し替えて、cea03・cea07 と同じ掃引（kappa_sweep.run_sweep）を回す。水準と、本体に足す小さな掃引は vehicle: が単一ソース。
 class VehicleLevel(_Strict):
     """機体の条件の 1 水準。運び方は 1 つ。書かない値は robot:・base_speed の値のまま。
@@ -1134,7 +1134,7 @@ class VehicleReportSpec(_Strict):
     columns: VehicleColumns
 
 
-# cea20（棚の下の高さと段積み・CEA/experiments/projects/20-stack-height/plan.md）: 積載を、機体・箱・房の下の空き・
+# cea20（棚の下の高さと段積み）: 積載を、機体・箱・房の下の空き・
 # 人が積む高さ・現場で積む段の上限から決めて（domain.stacking）、箱の種類ごとに cea03 と同じ掃引を回す。シミュレーターは変えない。
 class StackCrate(_Strict):
     """箱の種類（cea20）。"""
@@ -1216,7 +1216,7 @@ class StackReportSpec(_Strict):
     columns: StackColumns
 
 
-# cea15 F18（15-10: 2 箱まとめて運ぶ・CEA/experiments/projects/15-sim-fixes/F18-two-crate-carry.md）。
+# cea15 F18（15-10: 2 箱まとめて運ぶ）。
 class TwoCrateCase(_Strict):
     """掃引 1 つ。箱の種類・自分で運ぶ時に 1 回に持つ箱の数・運び方・仕立て・台数・積載。"""
     name: str
@@ -1261,7 +1261,7 @@ class CarryReportSpec(_Strict):
     columns: CarryColumns
 
 
-# cea16-2（遠隔操作・1 人 2 台・CEA/experiments/projects/16-2-remote-two-vehicles/plan.md）。
+# cea16-2（遠隔操作・1 人 2 台）。
 class RemoteCase(_Strict):
     """掃引 1 つ。1 人が受け持つ台の数・切り替えの秒・台数・積載。"""
     name: str
@@ -1341,7 +1341,7 @@ class RemoteReportSpec(_Strict):
     columns: RemoteColumns
 
 
-# cea01（作業者数の最適化・CEA/experiments/projects/01-crew-size/plan.md）: 台数 R を固定して作業者数 N を掃引する。
+# cea01（作業者数の最適化）: 台数 R を固定して作業者数 N を掃引する。
 # sim_rt の実行形は exp008 と同じ（速度 × u × 割当の掃引軸は共通 mixin）。N × R の格子は crew: が単一ソース。
 class CrewSweepParams(_Strict):
     """作業者数の掃引と費用比。値は params/cea01_crew_size/setup_<部分>.yaml の crew: が単一ソース。"""
@@ -1430,7 +1430,7 @@ class CrewReportSpec(_Strict):
     viz_cells: list[CrewVizCell] = PField(default_factory=list)
 
 
-# cea15_traffic（すれ違いと混雑・CEA/experiments/projects/15-sim-fixes/F9-passing-congestion.md §2.9）:
+# cea15_traffic（すれ違いと混雑）:
 # 機体 × 箱の種類の組を、かたまり（passing.blocks）で書く。回すスクリプトが、かたまりごとに traffic: を組む。
 NO_BODY = "none"                                   # かたまりの body がこの名前なら、混雑なし（traffic を持たせない）
 
@@ -1479,7 +1479,7 @@ class Cea15TrafficSetup(Cea02Setup):
 
     @model_validator(mode="after")
     def _check_passing(self) -> "Cea15TrafficSetup":
-        """読む時に止める物（計画書 (e1)・(w1)）。番号は、計画書 §6.2 の「止める設定」の表の 1〜14。"""
+        """読む時に止める物（要件 (e1)(w1)）。番号は 1〜14。"""
         ps = self.passing
         if self.traffic is not None:                                              # 1
             raise ValueError("cea15_traffic は traffic: を直に書かない（passing: から組む）")
@@ -1544,7 +1544,7 @@ class TrafficReportSpec(_Strict):
     columns: TrafficColumns
 
 
-# cea14_cart_transport（乗り物で運ぶ・CEA/experiments/projects/14-cart-transport/plan.md §6.5）:
+# cea14_cart_transport（乗り物で運ぶ）:
 # 部分（A・B・C）の基準と、基準から変える値だけを書いた水準の行（cart.levels）で組む。回すスクリプトが、行ごとに
 # traffic:・haul:・積載・時間を組む。自分で運ぶだけの行（part: self）は、混雑も 14 も書かない世界。
 SELF_PART = "self"
@@ -1598,7 +1598,7 @@ class Cea14CartSetup(Cea02Setup):
 
     @model_validator(mode="after")
     def _check_cart(self) -> "Cea14CartSetup":
-        """読む時に止める物（計画書 §2.12・§6.5）。"""
+        """読む時に止める物。"""
         c = self.cart
         if self.traffic is not None or self.haul is not None:
             raise ValueError("cea14_cart_transport は traffic:・haul: を直に書かない（cart: から組む）")

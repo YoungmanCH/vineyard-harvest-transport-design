@@ -1,6 +1,6 @@
 ---
 # cea01 B — 作業者数の最適化（全方式・最終フェーズ）。A の所見が出た後に回す。差分は methods と crew.gated_methods のみ。
-#   物理・掃引・出力は setup_A.yaml と同一（テストで固定）。計画 CEA/experiments/projects/01-crew-size/plan.md §6.5。
+#   物理・掃引・出力は setup_A.yaml と同一（テストで固定）。
 
 # 基準の圃場（会議版の M3）。crew.field がこの名前を参照し、幅と長さだけを使う。
 conditions:

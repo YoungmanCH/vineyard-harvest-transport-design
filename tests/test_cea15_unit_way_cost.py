@@ -83,7 +83,7 @@ def test_aisle_with_other_vehicles(monkeypatch: pytest.MonkeyPatch) -> None:
     mp = monkeypatch
     assert _is(_choose(mp, 5.1, 2.0, 13.1, other=30.0), WAIT, 30.0)
     assert _is(_choose(mp, 60.0, 2.0, 13.1, other=30.0), ASK, 43.1)
-    # 読み直し（bb）: 人を待つ 20 s・頼む 2.0 + 13.1・ほかの台 30 s → 待つ max(20, 30) = 30 s < 頼む 30 + 13.1
+    # 読み直し: 人を待つ 20 s・頼む 2.0 + 13.1・ほかの台 30 s → 待つ max(20, 30) = 30 s < 頼む 30 + 13.1
     assert _is(_choose(mp, 20.0, 2.0, 13.1, other=30.0), WAIT, 30.0)
     assert _is(_choose(mp, 0.0, 0.0, 0.0, other=30.0, blocked=False), WAIT, 30.0)
 

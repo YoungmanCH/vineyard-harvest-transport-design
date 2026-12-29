@@ -1,6 +1,5 @@
 """cea15 F21: 混雑の世界（15-4）・2 台め（F19・F20）と、通れない所（21）を一緒に使う確かめ。35 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F21-blocks-in-traffic.md（§3.3・§5）。
 実行（同時に回すのは WORKERS 本まで。Mac が混む時は 1）:
   python run_cea21_f21.py same15 <15-4 の runs.csv>   一致: 15-4 の History-gate 16・置き運用 5（点なし。second_robot は書かない）
   python run_cea21_f21.py same21 <21 の結果のフォルダ> 一致: 21（混雑なし）5。フォルダは cea21_impassable と cea21_shut の親

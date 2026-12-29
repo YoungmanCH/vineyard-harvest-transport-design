@@ -1,6 +1,5 @@
 """cea15 F26-1: 手押し運搬車（18）を、混雑の世界で使う確かめ。小さい圃場 117 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F26-1-handcart-in-traffic.md（§3）。
 実行（同時に回す本数は、環境変数 F26_WORKERS。既定は 3）:
   python run_cea26_f261.py pair    混雑ありとなしの組 80（畝間 2.0・2.5 m × 箱 2 × 人数 5 × 種 2 × 混雑 2）
   python run_cea26_f261.py other   すれ違える垣根・棚・2〜3 人組 24
@@ -36,8 +35,8 @@ from tests.monitor15 import Monitor, rules_from
 OUT = Path(__file__).resolve().parent / "results" / "cea26_f261"
 WORKERS = int(os.environ.get("F26_WORKERS", "3"))
 WIDTH, HEIGHT = 30.0, 40.0                             # 小さい圃場（F24・F27 と同じ）
-CART_W = 0.75                                          # m  手押し運搬車の全幅（計画 §2）
-CRATES = {"kg10": 5, "kg20": 4}                        # 1 台の箱の数（最終実験と同じ）
+CART_W = 0.75                                          # m  手押し運搬車の全幅
+CRATES = {"kg10": 5, "kg20": 4}                        # 1 台の箱の数（論文の実験と同じ）
 SWAP_S = 10.0                                          # s  1 箱の積み替え（18）
 TRAINING = {"vsp20": ("cea15_traffic", "vsp_r20"), "vsp25": ("cea15_traffic", "vsp_r25"),
             "vsp30": ("cea12_help_harvest", "vsp_r30"), "open": ("cea15_two_crates", "overhead")}

@@ -3,7 +3,6 @@
 DES 経路（results.py の _write_meta）とは別物。rt のツリー（speed_<v>/u_<u>/）単位に
 「どの条件・方式・速度・u/seed で回したか」を 1 ファイルで残す＝結果の来歴。
 exp007 Phase 2 の「on-disk 結果と現 setup の突き合わせ」（設計 03 §D の将来課題）の足場。
-設計 projects/exp007/04 §D。
 """
 from __future__ import annotations
 

@@ -1,8 +1,8 @@
 ---
-# cea07 — 置き運用（満杯の箱を畝に置き、予備の空箱で収穫を続ける）。計画 CEA/experiments/projects/07-crate-buffer/plan.md。
+# cea07 — 置き運用（満杯の箱を畝に置き、予備の空箱で収穫を続ける）。
 #   区画・台数・積載・仕立て・物理・割当・ばらつき・反復は cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値。
 #   違うのは、方式が置き運用（ground_oldest）の 1 つであることと、箱を置く時間・畝の箱を積む時間を足すこと。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

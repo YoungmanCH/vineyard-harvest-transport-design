@@ -58,8 +58,8 @@ def test_cost_by_hand():
         assert g["cost"]["yen"] == pytest.approx(1000 * (people * g["hours"] + boxes * 10 / 3600) + fee * machines * g["hours"])
 
 
-def test_allowed_fee_makes_costs_equal():
-    """許容利用料金を料金に入れ、必要台数にすると、相手と同じ費用になる。"""
+def test_break_even_fee_makes_costs_equal():
+    """損益分岐料金を料金に入れ、必要台数にすると、相手と同じ費用になる。"""
     for way in ("mech", "hand", "follow_f2", "remote"):
         s = _s(way=way)
         g = calc.evaluate(s)

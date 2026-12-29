@@ -1,9 +1,9 @@
-"""use_wait_est・early を、置いた世界で直に呼ぶ確かめ（書き手 daily-command-list-71）。
+"""use_wait_est・early を、置いた世界で直に呼ぶ確かめ。
 
 期待値は手計算。世界は tests/_world15.py の 60 × 40 m の垣根（畝間 2.5 m。通路 2 は中心 x = 5.0・
 面 3.95 と 6.05）。機体 w132（幅 1.32・全長 2.023。横の範囲 1.5115）。摘む速さ 70 kg/h（0.35 kg = 18 s、
 0.7 kg = 36 s、0.1 kg = 5.142857 s）。人 0.79 m/s、台 0.5 m/s、交換 10 s、重み 1.0。
-回し方: cd R/implB/work2 && PYTHONPATH=. <python> -m pytest -q -p no:cacheprovider tests/test_use_71.py
+回し方: <python> -m pytest -q -p no:cacheprovider tests/test_use_71.py
 """
 from __future__ import annotations
 
@@ -151,7 +151,7 @@ def test_early_vehicle_ahead_goes_beyond_the_spot_to_the_far_headland():
       見込みは 3 つとも同じ → (h5) の順（待つ → 回る → 道を空けてもらう）で ①。
     - 台は 0.25 m/tick で、1.78 m = 8 tick 目に (4, 40) に着き、その後は、入口の枕地で満杯を待つ（動かない）。
       出ると決めた覚えは無い（① は、出る候補でない）。
-    - 相手は、台が離れる間に次の房 38.0 へ歩き、4 tick 目には摘んでいる。手計算（(p1)。4e 2026-12-23）: 機体の
+    - 相手は、台が離れる間に次の房 38.0 へ歩き、4 tick 目には摘んでいる。手計算（(p1)）: 機体の
       真横は 中心 ± 0.445。幅 0.60 m・畝間 2.0 m は、相手も真横へ入れない（1.0 − 0.30 = 0.70 < 0.75）。人が先に
       動く。1 tick 目（台 38.22。真横 37.775〜38.665）は、房 38.0 が真横の中 → 人は、端 37.775 の手前まで。
       台が 38.47 へ進むと、真横は 38.025 から → 2 tick 目から、房へ歩ける。1 tick 目に端まで詰めれば 2 tick 目、
@@ -258,7 +258,7 @@ def test_k_early_vehicle_inside_counts_the_wait_for_another_vehicle():
 
 
 def _m4_scene(yr: float, ys: list[float], fill: float, r: int = 1):
-    """m4 の場面（READ71 の 2e の置き方から）: w132・通路 2（中心 4.0）・畝の長さ 40 m。台 0 は (4, yr) で、相手
+    """m4 の場面: w132・通路 2（中心 4.0）・畝の長さ 40 m。台 0 は (4, yr) で、相手
     （人 0、面 3.2）の満杯（fill s 後）を待つ。ほかの人は終わり。"""
     from src.sim_rt.state import P, R
     w = W.lane_world(W.phys_fix(1, W.W132), "vsp_r20", r=r) if r > 1 else W.lane_world(W.phys_fix(1, W.W132), "vsp_r20")
@@ -273,7 +273,7 @@ def _m4_scene(yr: float, ys: list[float], fill: float, r: int = 1):
 
 
 def test_m4_1_keeps_waiting_compares_both_headlands() -> None:
-    """READ71 の 1・5（(h10)「出る枕地は (h5) と同じ見込みで比べる」）。台 17、相手 12 → 12.5（手前）、満杯まで 600 s。
+    """(h10)「出る枕地は (h5) と同じ見込みで比べる」。台 17、相手 12 → 12.5（手前）、満杯まで 600 s。
     人 1 (4.8, 15.4) は奥へ歩こうとして、台に止められている（台から 1.6 m ≤ 横の範囲 1.5115 + 1 歩）。
     比べは (h5) と同じ見込み（max(満杯まで, …) + 人 × 重み + (h7) の戻る時間。w132 なので戻る時間が付く）:
     - 奥へ出る道は空: max(600, (23 + 27.5) ÷ 0.5 = 101) = 600 + 戻る 135 s（entry_return_s）→ 735 s。
@@ -296,7 +296,7 @@ def test_m4_1_keeps_waiting_compares_both_headlands() -> None:
 
 @pytest.mark.parametrize("phase", ["SELF_TO_DEPOT", "SELF_RETURN"])
 def test_m4_2_keeps_waiting_counts_a_person_carrying_a_crate(phase: str) -> None:
-    """READ71 の 2（「台の横の範囲のために歩けずにいる、相手でない人」に、自分で箱を運ぶ人も入る）。台 18、相手 22 →
+    """「台の横の範囲のために歩けずにいる、相手でない人」に、自分で箱を運ぶ人も入る。台 18、相手 22 →
     22.5（奥）、満杯まで 600 s。人 1 (4.8, 19.6)（台の奥の側）は自分で運ぶ途中で、台に止められている（台から 1.6 m）。手前へ出る道
     は空: (18 + 22.5) ÷ 0.5 = 81 s < 600 → 手前 (0) へ。直す前は MOVING でない人を数えず None。"""
     from src.sim_rt.state import P
@@ -310,7 +310,7 @@ def test_m4_2_keeps_waiting_counts_a_person_carrying_a_crate(phase: str) -> None
 
 
 def test_m4_3_keeps_waiting_counts_a_vehicle_crossing_through_the_aisle() -> None:
-    """READ71 の 3（「入口で待つ台…行き先がほかの通路なら、通り抜ける時間」）。台 0 は 18、相手 22 → 22.5、満杯まで
+    """「入口で待つ台…行き先がほかの通路なら、通り抜ける時間」。台 0 は 18、相手 22 → 22.5、満杯まで
     600 s。台 1 は通路 2 の入口 (4, 0) で待つ（tr.waits）。行き先は、ほかの通路の人 1 (7.2, 38)。
     待たせる台の見込み = 通り抜ける 40 ÷ 0.5 = 80 s。手前へ出て戻る = (18 + 22.5) ÷ 0.5 = 81 s。600 > 81 + 80 → 手前へ。
     直す前は、行き先がこの通路の台だけを数え None。"""
@@ -400,7 +400,7 @@ def _n3_two_ticks(monkeypatch, weight: float):
 
 def test_n3_vehicle_going_out_to_wait_does_not_ask_on_the_next_tick(monkeypatch) -> None:
     """(h10)「出ると決めたら、枕地へ出るまで選び直さない」。ほかを待たせるので出ると決めた台の通り方は、頼む前なら毎 tick、
-    「満杯までに間に合う」通り方だけを、出る枕地を選ぶ時と同じ見込み（early_way_cost + (h7) の戻る時間）で比べる（一覧 65・82）。
+    「満杯までに間に合う」通り方だけを、出る枕地を選ぶ時と同じ見込み（early_way_cost + (h7) の戻る時間）で比べる。
     ここでは「待つ」も満杯までに間に合い、見込みも小さい場面で、決めた「待つ」が、訳なく次の tick に「頼む」へ替わらない事を見る。
     場面: w132・畝間 2.0（通路 2 の中心 4.0）・畝の長さ 40 m。台 0 は (4, 17) で、相手（人 0。面 3.2 の 30.0 → 30.5、
     満杯まで 600 s）を待つ。人 1 は (3.2, 8.0) で、残り 30 s の房を摘み、その後の房は無い（手前 0 へ出る道の上）。
@@ -444,7 +444,7 @@ def test_n3_vehicle_going_out_to_wait_does_not_ask_on_the_next_tick(monkeypatch)
 
 def test_n3_going_out_switches_to_ask_when_asking_is_smaller(monkeypatch) -> None:
     """同じ場面で重み 1.0: 頼む = 600 + 43.213 + 25 = 668.213 s < 待つ（6077 s 以上）→ 頼む前なので、次の tick に
-    「頼む」へ替わる（一覧 65 の「頼む前なら毎 tick 比べる」）。期待: 決めた tick は ask = False、次の tick は
+    「頼む」へ替わる（「頼む前なら毎 tick 比べる」）。期待: 決めた tick は ask = False、次の tick は
     ask = must_ask = True、覚えの通り方は "ask"（まだ頼んでいない）。"""
     tr, j1, j2 = _n3_two_ticks(monkeypatch, 1.0)
     assert j1.D == j2.D == pytest.approx((4.0, 0.0))
@@ -454,7 +454,7 @@ def test_n3_going_out_switches_to_ask_when_asking_is_smaller(monkeypatch) -> Non
 
 
 def _held_scene(size: tuple[float, float]):
-    """一覧 73 の場面: 畝間 2.0（通路 2 の中心 4.0・面 3.2 と 4.8）。台 0 は (4, 10) で TO_PICKUP、相手は人 1、道は 40 まで
+    """畝間 2.0（通路 2 の中心 4.0・面 3.2 と 4.8）。台 0 は (4, 10) で TO_PICKUP、相手は人 1、道は 40 まで
     （相手を通り越す）。人 1 は (3.2, 11.3) の房を 4 s 摘み、次は台の方の房 10.6（4 s）。人 2 は (4.8, 11.3) で 3000 s 摘む。"""
     w = W.lane_world(W.phys_fix(1, size), "vsp_r20", r=2)
     for q in w.pickers:
@@ -473,7 +473,7 @@ def _held_scene(size: tuple[float, float]):
 ])
 def test_73_held_estimate_sees_the_partner_as_the_partner(size, band, held, stops) -> None:
     """(h15) cars._held_s の見込みは、組の中の向かう相手を、世界の歩き（core.person_hit: pid == r.serving なら、道が
-    相手を通り越すかを見ずに、向かう相手）と同じに見る（loss.leg とも同じ。一覧 73）。
+    相手を通り越すかを見ずに、向かう相手）と同じに見る（loss.leg とも同じ）。
     組 [人 1, 人 2] で止まる（向かい合う 2 人）。組の手前は 11.3 − 横の範囲。
     - w060: 人 1 は 11.3 → 10.905 → 10.6 と歩く。10.6 は、手前 10.4 の台の中心から 0.2 m < 全長 ÷ 2 = 0.4 で、体が入らない
       機体の真横 → 世界で止まる（person_hit が [0]）。人 1 は離れないので、組は人 2 が摘み終えた時 3000 s に解ける。
@@ -511,7 +511,7 @@ def test_n3_stuck_partner_vehicle_asks_the_partner_from_the_first_tick() -> None
 
 
 def _n6_scene(yr: float = 5.9985):
-    """READ の e2 の場面（V5r の 7 件の形）: w132（横の範囲 1.5115）・畝間 2.5 m・通路の中心 5.0・畝の長さ 40 m。
+    """w132（横の範囲 1.5115）・畝間 2.5 m・通路の中心 5.0・畝の長さ 40 m。
     台 0 は (5, yr) にいる（① の「頼んで進む」で、先の待つ所 7.56 − 1.5615 = 5.9985 へ。既定は、着いた所）。相手
     （人 0）は (3.95, 9.0) から y が減る向きに摘み、次は 7.56、満杯まで 100 s。人 1 は (6.05, 7.5) で、次の房 4.0
     へ歩こうとして、台の横の範囲のために歩けない（台 5.9985 から 1.5015 m ≤ 1.5115 + 1 歩）。覚え =
@@ -602,7 +602,7 @@ def test_n7_vehicle_asking_its_way_ahead_keeps_going_until_it_reaches_the_place(
 
 def test_n7_vehicle_coming_in_from_the_far_headland_goes_to_the_place() -> None:
     """(h10)「出た後は…ちょうど着くように入り直す」。「先にいれば、今いる所で待つ」は、受け渡しの後に通路の中に残った
-    台の話で、枕地から入って来た台には当てない（判断と采配の決め 2026-12-23）。台 0 は奥の枕地 (5, 40) から、相手
+    台の話で、枕地から入って来た台には当てない（決め 2026-12-23）。台 0 は奥の枕地 (5, 40) から、相手
     （満杯まで 100 s）の先の側へ入る。入った後 (5, 39.75) でも、① の待つ所 25.5615 まで進む: ① の見込み =
     max(100, (39.75 − 25.5615) ÷ 0.5 = 28.377) = 100 s（ほかに人はいない）。着いた後は、残った台と同じ。
     期待: 入った tick の行き先 (5, 25.5615)。着いた tick に、入って来た台の覚えが解ける。（当てる作りでは、行き先は今いる所 (5, 39.75)。）"""
@@ -628,7 +628,7 @@ def test_n7_vehicle_coming_in_from_the_far_headland_goes_to_the_place() -> None:
 
 
 def test_n8_vehicle_coming_in_keeps_going_after_its_partner_changes() -> None:
-    """(h10)「ちょうど着くように入り直す」。枕地から入った事の覚えは、相手でなく、入った事そのもの（判断と采配の決め
+    """(h10)「ちょうど着くように入り直す」。枕地から入った事の覚えは、相手でなく、入った事そのもの（決め
     2026-12-23。hand_over〈w132〉で、受け渡しの前に通路の中で相手が替わる事が在る）。台 0 は奥の枕地 (5, 40) で、
     人 1（(3.95, 30.0) → 32.0 を摘む）へ向かうと決めて入り、(5, 39.75) で相手が人 0（20.0 → 24.0、満杯まで 100 s）
     に替わる。人 0 の見込んだ場所の先 = 24.0 + 1.5615 = 25.5615 は、台の先（進む向き）の側。
@@ -689,10 +689,10 @@ def test_n8_vehicle_that_reached_the_place_looks_again_while_its_ask_remains() -
 
 
 def test_n9_vehicle_left_in_the_aisle_after_a_handover_goes_back_to_the_spot() -> None:
-    """(h10) ①（決め D1 2026-12-23。下書き R/plan/head.md）: 「① の台は、いつも、今の待つ所へ行って待つ。台が先に残って
+    """(h10) ①（決め D1 2026-12-23）: 「① の台は、いつも、今の待つ所へ行って待つ。台が先に残って
     いても同じ（奥に残った台は手前へ戻る）」。D1 の前は「先にいれば、今いる所で待つ」で、受け渡しの後に残った台と、枕地から
-    入って来た台とで、行く先が分かれた（4e が替えた。前の書き手 71）。枕地から入った事の覚えは、通路の
-    外にいる時に、どの用でも、その時の荷台の箱数で付け直す（前の便の覚えを残さない。判断と采配の決め 2026-12-23）。
+    入って来た台とで、行く先が分かれた。枕地から入った事の覚えは、通路の
+    外にいる時に、どの用でも、その時の荷台の箱数で付け直す（前の便の覚えを残さない。決め 2026-12-23）。
     w132・畝間 2.5・通路の中心 5.0。前の便の覚えが箱数 1 で残っている台 0（荷台 0 箱）が、奥の枕地 (5, 40) から、
     満杯で待つ人 1（右の面 (6.05, 21.5)）へ入る（満杯の人へ入る道）。受け渡して荷台 1 箱になり、(5, 20.95) にいる
     まま、同じ通路の満杯前の人 0（左の面 10.0 → 12.0 を奥へ摘む、満杯まで 100 s）に替わる。待つ所 = 12.0 + 1.5615 =
@@ -766,7 +766,7 @@ def _n11_world(c0: float, c1: float, y1: float, g1: float, y2: float, fill: floa
     """66 の 720 通りの置き方（tr4b.py と同じ）: 幅 0.38（w038）・畝間 2.0・通路の中心 4.0・2 台。台 0 は (4, c0) から、
     奥の満杯で待つ人 0（(3.2, 36.0)）へ。台 1 は (4, c1) から、人 1 の満杯を待ちに行く（満杯まで fill s）。人 1 は左の面
     で、y1 から次の房 g1 へ歩く途中（その後 0.5 m ずつ奥へ 14 房）。人 2 は右の面 y2 で、動かずに摘む。
-    台に相手を付けるのは、1 tick 目の begin_tick の後（その tick に頼まれて走り出す台。一覧 87）。tick の頭に相手を持ち、
+    台に相手を付けるのは、1 tick 目の begin_tick の後（その tick に頼まれて走り出す台）。tick の頭に相手を持ち、
     行く手の無い台は、満杯を待って止まっている台と控えられる（core._note_stood）ので、置く間は、どちらの台も用が無い。"""
     from src.sim_rt import agents
     phys = W.phys_fix(1, (0.38, 0.53))
@@ -816,7 +816,7 @@ def test_n11_vehicle_keeps_asking_a_person_held_by_a_vehicle_moving_away(place) 
 
 @pytest.mark.parametrize("moving", [True, False])
 def test_90_stuck_partner_of_a_vehicle_moving_with_it_is_not_never(moving: bool) -> None:
-    """(h15) 一覧 88・90 の決め: 相手の満杯を待っていた台（前の tick の頭から控え tr.stood が在る）は、同じ通路の中で相手に
+    """(h15) の決め: 相手の満杯を待っていた台（前の tick の頭から控え tr.stood が在る）は、同じ通路の中で相手に
     付いて動く間も控えを続ける。ただし動いている間は、相手が歩けなくても ∞ にしない（満杯までを足さない）。「歩けない
     相手 → ∞」は、止まっている間だけ。幅 0.38（横の範囲 0.765、1 人なら横を通れる）・畝間 2.0・通路の中心 4.0。
     置き方は _n11_world の形 A と同じ所: 台 0 (4, 10) は、奥の満杯で待つ人 0 (3.2, 36) へ（1 tick 目の begin_tick の後に
@@ -895,7 +895,7 @@ def test_n11_person_held_by_a_vehicle_that_does_not_move_away_cannot_be_asked() 
 
 
 def _n12_two(y0: float, y1: float | None, busy: float, fill: float, ya: float, goal: float, came: bool):
-    """2e の cw2 の置き方: 幅 0.38（横の範囲 0.765）・畝間 2.0・通路の中心 4.0・畝の長さ 40 m・台 2 台。台 0 は (4, y0)、
+    """置き方: 幅 0.38（横の範囲 0.765）・畝間 2.0・通路の中心 4.0・畝の長さ 40 m・台 2 台。台 0 は (4, y0)、
     相手（人 0）は左の面 ya → goal を奥へ摘み、満杯まで fill s。y1 があれば、台 1 が (4, y1) で、人 3 (4.8, y1) と荷役中
     （残り busy s）。came なら、台 0 は枕地から入って来た所。"""
     w = W.lane_world(W.phys_fix(3, (0.38, 0.53)), "vsp_r20", r=2)
@@ -960,7 +960,7 @@ def test_n12_keeps_waiting_counts_the_wait_for_another_vehicle_on_the_way_out() 
 
 
 def test_n12_way_back_in_counts_the_wait_for_another_vehicle_at_the_gate() -> None:
-    """(h15)「道の途中でほかの台のために待つ見込みとの大きい方」を、_ahead の入り直す道にも。2e の cw の場面: 台 0 (4, 30)、
+    """(h15)「道の途中でほかの台のために待つ見込みとの大きい方」を、_ahead の入り直す道にも。場面: 台 0 (4, 30)、
     相手 29.75 → 30.0（奥へ）、満杯まで 5 s。台 1 が奥の (4, 36) で荷役の残り 400 s。
     手前 (0) へ出て、渡って、奥 (40) から入り直す道（go_round, 0, 40）: 道のり 30 + 44 + 9.185 = 83.185 m = 166.37 s。
     奥の入口から 30.815 へ向かう道は、台 1 の横の範囲の始まり 36.765 で止まる: 着くまで (30 + 44 + 3.235) ÷ 0.5 = 154.47 s
@@ -978,7 +978,7 @@ def test_n12_way_back_in_counts_the_wait_for_another_vehicle_at_the_gate() -> No
 
 
 def test_n12_vehicle_coming_in_waits_for_the_vehicle_ahead_instead_of_going_round() -> None:
-    """2e の cw3 の場面を走らせる: 台 0 は奥から入って来た所 (4, 38)。台 1 は (4, 20) で荷役の残り 40 s（済めば拠点へ）。
+    """場面を走らせる: 台 0 は奥から入って来た所 (4, 38)。台 1 は (4, 20) で荷役の残り 40 s（済めば拠点へ）。
     相手 9.5 → 10（待つ所 10.815）、満杯まで 60 s。
     ① = 台 1 の横の範囲の始まり 20.765 まで 17.235 m = 34.47 s、台 1 が離れるまで 40 + 3.06 = 43.06 s → 8.59 s 待ち、
     残り 9.95 m = 19.9 s → 62.96 s。奥へ出て奥から入り直す道も、入口の後に同じ台 1 を待つので 62.96 s（同じなら ①）。
@@ -1033,7 +1033,7 @@ def test_n12b_keeps_waiting_chooses_among_headlands_it_can_reach_in_time() -> No
 
 @pytest.mark.parametrize("fill, want", [(430.0, (40.0, "none")), (80.0, None)])
 def test_n12b_keeps_waiting_does_not_go_out_when_no_headland_is_in_time(fill: float, want) -> None:
-    """同じ決まりの、間に合わない側。2e の場面: 幅 0.38・畝間 2.0、台 0 (4, 16)、相手 20 → 21。台 1 が手前の (4, 8) で荷役の
+    """同じ決まりの、間に合わない側。場面: 幅 0.38・畝間 2.0、台 0 (4, 16)、相手 20 → 21。台 1 が手前の (4, 8) で荷役の
     残り 400 s。人 1 (4.8, 15) は歩けない。手前は 74 + 待つ 388.59 = 462.59 s、奥は (24 + 19) ÷ 0.5 = 86 s。
     - 満杯まで 430 s: 手前は 462.59 > 430 で間に合わない、奥は 86 < 430 → 奥 (40)。
     - 満杯まで 80 s: 奥も 86 > 80 で間に合わない → 出ない（None）。"""

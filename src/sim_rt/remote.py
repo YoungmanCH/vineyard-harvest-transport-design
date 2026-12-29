@@ -1,5 +1,4 @@
-"""cea16-2: 遠隔操作で、1 人が 2 台を受け持つ（同時に走らせるのは 1 台）。計画は
-CEA/experiments/projects/16-2-remote-two-vehicles/plan.md。
+"""cea16-2: 遠隔操作で、1 人が 2 台を受け持つ（同時に走らせるのは 1 台）。
 
 1 人 1 台（robot.per_operator = 1・既定）では、何もしない（World.operators は空、RobotRT.op は None）。動きは土台と同じ。
 1 人 2 台は、台を番号の順に 2 台ずつ組にする（台 0・1 が人 0、台 2・3 が人 1）。組は替えない。

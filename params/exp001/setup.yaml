@@ -1,7 +1,7 @@
 ---
 # ============================================================================
 # setup.yaml — 設定: conditions(圃場 C1-C3)・picker/robot/crate の物理・dispatch・breaks・trainings。
-# 全実験が参照する単一ソース。※計画書 §7.F で「実験別 config」へ分離予定（共有は cross-contamination 源）。
+# 全実験が参照する単一ソース。※「実験別 config」へ分離予定（共有は cross-contamination 源）。
 # ※ コメントはエディタの YAML 自動整形（sort keys）で消えやすい→ params/ では整形を切ること
 #    （今回 trainings が重複キーで [overhead] に化けた事故も整形由来）。
 # ※ breaks.enabled は全実験の既定。実験別 ON/OFF は各 config（例 exp003.breaks）で上書き＝§7.F で正式分離。
@@ -56,10 +56,10 @@ trainings: [overhead, vsp]   # 垣根も比較。overhead だけにするなら 
 # exp001 設定 — S1: 安定作業シナリオ（u=0・完全決定論・1試行）。条件×仕立てで全9方式を比較。
 # ※ コメントはエディタの YAML 自動整形（sort keys）で消えやすい→ params/ では整形を切ること。
 # methods=比較する全9方式（巡回/FIFO/最近傍/滞留考慮/予測3種/滞留考慮+reject/自己運搬）。
-# 条件(C1-C3)・物理・仕立ては setup.yaml（共有）。出力フラグは report.yaml（共有）。※計画書 §7.F で実験別へ。
+# 条件(C1-C3)・物理・仕立ては setup.yaml（共有）。出力フラグは report.yaml（共有）。※実験別へ。
 # ============================================================================
 methods: [round_robin, fifo, nearest_neighbor, wait_aware, predictive, predictive_adaptive, predictive_oracle, wait_aware_reject, self_transport]
-# 出力 ON/OFF（実験別・計画書 §7.E で共有 report.yaml から移設）。trace=viz・tables=md 再生成は重いので既定 OFF。
+# 出力 ON/OFF（実験別・共有 report.yaml から移設）。trace=viz・tables=md 再生成は重いので既定 OFF。
 output_formats:
   raw_csv: true
   summary_csv: true

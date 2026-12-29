@@ -1,12 +1,12 @@
-"""cea09 の調査: 追従 F2 が畝に置いた箱を 1 箱ずつ調べ、場面を動画にする。計画は CEA/experiments/projects/09-assignment-follow/plan.md。
+"""cea09 の調査: 追従 F2 が畝に置いた箱を 1 箱ずつ調べ、場面を動画にする。
 
-本番（run_cea09_assignment_follow.py）の指標を変えない。本番と同じ試行を同じ種で回し直し、指標が results/cea09_pair/runs.csv の
+本番の指標を変えない。本番と同じ試行を同じ種で回し直し、指標が results/cea09_pair/runs.csv の
 行と厳密に一致することを確かめてから、数える・描く。使い方は 4 つ。
 
   uv run python run_cea09_check.py count
       F2 の 90 試行を回し直し、箱を置く直前の、作業者と相手のロボットの状態を控える。results/cea09_pair/f2_drops.csv に書く。
   uv run python run_cea09_check.py scenes
-      f2_drops.csv から、動画にする場面を計画書の決まりで選び、下の video・demo のコマンドを表示する（回さない）。
+      f2_drops.csv から、動画にする場面を (v3) の決まりで選び、下の video・demo のコマンドを表示する（回さない）。
   uv run python run_cea09_check.py video --field M3R5 --training vsp --kappa 1 --rep 0 --window 1000 1900 --label drop_m3
       1 試行を記録付きで回し直し、時間窓を mp4 に描く。results/cea09_pair/check/<label>/ に書く。
       --method follow_f1 --replace-main を付けると、本番の動画（追従 F1）を、付いているロボットの色つきで作り直して置き換える。
@@ -194,7 +194,7 @@ def count() -> None:
 
 
 def scenes(rows: list[dict[str, str]]) -> list[list[str]]:
-    """f2_drops.csv の行（並びのまま）から、動画にする場面を、計画書 §2 (v3) の決まりで選ぶ。video・demo の引数を返す。
+    """f2_drops.csv の行（並びのまま）から、動画にする場面を、(v3) の決まりで選ぶ。video・demo の引数を返す。
 
     普通に置いて積む場面: S1 の最初の 1 箱と、M3 の最初の 1 箱（重なって置いた箱は除く）。窓は、置いた時刻の 120 s 前
       （0 より前なら 0）から、拠点に着いた時刻の 30 s 後まで。16 倍速。

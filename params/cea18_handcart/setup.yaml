@@ -1,8 +1,8 @@
 ---
-# cea18 — 手押し運搬車で運ぶ。計画 CEA/experiments/projects/18-handcart/plan.md。
+# cea18 — 手押し運搬車で運ぶ。
 #   物理・割当・ばらつき・反復・仕立ては cea12（params/cea12_help_harvest/setup.yaml）の手伝いありと同じ値。
 #   違うのは、人数（組の人数 1・2・3 人で割り切るため、S1・M3 とも 6 人）と、運び方（handcart_sweep）。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は handcart_sweep が上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 6, robots: 1}

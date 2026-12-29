@@ -1,7 +1,6 @@
 """運搬ロボットエンティティ。識別子のみを保持する純データ。
 
 実行中に変わる状態（位置・FSM・割当先）は sim 層の `RobotRuntime`（sim/state.py）が持つ。
-設計の詳細は docs/robot_state_model.md。
 """
 from __future__ import annotations
 from dataclasses import dataclass

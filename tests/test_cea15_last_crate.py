@@ -1,6 +1,6 @@
 """cea15 F16（15-7: 最後の端数の箱。見込みの穴をふさぎ、その待ちを記録で分ける）の確かめ。
 
-計画は CEA/experiments/projects/15-sim-fixes/F16-last-crate.md。期待値は計画書 §6.5 の手計算。
+期待値は手計算。
 世界は test_cea15_early と同じ（x = 0 の線の上。単位 A は (0, 10)〜(0, 20) の 2 房。箱 10 kg。平均の収量 1 kg/m）。
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ def _at_end(crate: float, left: float, **kw) -> PickerRT:
     return PickerRT(pos=(0.0, 20.0), seq=A.bunches, i=1, crate_kg=crate, pick_left=left, phase=P.PICKING, **kw)
 
 
-# ===== 見込み: 単位の最後の房の場所で、空いた単位が無い（計画 §6.5.1） =====
+# ===== 見込み: 単位の最後の房の場所で、空いた単位が無い =====
 # cea15 F9（15-4）: 見込みが、今の房の残りを数えるようになった。単位の最後の房の場所にいる人の秒は、
 # 交換の残り ＋ 今の房の残り ÷ 摘む速さ（15-7 の (c1) は「交換の残りだけ」だった）。ここは 1 kg ÷ 0.5 kg/s = 2 s。
 @pytest.mark.parametrize("crate,left,busy,expect", [
@@ -56,7 +56,7 @@ def test_forecast_away_from_the_end():
     assert _fc(predict.forecast(v, _phys(), 0, 0.5)) == pytest.approx((2.0 + 40.0 + 18.0, 0.0, 69.0, False))
 
 
-# ===== 足し算: 箱を替えている間に、ロボットが出る（計画 §6.5.2） =====
+# ===== 足し算: 箱を替えている間に、ロボットが出る =====
 def _leftover_scene() -> tuple:
     """単位（(0, 40)〜(0, 60)）の最後の房で、箱を替え始めた 1 人（残り 10 s・箱は空・房の残り 1 kg・0.125 kg/s）。
     ロボットは拠点に 1 台（2 m/s・積載 1 箱・交換 10 s）。"""
@@ -78,7 +78,7 @@ def test_robot_leaves_during_the_exchange_and_the_wait_is_recorded():
     assert m.handed_kg == pytest.approx(1.0, abs=1e-9)
 
 
-# ===== 記録: 満杯の箱の待ちは数えない・収穫単位の無い世界は 0・実際の試行での内数（計画 §6.5.3） =====
+# ===== 記録: 満杯の箱の待ちは数えない・収穫単位の無い世界は 0・実際の試行での内数 =====
 def test_full_crates_are_not_counted_as_the_last_crate():
     """収穫単位を持たない世界（test_cea15_records の足し算の場面）。満杯の箱 2 つ。最後の端数の箱は無い。"""
     p = PickerRT(pos=(0.0, 40.0), seq=(), crate_kg=0.0, pick_left=20.0, phase=P.PICKING, rate_kg_s=0.15625)

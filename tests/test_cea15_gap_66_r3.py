@@ -1,4 +1,4 @@
-"""照らし 2 周目の決め 2 つ（一覧 62・63。(w5)(h4)(h5)(h6)(p3)(p4)）。値は文からの手計算（66。2026-12-23）。
+"""照らし 2 周目の決め 2 つ（(w5)(h4)(h5)(h6)(p3)(p4)）。値は文からの手計算。
 
 畝間 2.0 m（面は通路の中心 ± 0.8）・畝 40 m・台 0.5 m/s・人 0.79 m/s。横の範囲 b = 全長 ÷ 2 + 0.5: 幅 0.38 m は 0.765 m、
 幅 0.60 m は 0.945 m。(w3) の要る幅: 寄った人 0.90・箱 0.864。0.90 + 0.38 + 0.864 = 2.144 と
@@ -50,7 +50,7 @@ SCENES = [
 def test_62_person_between_two_crates_that_are_not_beside_together_is_asked(
         size: Size, k: int, xc: float, left: float, right: float, y: float, y0: float,
         up: float, down: float) -> None:
-    """一覧 62 ①②: 左の箱と右の箱は 1.531 m（> 1.530）・1.891 m（> 1.890）離れ、同時には台の横に来ない。人は右の面。
+    """①②: 左の箱と右の箱は 1.531 m（> 1.530）・1.891 m（> 1.890）離れ、同時には台の横に来ない。人は右の面。
     通れないのは、人と左の箱が同時に横に来る所だけなので、人がどけば通れる: 頼む。歩く先は、左の箱から
     1.58 m・1.94 m 先: 奥へ行く台なら 17.880 + 1.58 = 19.460・0.957 + 1.94 = 2.897。奥から来る台なら
     17.880 − 1.58 = 16.300・0.957 − 1.94 < 0 なので枕地 0。"""
@@ -67,7 +67,7 @@ def test_62_person_between_two_crates_that_are_not_beside_together_is_asked(
     pytest.param(W060, 7, 14.0, 0.957, 2.837, 1.352, 0.0, id="w060")])
 def test_62_nobody_is_asked_when_the_crates_alone_shut_the_way(
         size: Size, k: int, xc: float, left: float, right: float, y: float, y0: float) -> None:
-    """一覧 62 ③: 箱どうしが 1.520 m（≤ 1.530）・1.880 m（≤ 1.890）で、同時に台の横に来る。人がどいても、箱だけで通れない
+    """③: 箱どうしが 1.520 m（≤ 1.530）・1.880 m（≤ 1.890）で、同時に台の横に来る。人がどいても、箱だけで通れない
     （(h4)）ので、頼まない（頼む道は無い = None）。"""
     w, _ = _world(size)
     traffic.begin_tick(w, 0.5)
@@ -87,7 +87,7 @@ def test_62_nobody_is_asked_when_the_crates_alone_shut_the_way(
 def test_62_vehicle_goes_through_without_turning_back(
         size: Size, xc: float, left: float, right: float, y: float, y0: float, y1: float,
         to: float) -> None:
-    """一覧 62 ④: 台が、通路の中の y0 から、枕地 y1 まで走る（ほかの通路へ回る道は、引き返す分だけ、20 s 以上長い）。
+    """④: 台が、通路の中の y0 から、枕地 y1 まで走る（ほかの通路へ回る道は、引き返す分だけ、20 s 以上長い）。
     - 台は 1 度も逆へ戻らない。
     - 人は、頼まれたら、歩く先に着くまで止まらずに歩く（途中で頼みが消えて戻る、が無い）。着いた後は、台が左の箱の
       横を通り過ぎる（中心が箱から b を越える）まで、そこにいる（(p4)）。空けるのは 1 度だけ。
@@ -115,7 +115,7 @@ def test_62_vehicle_goes_through_without_turning_back(
 
 
 def test_63_no_impassable_pair_is_left_among_the_people_not_asked() -> None:
-    """一覧 63・(h6): 左右 2 人ずつ（y = 10 と 10.4。どの左右の 2 人も 0.4 m 以内 ≤ 1.53）。通れない組ごとに 1 人に頼むので、
+    """(h6): 左右 2 人ずつ（y = 10 と 10.4。どの左右の 2 人も 0.4 m 以内 ≤ 1.53）。通れない組ごとに 1 人に頼むので、
     頼まれない人どうしに、左右の組は残らない（頼まれないのは、片側だけ）。4 人みなに頼むのは、組の残る 1 人までどかす
     事になるので、しない。人の番号の並べ方 24 通りの、どれでも同じ。"""
     spots = [(3.2, 10.0), (4.8, 10.0), (3.2, 10.4), (4.8, 10.4)]

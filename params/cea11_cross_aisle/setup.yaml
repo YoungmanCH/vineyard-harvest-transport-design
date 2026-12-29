@@ -1,8 +1,8 @@
 ---
-# cea11 — 中間通路（畝の真ん中を横切る通路）の上に拠点を置く。計画 CEA/experiments/projects/11-cross-aisle/plan.md。
+# cea11 — 中間通路（畝の真ん中を横切る通路）の上に拠点を置く。
 #   物理・割当・ばらつき・方式・積載・台数・反復・仕立ては cea10（params/cea10_depot_relocation/setup.yaml）と同じ値。
 #   違うのは区画（下の conditions）だけ: M3 に横断用の通路を 1 本入れ、拠点の置き方を 4 つ並べる。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 # 横断用の通路: aisle_spacing [m] で畝を等分した境目に置く（100 m ÷ 50 m = 2 区画 → y = 50 m に 1 本）。
 #   aisle_width [m] は果房を実らせない帯の幅（cea03b と同じ 2 m）。

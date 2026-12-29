@@ -185,7 +185,7 @@ class Metrics:
     step_back_per_picker_s: float  # [s]  作業者あたり、渡す場所から元の場所へ戻った時間
     shut_kg_share: float       # [-]  ロボットが入れない区間にある房の質量の割合（圃場の作りで決まる。収穫単位を持たない世界は 0）
     aside_m: float             # [m]  cea21 F21: 行き止まりのある通路で、人が頼まれてよけて歩いた道のりの合計（無い世界は 0）
-    aside_max_m: float         # [m]  同じく、1 回のよけの最大（上限は付けない。ユーザー 2026-12-25）
+    aside_max_m: float         # [m]  同じく、1 回のよけの最大（上限は付けない。2026-12-25 の判断）
 
 
 def _disp(vals: list[float]) -> tuple[float, float, float, float]:

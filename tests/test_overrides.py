@@ -1,6 +1,6 @@
 """個体別パラメータの外部設定（picker request_delay/self_unload・robot exchange/unload）。
 
-設計（11_review_and_plan.md §4.5）: 純エンティティが任意フィールド（既定 None）を持ち、runtime が
+設計: 純エンティティが任意フィールド（既定 None）を持ち、runtime が
 None なら config 既定にフォールバック。builder が setup.yaml の overrides マップで個体を上書き。
 override 無し＝全エンティティ既定＝byte 一致。
 """

@@ -1,9 +1,9 @@
 ---
-# cea09（区域固定・2〜3 台）— 作業者を組に分け、組ごとにロボット 1 台が受け持つ。計画 CEA/experiments/projects/09-assignment-follow/plan.md。
+# cea09（区域固定・2〜3 台）— 作業者を組に分け、組ごとにロボット 1 台が受け持つ。
 #   区画・積載・仕立て・物理・割当・ばらつき・反復は cea03（params/cea03_milkrun_sweep/setup.yaml）と同じ値。
 #   違うのは 2 つ: 台数が 2・3 台（1 台は組が 1 つで、共有と同じ動きになるので回さない）、方式が区域固定の 1 つ。
 #   比べる相手（共有の 2・3 台）は cea03 の結果を読む。台数 = 人数は params/cea09_pair/ で回す。
-#   絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   絞った条件は、論文の実験で広げる。
 
 conditions:                                    # robots は kappa.robots で上書きする（ここの値は使わない）
   - {name: S1, scale: 極小, width: 60.0,  length: 40.0,  pickers: 8, robots: 1}

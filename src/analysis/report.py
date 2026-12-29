@@ -116,7 +116,7 @@ class VariabilitySpec(_Strict):
 
 
 class GapSpec(_Strict):
-    """新旧 gap 出力の宣言（実験非依存・設計 projects/exp008/06 §3.3）。run が読む＝run に選択定数を置かない。
+    """新旧 gap 出力の宣言（実験非依存）。run が読む＝run に選択定数を置かない。
 
     new_methods＝「新方式」とみなす方式（既存＝setup.methods − new_methods。⊆ setup.methods は run 側で検査）。
     metrics＝gap を出す指標と方向（max=大きいほど良い/min=小さいほど良い）。節が無ければ gap は出ない（opt-in）。

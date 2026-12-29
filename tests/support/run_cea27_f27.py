@@ -1,6 +1,5 @@
 """cea15 F27: 拠点の移動（10・11）と終盤の手伝い（12）を、ほかの運び方・配車・割当と一緒に使う確かめ。小さい圃場 158 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F27-moving-depot-with-others.md（§3）。
 実行（同時に回す本数は、環境変数 F27_WORKERS。既定は 6）:
   python run_cea27_f27.py carrier   拠点の移動 × 運び方と手伝い 64
   python run_cea27_f27.py other     ほかの配車・担当の固定・通れない所・中間通路・人が畝より多い時 82
@@ -42,7 +41,7 @@ CART = "handcart"
 N = 4                                                  # 人（人が畝より多い時だけ 8 人）
 CRATES, SWAP_S = 5, 10.0                               # 手押し運搬車: 10 kg の箱 5 個・1 箱の積み替え 10 s（18 の cart_10kg_x5）
 AREA = 400.0                                           # 畝の帯ごとの置き方の、1 区画の面積 [m^2]（30 × 40 m で 3 帯）
-STOPS = {"vsp": (5.0, 15.0, 25.0), "open": (45.0 / 7.0, 15.0, 165.0 / 7.0)}   # 3 帯の止まる x（10 の計画の手計算）
+STOPS = {"vsp": (5.0, 15.0, 25.0), "open": (45.0 / 7.0, 15.0, 165.0 / 7.0)}   # 3 帯の止まる x（10 の手計算）
 ROWS = {"vsp": 12, "open": 7}                          # 畝の数
 EPS = 1e-9
 
@@ -75,7 +74,7 @@ OFF_ON = (False, True)
 
 
 def carriers() -> list[dict]:
-    """運び方 9 × 手伝い 2 から、前から使える 2 つ（手伝いなしの History-gate 1 箱・置く形）を引いた 16（計画 §3.2）。"""
+    """運び方 9 × 手伝い 2 から、前から使える 2 つ（手伝いなしの History-gate 1 箱・置く形）を引いた 16。"""
     old = (dict(method=GATE), dict(method=GROUND))
     return [dict(help=h, **c) for c in CARRIERS for h in OFF_ON if h or c not in old]
 
@@ -189,7 +188,7 @@ class Kg:
 
 
 class DepotWatch:
-    """拠点の見張り（見るだけ）。計画 §2 の要件を、sim_rt.depot と別の出し方で毎 tick 見る。外れは bad に足す。
+    """拠点の見張り（見るだけ）。要件を、sim_rt.depot と別の出し方で毎 tick 見る。外れは bad に足す。
 
     見る物: 拠点が置く線の上の、道の線の上にいる・押し始めた tick にだけ動く／呼ぶ・呼ばない、呼ばれる人（いちばん近い人。
     2〜3 人組の運搬車を押す役は除く）、行き先（今摘んでいる畝）が決まりのとおり／押す人は摘まず、手元の物も変わらない／

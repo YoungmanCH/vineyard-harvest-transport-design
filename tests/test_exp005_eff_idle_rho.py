@@ -1,6 +1,6 @@
 """exp005/05: eff を Peng 箱効率へ再定義・4 集計・交換 e_i を作業者拘束(A)・self 往復 downtime(B)・ρ 区間 t*/active_frac。
 
-設計書 projects/exp005/05_eff_idle_and_rho_divisibility.md。箱効率族(aggregate_crates)と t*/active_frac は純関数＝
+箱効率族(aggregate_crates)と t*/active_frac は純関数＝
 合成データで sim を回さず直接検証（T1〜T5）。A（交換で作業者拘束）・B（self 往復 downtime）は実ランで固定（T6/T7）。
 """
 from __future__ import annotations

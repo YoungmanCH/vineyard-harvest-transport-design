@@ -1,7 +1,7 @@
 """cea19（収量のむら・熟し方で回を分ける）: 設定、実の付き方の値、房の除き方、摘む速さの合わせ方、
 動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/19-crop-unevenness/plan.md。期待値は計画書 §6.11 の手計算。
+期待値は手計算。
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ CROPS: dict[str, CropSpec | None] = {
     "p3a": CropSpec(passes=3, pass_no=1), "p3b": CropSpec(passes=3, pass_no=2),
     "p3c": CropSpec(passes=3, pass_no=3)}
 FIELDS = {"S1": (60.0, 40.0, 8), "M3": (100.0, 100.0, 5)}
-# 手計算（計画 §6.11.1）: (区画, 仕立て) → 房の数（全部, 10% を失った後, 30% を失った後, 2 回の 1 回分, 3 回の 1 回分）
+# 手計算: (区画, 仕立て) → 房の数（全部, 10% を失った後, 30% を失った後, 2 回の 1 回分, 3 回の 1 回分）
 COUNTS = {("S1", "overhead"): (7410, 6669, 5187, 3705, 2470), ("M3", "overhead"): (31350, 28215, 21945, 15675, 10450),
           ("S1", "vsp"): (6240, 5616, 4368, 3120, 2080), ("M3", "vsp"): (26400, 23760, 18480, 13200, 8800)}
 BUNCH_KG = {"overhead": 19.2 / 38, "vsp": 2.4375 / 5}
@@ -167,7 +167,7 @@ def test_passes_split_the_field_without_overlap(training, passes):
 
 
 def test_patchy_loss_is_uneven_across_rows_and_even_loss_is_not():
-    """M3 の棚・30%（計画 §6.11.2）。畝ごとの失う割合の幅は、むらなしで 0.27〜0.33、むらありで 0.09〜0.64 の程度。"""
+    """M3 の棚・30%。畝ごとの失う割合の幅は、むらなしで 0.27〜0.33、むらありで 0.09〜0.64 の程度。"""
     cond = _cond("overhead", 100.0, 100.0, 5, None)
     full = _full(cond)
 
@@ -180,7 +180,7 @@ def test_patchy_loss_is_uneven_across_rows_and_even_loss_is_not():
 
 @pytest.mark.parametrize("training,rows,stocks,vines", [("overhead", 15, 195, 195), ("vsp", 24, 624, 1248)])
 def test_loss_weights_are_per_row_and_per_stock(training, rows, stocks, vines):
-    """失いやすさ = 畝の倍率 × 株の倍率。垣根は、同じ株の左右の面が同じ倍率（畝・株・樹の数は計画 §6.11.1）。"""
+    """失いやすさ = 畝の倍率 × 株の倍率。垣根は、同じ株の左右の面が同じ倍率。"""
     full = _full(_cond(training, 60.0, 40.0, 8, None))
     lanes = sorted(full.lane_xs)
     row = _rows(full, lanes)
@@ -198,7 +198,7 @@ def test_loss_weights_are_per_row_and_per_stock(training, rows, stocks, vines):
 
 
 def test_vsp_patchy_loss_matches_the_hand_calculation():
-    """S1 の垣根・30%・むらあり・種 0（計画 §6.11.2）。別に書いた手順で数えた、畝ごとに残る房の数と、房が残る樹の数。
+    """S1 の垣根・30%・むらあり・種 0。別に書いた手順で数えた、畝ごとに残る房の数と、房が残る樹の数。
 
     株の倍率を左右の面で別々にすると、この数にならない。
     """
@@ -221,7 +221,7 @@ def test_empty_column_is_rejected():
 
 
 def test_lost_count_is_rounded_half_to_even():
-    """失う房の数 = round(割合 × 房の数)。0 になれば何も失わない。ちょうど x.5 は偶数へ（計画 §6.10.4）。"""
+    """失う房の数 = round(割合 × 房の数)。0 になれば何も失わない。ちょうど x.5 は偶数へ。"""
     four = tuple(Bunch(2.0, 0.1 * k, 0.5) for k in range(4))
     tiny = Planting((Vine(2.0, 1.0, four),), (2.0,))
     assert layout.thin_planting(tiny, CropSpec(loss=0.1), 0) == tiny                    # round(0.4) = 0
@@ -231,7 +231,7 @@ def test_lost_count_is_rounded_half_to_even():
 
 # ===== 同じ反復なら、運び方・台数に依らず同じ圃場。摘む速さは、房を除く前の圃場で合わせた値 =====
 @pytest.mark.parametrize("key,walk_s_per_kg", [
-    # 計画 §6.11.3（S1 の棚・種 0）。房を除いた後の、房の間の歩き [s/kg]
+    # S1 の棚・種 0。房を除いた後の、房の間の歩き [s/kg]
     ("", 0.202065733), ("even30", 0.288398417), ("patch30", 0.288169632), ("p3c", 0.602433683)])
 def test_pick_rate_is_set_on_the_full_field(key, walk_s_per_kg):
     phys = _real(0.1, 1, EXP)
@@ -267,7 +267,7 @@ def test_crop_with_a_rate_ref_training_keeps_the_reference_rate():
 
 # ===== 動かして確かめる 2: 足し算との一致（1 人が摘む。置き運用・ばらつきなし・棚） =====
 @pytest.mark.parametrize("width,seed,crop,crates,kg,t_done", [
-    # 計画 §6.11.4。収穫の終わり = 歩き ÷ 0.79 + 総量 × (3600 ÷ 70 − 0.202065733) + 置く 10 s × 箱数
+    # 収穫の終わり = 歩き ÷ 0.79 + 総量 × (3600 ÷ 70 − 0.202065733) + 置く 10 s × 箱数
     (4.0, 0, EVEN30, 9, 174.821053, 9098.537553),                        # 1 畝。歩き 41.922065 m
     (4.0, 0, CropSpec(passes=3, pass_no=2), 5, 83.368421, 4373.738801),  # 1 畝。歩き 41.922065 m
     (8.0, 1, PATCH30, 18, 349.642105, 18199.408166),                     # 2 畝。歩き 85.687247 m

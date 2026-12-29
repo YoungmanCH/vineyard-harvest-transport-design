@@ -1,7 +1,7 @@
 ---
-# cea02 — 複数箱の巡回集荷（ミルクラン）と積載 κ の効き。計画 CEA/experiments/projects/02-milkrun/plan.md。
+# cea02 — 複数箱の巡回集荷（ミルクラン）と積載 κ の効き。
 #   物理は 01（params/cea01_crew_size/setup_A.yaml）と同じ値。違うのは robot の降ろす時間と dispatch の 2 項目。
-#   掃引は kappa: が単一の出所。絞った条件は、最終実験で report/experiment_map.md §7 の範囲に広げる。
+#   掃引は kappa: が単一の出所。絞った条件は、論文の実験で広げる。
 
 conditions:                                    # 台数が足りない・基準・余る、の 3 区画
   - {name: S1, scale: 極小・過負荷, width: 60.0,  length: 40.0,  pickers: 8,  robots: 1}

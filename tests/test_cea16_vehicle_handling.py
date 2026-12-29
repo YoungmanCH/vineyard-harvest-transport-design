@@ -1,7 +1,7 @@
 """cea16（機体の条件: 箱を扱う時間・走る速さ）: 設定、水準の差し替え、出力、
 動かして確かめる 3 つ（足し算との一致・刻みの一致・毎 tick の見張り）。
 
-計画は CEA/experiments/projects/16-vehicle-handling/plan.md。期待値は計画書 §6.11 の手計算。
+期待値は手計算。
 シミュレーターのコードは変えない（設定と、水準を順に回す実行スクリプトだけの実験）。
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ EXP03 = "cea03_milkrun_sweep"
 EXP07 = "cea07_crate_buffer"
 GATE, GROUND = "predictive_adaptive_reject", "ground_oldest"
 
-# 水準の名前 → (運び方, 人との交換 [s], 拠点で 1 箱を降ろす [s], 畝の箱を積む [s], 走る速さ [m/s])。計画 §3
+# 水準の名前 → (運び方, 人との交換 [s], 拠点で 1 箱を降ろす [s], 畝の箱を積む [s], 走る速さ [m/s])。
 LEVELS = {"hw_th10": (GATE, 10.0, 10.0, 10.0, 0.5), "hw_th05": (GATE, 5.0, 5.0, 10.0, 0.5),
           "hw_th15": (GATE, 15.0, 15.0, 10.0, 0.5), "hw_v03": (GATE, 10.0, 10.0, 10.0, 0.3),
           "hw_v09": (GATE, 10.0, 10.0, 10.0, 0.9),
@@ -331,12 +331,12 @@ def test_exchange_tours_match_the_sum(level, kappa, n, end):
     assert w.delivered_kg == pytest.approx(10.0 * n)
 
 
-# ===== 動かして確かめる 1・3 で使う組（水準の両端。計画 §6.12） =====
+# ===== 動かして確かめる 1・3 で使う組（水準の両端） =====
 # History-gate は積載 1 箱（積載 2 箱以上の予測型の刻みの差は、13 で限界として確かめた）。置き運用は積載 5 箱
 CASES = [("hw_th05", "vsp", 1), ("hw_th15", "overhead", 1),
          ("hw_v03", "vsp", 1), ("hw_v09", "overhead", 1),
          ("gm_tm30", "vsp", 5), ("gm_v03", "overhead", 5), ("gm_v09", "vsp", 5)]
-TOTAL_KG = {"overhead": 1747.2, "vsp": 1521.0}           # 30 × 40 m の総量（計画 §6.11.3）
+TOTAL_KG = {"overhead": 1747.2, "vsp": 1521.0}           # 30 × 40 m の総量
 
 
 # ===== 動かして確かめる 1: 刻みの一致 =====

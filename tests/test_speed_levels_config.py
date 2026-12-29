@@ -1,4 +1,4 @@
-"""robot_speed_levels（速度の単一ソース・設計 projects/exp007/04 §B）の検証。
+"""robot_speed_levels（速度の単一ソース）の検証。
 
 yaml 境界（スキーマ）で確立する不変条件のみをテストする（DDD: 腐敗防止層の仕様化テスト）:
   必須・robot.speed 直書き禁止・先頭=基準速度の注入・正値・重複禁止。
@@ -31,7 +31,7 @@ def _base() -> dict[str, object]:
 
 EXPS: list[str] = ["exp005", "exp006", "exp007"]
 
-# exp006 以降は harvest_mode(s) の宣言が必須（コード既定なし・設計 projects/exp008/06）＝fixture 側で実験別に足す。
+# exp006 以降は harvest_mode(s) の宣言が必須（コード既定なし）＝fixture 側で実験別に足す。
 _MODE: dict[str, dict[str, object]] = {"exp006": {"harvest_mode": "zone"},
                                        "exp007": {"harvest_mode": "adjacent"},
                                        "exp008": {"harvest_modes": ["adjacent", "zone"]}}

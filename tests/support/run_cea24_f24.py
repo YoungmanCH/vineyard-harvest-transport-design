@@ -1,6 +1,5 @@
 """cea15 F24: 通れない所（21）を、ほかの動き・配車・割当・圃場の形と一緒に使う確かめ。小さい圃場 221 試行。
 
-計画は CEA/experiments/projects/15-sim-fixes/F24-blocks-with-others.md（§3）。
 実行（同時に回す本数は、環境変数 F24_WORKERS。既定は 6）:
   python run_cea24_f24.py front      前半: 運び方と手伝い × 通れない所 130
   python run_cea24_f24.py front_dt   前半の、刻み 0.05 s 7
@@ -76,7 +75,7 @@ class Job:
 
 
 def carriers() -> tuple[dict, ...]:
-    """運び方と手伝いの組 13（計画 §3.2）。"""
+    """運び方と手伝いの組 13。"""
     both = [dict(method=m, cap=c, help=h) for m, c in ((GROUND, 1), (F1, 1), (F2, 1), (GATE, 2), (SELF, 1), (SELF, 2))
             for h in (False, True)]
     return (dict(method=GATE, cap=1, help=True), *both)

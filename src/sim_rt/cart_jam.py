@@ -1,4 +1,4 @@
-"""手押し運搬車の混雑（cea15 F26-1）。計画は CEA/experiments/projects/15-sim-fixes/F26-1-handcart-in-traffic.md。
+"""手押し運搬車の混雑（cea15 F26-1）。
 
 混雑の世界（World.traffic）の手押し運搬車だけが使う。見るのは 2 つ:
 1. 拠点の順番: 同時に積み替えられるのは depot_spots 台。着いた順に待つ。

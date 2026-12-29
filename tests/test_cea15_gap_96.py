@@ -70,7 +70,7 @@ def test_e1_unknown_name_in_the_top_list_is_stopped_before_running(key: str, bad
 
 
 def test_e1_the_real_setup_still_gives_the_planned_trials() -> None:
-    """足した確かめが、本番の設定を止めない: 計画書 §3 の数（none 288・w038 96・w060 96・w132 72 = 552）。"""
+    """足した確かめが、本番の設定を止めない: 試行の数（none 288・w038 96・w060 96・w132 72 = 552）。"""
     ts = run.all_trials(load_setup(W.EXP), load_training_specs(W.EXP))
     assert run.count_by_body(ts) == {"none": 288, "w038": 96, "w060": 96, "w132": 72}
     assert len(ts) == 552

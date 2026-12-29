@@ -1,5 +1,4 @@
-"""cea15 F18（15-10）: 10 kg の箱を、自分で運ぶ時に 2 箱まとめて運ぶ。計画は
-CEA/experiments/projects/15-sim-fixes/F18-two-crate-carry.md。
+"""cea15 F18（15-10）: 10 kg の箱を、自分で運ぶ時に 2 箱まとめて運ぶ。
 
 setup.yaml の two_crates.cases の掃引を、書いた順に回す。掃引ごとに、箱の量・摘む速さ [箱/h]・自分で運ぶ時に 1 回に
 持つ箱の数・運び方・仕立て・台数・積載を差し替え、cea03 と同じ掃引（kappa_sweep.run_sweep）を回す。掃引の名前・

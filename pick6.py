@@ -1,4 +1,4 @@
-"""実験 6 の候補を選ぶ計算（計画書 22-final の 3.10）。シミュレーションは回さない。
+"""実験 3 の候補を選ぶ計算。シミュレーションは回さない。
 
 1 本の記録（または見込み）から、費用と「線を守ったか」を計算し、圃場・運び方の 7 種類・積載・費用の形・線ごとに、上位 K の設計を残す。
 check で始まる表の記録は、読もうとすると止まる（式を固定するまで開かない決まり）。
@@ -34,7 +34,7 @@ HAND_H = A.HAND_S / 3600.0
 
 
 def year_h(yen: float, life: float = 7.0) -> float:
-    """1 台の年の費用 ÷ 賃金 [h]: 使える年数で割った分と、修理・車庫・税と保険の 10%（計画 3.10「値段と年の費用」）。"""
+    """1 台の年の費用 ÷ 賃金 [h]: 使える年数で割った分と、修理・車庫・税と保険の 10%。"""
     return yen * (1.0 / life + 0.10) / WAGE
 
 
@@ -176,7 +176,7 @@ def cost(kind: str, row: Row, mode: Mode, hours: np.ndarray | float | None = Non
 
 
 def fair_hours(row: Row) -> float:
-    """順位に使う完了時間。8 人以下は、引いた速さの平均で割り戻す（計画 3.10「順位の付け方」）。"""
+    """順位に使う完了時間。8 人以下は、引いた速さの平均で割り戻す。"""
     return row.hours * speeds(row.farm, row.rep, row.design.N)[0] if row.design.N <= 8 else row.hours
 
 

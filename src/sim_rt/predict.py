@@ -160,7 +160,7 @@ def serving_goal(w: World, pid: int) -> Coordinate | None:
 
 
 def hand_for(w: World, pid: int, place: Coordinate) -> Coordinate:
-    """作業者 pid が place で箱を作った時の、渡す場所（cea21。計画 §2.1 (e)1）。ロボットが place に入れるなら place。
+    """作業者 pid が place で箱を作った時の、渡す場所（cea21）。ロボットが place に入れるなら place。
 
     実際の動き（agents）と見込み（forecast）が同じ決まりを使うための、ただ 1 つの出所。
     """
@@ -170,7 +170,7 @@ def hand_for(w: World, pid: int, place: Coordinate) -> Coordinate:
 def forecast(w: World, phys: PhysicsParams, pid: int, rate_kg_s: float, two: bool = False) -> Forecast:
     """作業者 pid の箱が次に要るロボットの時刻と場所の見込み（cea21）。純関数。
 
-    土台の見込み（_forecast）を、通れない所に合わせて直す（計画 §2.1 (f)）。通れない所が無い世界では _forecast のまま。
+    土台の見込み（_forecast）を、通れない所に合わせて直す（要件 (f)）。通れない所が無い世界では _forecast のまま。
       - 段差へ箱を運んでいる人（STEP_OUT）: 渡す場所に着くまでの秒と、渡す場所。
       - 見込みの場所にロボットが入れない時: 場所を渡す場所に替え、そこまで箱を持って歩く秒を足す。
     段差で交換している人・段差から戻っている人の分は、_forecast が元の場所から見込む。

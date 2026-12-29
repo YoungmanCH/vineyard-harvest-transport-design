@@ -3,7 +3,7 @@
 見込み（predict.forecast の two・_end_after）、配車の前半と後半（policy._early_plan・_match）、受け渡し（agents._pickup）、
 自分で運ぶかの見積り（transport_choice._committed_slot）、足し算との一致、2 台めが必ず出る手組みの場面の毎 tick の見張り、
 2 台めが出ない小さい圃場の毎 tick の見張り。刻みの確かめは run_cea15_second_robot.py dt で回す（テストには置かない）。
-計画は CEA/experiments/projects/15-sim-fixes/F19-second-robot.md。期待値は計画書の §6.5（手計算）。
+期待値は手計算。
 世界は x = 0 の 1 本の線の上に組む（距離は y の差。拠点は (0, 0)）。箱は 10 kg。
 """
 from __future__ import annotations
@@ -68,7 +68,7 @@ def _after(f: predict.Forecast):
     return None if f.after is None else (f.after[0], *f.after[1])
 
 
-# ===== 見込み（predict.forecast の two・_end_after。計画 §6.5.1）。摘む速さ 0.5 kg/s、平均の収量 1 kg/m、交換 3 s =====
+# ===== 見込み（predict.forecast の two・_end_after）。摘む速さ 0.5 kg/s、平均の収量 1 kg/m、交換 3 s =====
 # 今の単位の中は 0.5 kg/m（房 2 つの単位なので (B − U) ÷ B = 0.5）。今の箱: 空き 4 kg ≤ 1 + 8 m × 0.5 = 5 kg で、8 s 後に満杯。
 # 満杯の後、今の単位に 5 − 4 = 1 kg 残る。
 def test_end_crate_in_the_same_unit():
@@ -119,7 +119,7 @@ def test_forecast_without_two_is_unchanged():
         assert f0.after is None and (f0.dt, f0.place, f0.last) == (f1.dt, f1.place, f1.last)
 
 
-# ===== 配車（policy._early_plan・_match。計画 §6.5.2）。作業者は上の (0, 12)、次の箱の見込みは 13 s 後に (0, 20) =====
+# ===== 配車（policy._early_plan・_match）。作業者は上の (0, 12)、次の箱の見込みは 13 s 後に (0, 20) =====
 def _two(kappa: int = 1, speed: float = 1.0, bin1: int = 0):
     """1 台めは (0, 18) で作業者へ向かう。2 台めは拠点で待つ。"""
     r1 = RobotRT(pos=(0.0, 18.0), phase=R.TO_PICKUP, serving=0, goal=(0.0, 18.0), bin_count=bin1,
@@ -225,7 +225,7 @@ def test_second_role_wait_is_counted():
     assert (r.wait_empty_s, r.wait_second_s) == (1.0, 0.5)
 
 
-# ===== 自分で運ぶかの見積り（transport_choice._committed_slot。計画 §6.5.3） =====
+# ===== 自分で運ぶかの見積り（transport_choice._committed_slot） =====
 def test_committed_slot_of_a_second_uses_the_end_crate():
     w, r1, r2 = _two()
     r2.phase, r2.serving, r2.second, r2.goal = R.TO_PICKUP, 0, True, (0.0, 20.0)
@@ -241,7 +241,7 @@ def test_committed_slot_of_a_second_uses_the_end_crate():
     assert transport_choice._committed_slot(w, phys, r2, {0: 8.0}, d, {0: 13.0}).t == pytest.approx(8.0 + 3.0 + 20.0 + 10.0)
 
 
-# ===== 足し算（1 人・2 台・積載 1・10 m/s・交換 4 s。計画 §6.5.4） =====
+# ===== 足し算（1 人・2 台・積載 1・10 m/s・交換 4 s） =====
 def _line(second: bool):
     seq = tuple(Bunch(0.0, 1000.0 + 5.0 * j, 4.0) for j in range(4))     # (0, 1000) から 5 m おきに 4 kg の房 4 つ
     unit = HarvestUnit((0, 0), seq, (0.0, 1000.0), (0.0, 1015.0))
@@ -310,7 +310,7 @@ def test_watched_passes_the_help_check():
 
 # 2 台めが出ない世界の見張り（小さい圃場 30 × 40 m・4 人・2 台）。30 × 40 m でも 30 × 150 m でも、
 # 2 台めは 1 回も出なかった（2026-12-24 に写しで数えた。02 の棚・垣根、12 の垣根の手伝いなし・あり）。
-# 出る条件の手計算は計画書 §3.2。ここでは、second_robot を真にしても、ありえない動きが出ず、摘んだ物が全部着くことだけを見る。
+# ここでは、second_robot を真にしても、ありえない動きが出ず、摘んだ物が全部着くことだけを見る。
 def _small(exp: str, training: str, help_on: bool = False):
     if exp == "12":
         setup = run.load_setup("cea12_help_harvest")

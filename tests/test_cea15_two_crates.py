@@ -1,6 +1,6 @@
 """cea15 F18（15-10: 10 kg の箱を、自分で運ぶ時に 2 箱まとめて運ぶ）の確かめ。
 
-計画は CEA/experiments/projects/15-sim-fixes/F18-two-crate-carry.md。期待値は計画書 §6.5 の手計算。
+期待値は手計算。
 世界は線の上（x = 0。拠点は (0, 0)。箱 10 kg。歩く 1 m/s。拠点で降ろす 1 箱 10 s）。
 """
 from __future__ import annotations
@@ -70,7 +70,7 @@ def _run(w: World, phys, policy, probe=None):
 
 
 def _watch(cap: int):
-    """毎 tick の見張り。ありえない動きを bad に積む（計画 §6.4.5）。"""
+    """毎 tick の見張り。ありえない動きを bad に積む。"""
     bad: list[tuple] = []
 
     def probe(w: World) -> None:
@@ -93,7 +93,7 @@ def _watch(cap: int):
     return bad, probe
 
 
-# ===== 1 人の足し算（計画 §6.5.1・§6.5.2） =====
+# ===== 1 人の足し算 =====
 def test_two_crates_in_one_trip_by_hand():
     w = _line_world()
     bad, probe = _watch(2)
@@ -126,7 +126,7 @@ def test_one_crate_per_trip_is_unchanged_by_hand():
     assert [e.mode for e in ev] == ["self", "self", "self"]
 
 
-# ===== 見積り（transport_choice.self_carry_time。計画 §6.5.3） =====
+# ===== 見積り（transport_choice.self_carry_time） =====
 def test_estimate_per_crate():
     carry = transport_choice.self_carry_time
     assert carry(_full_at_30(), _phys(1, 0.5), 0) == pytest.approx(100.0)               # 1 箱: 60 + 30 + 10
@@ -135,7 +135,7 @@ def test_estimate_per_crate():
     assert carry(_full_at_30(held_n=1, held_kg=10.0), _phys(2, 0.5), 0) == pytest.approx(100.0)   # 手元に 1 箱: 置けない
 
 
-# ===== 配車が決めた時（agents.self_carry・History-gate の判定。計画 §6.5.4） =====
+# ===== 配車が決めた時（agents.self_carry・History-gate の判定） =====
 def test_gate_holds_when_self_is_faster_and_waits_when_the_robot_is():
     w = _full_at_30()                                                      # ロボットがいない: 自分で運ぶ方が早い
     transport_choice.apply_reject_gate(w, _phys(2, 0.5))
@@ -169,7 +169,7 @@ def test_hold_closes_the_wait_like_self_transport():
     assert (p.credit_s, p.phase_s[P.WAITING]) == pytest.approx((0.3, 0.0))
 
 
-# ===== 2 箱めが満杯・摘む物が無くなった（agents._pick・_claim_or_finish・_self_to_depot。計画 §6.5.5） =====
+# ===== 2 箱めが満杯・摘む物が無くなった（agents._pick・_claim_or_finish・_self_to_depot） =====
 def test_second_full_crate_starts_the_trip_without_a_request():
     p = PickerRT(pos=(0.0, 50.0), seq=LINE, i=1, crate_kg=9.0, pick_left=2.0, phase=P.PICKING,
                  rate_kg_s=0.5, held_kg=10.0, held_n=1)
@@ -202,7 +202,7 @@ def test_out_of_work_with_harvest_units():
     assert w.full_out == 1                                                 # 端数の箱を数えた（手元の箱の分は、この世界では入れていない）
 
 
-# ===== 配車は、手元に箱がある人へロボットを出さない（計画 §6.5.6） =====
+# ===== 配車は、手元に箱がある人へロボットを出さない =====
 def test_no_robot_for_a_picker_holding_a_crate():
     w = _one(10.0 - 0.78125, RobotRT(pos=(0.0, 0.0)))                      # test_cea15_early: 手元に箱が無ければ、出る
     PredictiveAdaptive().dispatch(w, _base(), 0.0)

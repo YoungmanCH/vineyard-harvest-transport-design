@@ -1,5 +1,5 @@
-"""22 最終実験: 方法どうしの比べ（A〜F・Q）を、収穫期に借りる費用の形で行う。計画書 3.10「借りる形の採点」。使い方は score.py と同じ（pick・score）。
-式・係数・余裕・選び方は score.py と model.py（fixed.json で固定）をそのまま使い、費用の形と値段の点だけを替える。"""
+"""前の版の式（model/fitted.py）の確かめ: 設計の選び方どうしの比べ（A〜F・Q）を、収穫期に借りる費用の形で行う。論文では使っていない。使い方は score.py と同じ（pick・score）。
+式・係数・余裕・選び方は score.py と model/fitted.py（fixed.json に記録した時点の物）をそのまま使い、費用の形と値段の点だけを替える。"""
 import os, sys
 from pathlib import Path
 import numpy as np

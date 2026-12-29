@@ -158,7 +158,7 @@ def _held_s(w: World, tr: TrafficState, rid: int, k: Key, y0: float, y_end: floa
     beyond = [(y, s, man) for y, s, man in seen
               if y is not None and -band - EPS <= d * (y - y0) <= abs(y_end - y0) + band + EPS]
     r = w.robots[rid]
-    to = mate(r) if r.phase is R.TO_PICKUP else None   # 組の中の向かう相手（loss.leg と同じ。一覧 73）
+    to = mate(r) if r.phase is R.TO_PICKUP else None   # 組の中の向かう相手（loss.leg と同じ）
     return use_wait_est.group_wait_s(w, tr, rid, k, y0, y_end, who, crate_ys, beyond, to)
 
 
@@ -190,7 +190,7 @@ def _go(w: World, tr: TrafficState, rid: int, job: Job, step: float, secs: float
     kd = key_of(ru, lp, D)
     # 枕地にいる台が、この道で初めに入る通路。入口で待つ道（opt.hold）では pts が入口で切れているので、切る前の道
     # （opt.line）で見る: 入口で待つ間も、その通路へ入る道のまま（(p4)「その人が出るまで、乗り物は入口で待つ」・入口の
-    # 枕地へ出た人は、台が入口を通り過ぎるまで枕地で待つ。一覧 64）
+    # 枕地へ出た人は、台が入口を通り過ぎるまで枕地で待つ）
     gate = _first_aisle(w, tr, rid, list(opt.line)) if job.ask else None
     if gate is not None:
         _reask(w, tr, rid, gate[2], gate[0])
@@ -277,7 +277,7 @@ def _go(w: World, tr: TrafficState, rid: int, job: Job, step: float, secs: float
     if opt.hold is not None and spot is None and tr.asking.get(rid):
         # 入口で待つ道を選んだ間も、頼んだ人がいれば、入口で道を空けてもらっている台（(p5)「入口で道を空けてもらって
         # いる台は、行く手を持つ」）: 行く手は、切る前の道で見る（切った道では、行く手が無くなり、頼みが 1 tick で
-        # 切れて、枕地へ出た人が戻る。一覧 64）
+        # 切れて、枕地へ出た人が戻る）
         route_pts = list(opt.line)
     ah = use_cut_in.ahead_of(w, tr, rid, route_pts, pos, cause, max(late_s, _start_s(w, tr, rid, pos[1])))   # (p5) 行く手
     tr.plan.setdefault(rid, {})["job"] = job               # (p5) 人の側が、失う時間を出す時に読む（cut_loss）
@@ -296,7 +296,7 @@ def _go(w: World, tr: TrafficState, rid: int, job: Job, step: float, secs: float
     if cause is not None:
         first = tr.cause.get(rid, ("", -9)) != (cause, tr.tick - 1)
         memo0 = tr.plan.get(rid, {}).get("person_wait")
-        tr.lost_now[rid] = (tr.tick, cause, lost, first, tr.cause.get(rid), memo0)   # 一覧 112: 受け渡しに回したら外す
+        tr.lost_now[rid] = (tr.tick, cause, lost, first, tr.cause.get(rid), memo0)   # 受け渡しに回したら外す
         if cause == "aisle":
             tr.aisle_wait_s[rid] += lost
             if w.robots[rid].was_second:                 # cea15 F20 (11b): 2 台めから 1 台めになった台の入口の待ち
@@ -363,7 +363,7 @@ def _reverse_extra(w: World, tr: TrafficState, rid: int, job: Job, line: Sequenc
     戻る時間は、どちらにも入れない。"""
     v, back = tr.rules.speeds[rid], 0.0 if up else tr.rules.height
     free = replace(job, ask=True, must_ask=False,          # 今の道で選んだ通り方は、見込みに効かせない（(h5) 小さい方）
-                   straight=False)                         # 余分を出す時だけ、全部の道を並べる（引き返す台も。一覧 101）
+                   straight=False)                         # 余分を出す時だけ、全部の道を並べる（引き返す台も）
 
     def current(p: list[Coordinate]) -> bool:
         return len(p) == len(line) and all(geometry.distance(a, b) <= EPS for a, b in zip(p, line))
@@ -406,7 +406,7 @@ def _ring(w: World, tr: TrafficState, rid: int, job: Job, step: float,
             y_end = route.rest_end(w, tr, job, k, y, tr.back[rid][1])
             clear_now = _sweep(w, tr, rid, k, y, y_end, None, True)[1] is None
     if job.straight and now is not None:
-        # (h10)(h15) 引き返して渡すと決めた台（一覧 101）: 輪の後退は、今のまま（余分を見ない比べ）。輪でなく、(h15) の比べで
+        # (h10)(h15) 引き返して渡すと決めた台: 輪の後退は、今のまま（余分を見ない比べ）。輪でなく、(h15) の比べで
         # 回る方が短ければ、出る道を選び、「出続ける」と決めた事にする（1 回の受け渡しで 1 回まで。early.go_around）
         e = fleet.retreat(w, tr, rid, up, INF, clear_now, now)
         if e is None and not early.went_around(tr, rid):
@@ -454,7 +454,7 @@ def drive_for(w: World, rid: int, target: Coordinate, speed: float, budget: floa
     line = route.way(w, tr, rid, job, dry=True, opts=opts).line
     full = sum(geometry.distance(a, b) for a, b in zip(line, line[1:]))
     pos = _go(w, tr, rid, job, speed * budget, budget, opts)[0]
-    if geometry.distance(pos, target) <= EPS and geometry.distance(job.D, target) <= 1e-6:   # 一覧 111: 着くのは、
+    if geometry.distance(pos, target) <= EPS and geometry.distance(job.D, target) <= 1e-6:   # 着くのは、
         return target, True, min(budget, full / speed)     # 走れる道のりの中で行き先に届いた時だけ（kin.advance と同じ 1e-9）
     return pos, False, budget
 

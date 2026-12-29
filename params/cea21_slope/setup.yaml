@@ -1,4 +1,4 @@
-# cea21 — 傾斜そのもの（積載を減らす・歩く速さを下げる）。計画 CEA/experiments/projects/21-slope-impassable/plan.md。
+# cea21 — 傾斜そのもの（積載を減らす・歩く速さを下げる）。
 #   コードは変えない。13 と同じ掃引で、積載と歩く速さだけを振る。通れない所は置かない。
 conditions:
   - {name: M3, scale: 中, width: 100.0, length: 100.0, pickers: 5, robots: 2}
