@@ -9,3 +9,4 @@ results/
 *.tmp
 .env
 *.pem
+aggregate/out/

@@ -1,0 +1,13 @@
+"""論文の図 3（人数と完了時間・待ち）と図 4（人数と必要台数）の csv を作る。tree8 で動かす。usage: figdata.py <fine と compare の 1 ha の行> <stages6.py の出力 pkl>
+図 3: 混雑なし・1 回（実験 1）、1 ha（100 × 100 m）、20 kg の箱、隅の拠点、反収 1.0、3.5 箱/h。図 4: 混雑あり・3 回（実験 6・7）、407 圃場。式は model.py（固定）。"""
+import sys, json, pickle; from pathlib import Path
+Q = Path(__file__).resolve().parent; sys.path[:0] = [str(Q), str(Q.parent), str(Q.parent / "model"), "."]; OUT = Q / "out"; OUT.mkdir(exist_ok=True); sys.dont_write_bytecode = True
+import numpy as np, pandas as pd, fitted as M, pick6 as P
+R = [json.loads(l) for l in open(sys.argv[1])]; R = [r for r in R if r["ok"] and r["depot"] == "corner" and not r["body"] and r["kappa"] == 2]; W = [P.of_record(r) for r in R]
+d = pd.DataFrame([{k: r[k] for k in ("W", "H", "training", "spacing", "yield_x", "rate", "way", "crate", "N", "R", "depot", "kappa", "speed", "mech_s", "walk", "body", "u")} for r in R]); g = M.geo(d); o = M.model(g, parts=True)
+f3 = d[["training", "way", "N", "R"]].assign(hours=[w.hours for w in W], hours_fair=[P.fair_hours(w) for w in W], hours_model=o[0] / 3600, wait_s=[w.call_s if w.design.way == "hand" else np.nan for w in W], wait_model_s=np.where(d.way == "hand", o[4], np.nan)); assert not f3.duplicated(["training", "way", "N", "R"]).any(); f3 = f3.sort_values(["training", "way", "R", "N"]); f3.round(4).to_csv(OUT / "fig_crew.csv", index=False)
+t = pickle.load(open(sys.argv[2], "rb"))["台数"]; t = t[(t.順 == 0)].reset_index(drop=True); x = pd.DataFrame(dict(W=t.W, H=t.H, training=t.仕立て, spacing=t.畝間, yield_x=t.反収, rate=t.速度, way=t.運び方, crate=t.箱, N=t.人, R=1, depot=t.拠点, kappa=t.積載, speed=.5, mech_s=20., walk=0., body="", u=.1)); x["R_model"] = M.need(M.geo(x))
+x["R_sim"] = t.必要.where(t.言い方 == "決まった"); x["state"] = t.言い方; f4 = x[["W", "H", "training", "spacing", "yield_x", "rate", "way", "crate", "depot", "kappa", "N", "R_sim", "R_model", "state"]]; f4.to_csv(OUT / "fig_fleet.csv", index=False)
+print("図 3 の行", len(f3)); print(f3[(f3.R.isin([0, 2, 5]))].pivot_table(index=["training", "way", "R"], columns="N", values="hours").round(0).to_string()); h = f3[f3.way == "hand"]; print(h[h.R.isin([1, 2, 5])].pivot_table(index=["training", "R"], columns="N", values=["wait_s"]).round(0).to_string())
+print("完了時間の外れの中央 %", f3.assign(e=100 * (f3.hours_model / f3.hours_fair - 1).abs()).groupby("way").e.median().round(1).to_dict())
+z = f4[(f4.state == "決まった")]; print("図 4 決まった組", len(z), "/", len(f4), "式が解なし（0）", int((z.R_model == 0).sum())); y = z[z.R_model > 0].assign(diff=lambda q: q.R_model - q.R_sim); print("台数の差（式 − 計算）", y.groupby("way")["diff"].value_counts().unstack(0).fillna(0).astype(int).to_string()); print(z.groupby(["way", "N"]).agg(n=("R_sim", "size"), 計算=("R_sim", "median"), 式=("R_model", "median")).unstack(0).to_string())

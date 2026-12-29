@@ -64,6 +64,8 @@ def haul(g, tp_end, gp=None):
         D0 = dist(c[j] * te); soon = c[j] * te + 2 * D0 / v + 2 * tm       # 直ちに運ぶ場合（式 (2) の第 1 項）
         D1 = dist(td); late = td + ((2 * D1 + (k - 1) * gp) / (v * k) + 2 * tm) * per       # 運搬を待つ場合（式 (2) の第 2 項）
         bs += np.where(late > soon, (2 * D1 + (k - 1) * gp) / (v * k) + 2 * tm, (2 * D0 + (k - 1) * gp) / (v * k) + 2 * tm) / NC; td = np.maximum(soon, late); dw = np.maximum(dw, td - c[j] * te)
+    lat1 = sum(np.abs(W + S * s - (nb - .5) * W / nb) for s in _SP) / len(_SP); D_last = np.where(corner, W, lat1) + H / 2           # 最後の箱（c = 1）の D。集荷拠点を移す場合は、最後の帯の真ん中の前から
+    td = np.maximum(td, te + 2 * D_last / v + 2 * tm)                   # t_d(1) は、c = 1 の式 (2) の第 1 項より早くならない（上の繰り返しは区間の中央の c までなので、最後の箱を足す）
     return td, bs, dw
 
 

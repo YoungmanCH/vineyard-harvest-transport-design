@@ -168,6 +168,14 @@ def sim_need(d):
     return q
 
 
+def machine_error(z):
+    """必要台数の外れを台数で数える。z は、列 Rs・ok（水準ごとに、シミュレーションで制約を満たしたか）・sim・model の在る組。式の台数は、評価した水準のうち、それ以上で最小の水準に直す（steps と同じ）。
+    返す物: 式にも記録にも必要台数が在る組の数、その組の平均絶対誤差 [台] と 1 台以内の割合、必要台数の有無の一致、式に必要台数が在る組の数、その台数で制約を満たす割合。"""
+    lev = lambda Rs, m: next((i for i, r in enumerate(Rs) if m and r >= m), None); i = [lev(a, m) for a, m in zip(z.Rs, z.model)]
+    mod = np.array([a[k] if k is not None else 0 for a, k in zip(z.Rs, i)]); sim = z.sim.fillna(0).astype(int).to_numpy(); met = np.array([bool(o[k]) for o, k in zip(z.ok, i) if k is not None]); f = (mod > 0) & (sim > 0); d = np.abs(mod - sim)[f]
+    return dict(両方に在る組=int(f.sum()), 平均絶対誤差=d.mean() if len(d) else np.nan, 一台以内=(d <= 1).mean() if len(d) else np.nan, 有無の一致=((mod > 0) == (sim > 0)).mean(), 式に在る組=len(met), 制約を満たす=met.mean() if len(met) else np.nan)
+
+
 def needs(q, mneed):
     """組ごとに、式の必要台数（model）と、水準の差（st ＝ 式 − 記録）を足す。数えるのは、水準が 3 つ以上ある組。"""
     q = q.copy(); q["model"] = [mneed[gkey(r)] for r in q.to_dict("records")]
@@ -176,6 +184,7 @@ def needs(q, mneed):
     for way, x in z.groupby("way"):
         out[way] = dict(組=len(x), 同じ=float((x.st == 0).mean()), 前後1水準まで=float((x.st.abs() <= 1).mean()), 少なく2水準以上=float((x.st <= -2).mean()), 多く2水準以上=float((x.st >= 2).mean()))
     print("\n2 必要台数（水準が 3 つ以上ある組。水準の差 ＝ 式 − 記録）\n" + (pd.DataFrame(out).T.round(3).to_string() if out else "組が無い"))
+    if len(z): print("\n必要台数の外れ（台数。同じ組）\n" + pd.DataFrame({**{str(w): machine_error(x) for w, x in z.groupby("way")}, "合わせて": machine_error(z)}).T.round(3).to_string())
     return q
 
 
@@ -240,9 +249,12 @@ def selftest():
     assert need_level(Rs, [False, False, False, False]) is None and need_level(Rs, [True, True, True, True]) == 1
     # 水準の差: ① 式 4 台 → 評価した水準では 5（4 番め）、記録 2（2 番め）→ ＋2。② 式 1、記録 3 → 1 番め − 3 番め ＝ −2。③ 式も記録も無い → 0。④ 式が無い、記録 5 → 5 番め − 4 番め ＝ ＋1。⑤ 式 2、記録 2 → 0。
     assert steps(Rs, 4, 2) == 2 and steps(Rs, 1, 3) == -2 and steps(Rs, 0, None) == 0 and steps(Rs, 0, 5) == 1 and steps(Rs, 2, 2) == 0
+    # 台数の誤差（水準 1・2・3・5）: 式 4 → 5 台、記録 2 → 3 台違い。式 2、記録 3 → 1 台違いで、2 台は制約を満たさない。式 2・記録 2 → 0。式が無い・記録 5 → 有無が不一致。両方無い → 一致。
+    x = pd.DataFrame(dict(Rs=[Rs] * 5, model=[4, 2, 2, 0, 0], sim=[2, 3, 2, 5, np.nan], ok=[[False, True, True, True], [False, False, True, True], [False, True, True, True], [False, False, False, True], [False] * 4])); r = machine_error(x)
+    assert (r["両方に在る組"], r["式に在る組"]) == (3, 3) and abs(r["平均絶対誤差"] - 4 / 3) < 1e-12 and abs(r["一台以内"] - 2 / 3) < 1e-12 and abs(r["有無の一致"] - .8) < 1e-12 and abs(r["制約を満たす"] - 2 / 3) < 1e-12
     # 料金: 相手 100、用いる設計のほかの費用 70、台数 × 時間 20、賃金 1177 → 30 ÷ 20 × 1177 ＝ 1765.5
     assert abs(F.fee_of(100.0, 70.0, 20.0, 1177.0) - 1765.5) < 1e-9
-    print("決まり: 必要台数 4 通り・水準の差 5 通り・料金 1 通りが、手の計算と合った")
+    print("決まり: 必要台数 4 通り・水準の差 5 通り・台数の誤差 5 組・料金 1 通りが、手の計算と合った")
     f = A.Farm("check", 60.0, 40.0, "overhead", 3.0, 0.8, 6.0); row = lambda way, n, r, h, by=0: P.Row(f, A.Design(way, "kg20", n, r, "corner"), 2, "", 0, h, 100, 1.0, False, 0.0, by)
     # 借りる形の費用（賃金を 1 と置く）: 自己運搬 12 人 × 10 h ＝ 120。機構 6 人・2 台・12 h → a ＝ 72、b ＝ 2 × 12 ＝ 24。人が積む 6 人・2 台・12 h・ロボットの箱 90 → a ＝ 72 ＋ 90 × 10 s ÷ 3600 ＝ 72.25、b ＝ 24。
     o = F.options({(r.farm, r.design, r.kappa): [r] for r in (row("self1", 12, 0, 10.0), row("mech", 6, 2, 12.0), row("hand", 6, 2, 12.0, 90))}, lambda r: r.hours)

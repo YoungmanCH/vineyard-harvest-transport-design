@@ -24,6 +24,7 @@ def curve(R):
     gp = float(K.gap(d)[0][0]); k, v, tm, per = float(g.k), float(g.speed), float(g.mech_s), float(g.C) / R / K.NC; c = (np.arange(K.NC) + .5) / K.NC; td = 0.; out = []
     for j in range(K.NC):                                      # Eq. (2), corner depot: D(c) = W c + L/2
         D = g.W * c[j] + g.H / 2; b = (2 * D + (k - 1) * gp) / (v * k) + 2 * tm; soon = c[j] * Th + 2 * D / v + 2 * tm; late = td + b * per; td = max(soon, late); out.append((R, c[j], c[j] * Th / 3600, td / 3600, int(late > soon)))
+    td = max(td, Th + 2 * (g.W + g.H / 2) / v + 2 * tm)        # the last crate (c = 1), first term of Eq. (2)
     assert abs(td - Tm) < 1e-6 * Tm, (td, Tm)                  # same as the completion time of the model
     return pd.DataFrame(out, columns=["R", "c", "tp_h", "td_h", "waits"]), dict(R=R, C=float(g.C), a_s=a, b_s=b0, Th_h=Th / 3600, T_h=Tm / 3600, rho=g.N * b0 / (R * a), S_h=float(L.dwell(d, L.model(d, parts=True), spread=False)[0]) / 3600)
 

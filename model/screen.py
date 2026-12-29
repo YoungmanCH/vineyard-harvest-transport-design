@@ -5,7 +5,7 @@
   python model/screen.py candidates <need_model.csv> <出力の csv>   記録は要らない。検証用の 72 圃場の組ごとに、評価する台数の水準と、式の水準の前後 1 水準の候補を書く
                                                                    （need_model.csv は python model/validate.py model <フォルダ> が書く）
   python model/screen.py count <need.csv>                          記録が要る。need.csv は python model/validate.py score が書く（列 Rs・ok・sim・model・st を読む）。
-                                                                   候補の中にシミュレーションの必要台数が入る割合と、確定に要る水準の数を数える
+                                                                   候補の中にシミュレーションの必要台数が入る割合と、確定に要る水準の数を、水準が 3 つ以上の組と、すべての組で数える
 
 確定の手順（settle）: 式の水準から始める。その水準が制約を満たせば 1 水準ずつ下へ、満たさなければ 1 水準ずつ上へ進み、「満たす水準のすぐ下が満たさない」所で止める（端に着いたら止める）。
 式が「無い」と言う時は、最も上の水準から始める。式の台数が水準の間に在る時は、すぐ上の水準から始める。"""
@@ -62,8 +62,8 @@ def candidates(need_csv, out):
 
 
 def count(need_csv):
-    n = pd.read_csv(need_csv); n["Rs"] = n.Rs.map(ast.literal_eval); n["ok"] = n.ok.map(ast.literal_eval); n = n[n.Rs.map(len) >= 3]
-    for way, g in list(n.groupby("way")) + [("合わせて", n)]:
+    n = pd.read_csv(need_csv); n["Rs"] = n.Rs.map(ast.literal_eval); n["ok"] = n.ok.map(ast.literal_eval); z = n[n.Rs.map(len) >= 3]
+    for way, g in list(z.groupby("way")) + [("合わせて（水準が 3 つ以上の組）", z), ("合わせて（すべての組）", n)]:
         L = g.Rs.map(len).to_numpy(); sim = g.sim.fillna(0).astype(int).to_numpy(); st = g.st.to_numpy(); k = np.array([len(window(rs, m)) for rs, m in zip(g.Rs, g.model)])
         r = np.array([settle(rs, ok, m) for rs, ok, m in zip(g.Rs, g.ok, g.model)])
         print(f"{way}: 組 {len(g)}  水準の数 平均 {L.mean():.2f}  候補（前後 1 水準）に記録の必要台数が入る {np.mean(np.abs(st) <= 1):.4f}  候補の水準 平均 {k.mean():.2f}（全部の水準に対する比 {k.sum() / L.sum():.3f}）")
