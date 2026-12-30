@@ -95,3 +95,14 @@ def test_one_side_left_out_gives_no_fee_limit():
 def test_constants_are_the_ones_of_the_experiments():
     import pick6
     assert tool.KINDS == pick6.KINDS and tool.MOVE_FROM_HA * 1e4 == A.MOVE_FROM_M2
+
+
+def test_a_required_saving_lowers_the_fee_limit():
+    q = dict(BIG, kinds=list(tool.KINDS)); r0, same, r5, r40 = page("[tool.evaluate(x) for x in q]", [q, dict(q, saving=0), dict(q, saving=5), dict(q, saving=40)])
+    assert r0 == same and {k: x for k, x in r0.items() if k != "limit"} == {k: x for k, x in r5.items() if k != "limit"}      # 上限のほかは変わらない
+    m, x = r5["limit"]["without"], r5["limit"]["robot"]
+    assert m == r0["limit"]["without"] and abs(r5["limit"]["fee"] - (0.95 * m["cost"] - x["labour"]) / x["machine_h"]) < 1e-6
+    assert r0["limit"]["fee"] > r5["limit"]["fee"] > 0 > r40["limit"]["fee"]
+    at = page("tool.evaluate(q)", dict(q, fee=r5["limit"]["fee"]))["stages"]["automated"]["best"]["cost"]                     # その料金で、ロボットの最安がちょうど 5% 安い
+    assert abs(at / m["cost"] - 0.95) < 1e-9
+    assert page("tool.evaluate(q)", dict(saving=60)) == {"outside": {"saving": [0, 50]}}

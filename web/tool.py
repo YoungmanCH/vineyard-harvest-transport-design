@@ -27,10 +27,11 @@ DUE_MAX = 80.0                                                             # the
 # Limits accepted by the page = ranges of the conditions of the experiments (spacing depends on the training system)
 RANGE = {"W": (40, 200), "H": (25, 155), "yield_kg_m2": {"overhead": (0.96, 2.56), "overhead_nocross": (0.96, 2.56), "vsp": (0.78, 2.08)},
          "spacing": {"overhead": (2.5, 6.0), "overhead_nocross": (2.5, 6.0), "vsp": (2.0, 3.5)}, "rate_kg_h": (30, 170), "people": (1, MAX_PEOPLE),
-         "due_h": (10, DUE_MAX), "fee": (0, 100000), "wage": (1, 100000), "price": (0, 100000)}
+         "due_h": (10, DUE_MAX), "fee": (0, 100000), "wage": (1, 100000), "price": (0, 100000), "saving": (0, 50)}
 DEFAULT = dict(W=100.0, H=50.0, training="overhead", spacing=4.0, yield_kg_m2=1.6, rate_kg_h=70.0, crates=("kg10", "kg20"), people=20, crew="upto", due_h=80.0,
-               fee=100.0, wage=1177.0, price=100.0, depot="best", kinds=KINDS, fee_step=10)
+               fee=100.0, wage=1177.0, price=100.0, depot="best", kinds=KINDS, fee_step=10, saving=0.0)
 # wage, fee and price are in one currency, whichever it is: the designs depend only on their ratios. fee_step: interval of the fee in "curve"
+# saving: rent only if the cost is lower by this share [%] or more; it changes the fee limit only
 
 
 def stand_ins():
@@ -131,13 +132,16 @@ def evaluate(q):
 def fee_limit(opt, stage, wage, show, rows, q):
     """The fee [yen/h] below which automation is the cheapest: the largest (H0 - H1) x wage / machine hours over the automated designs (the adoption threshold fee of the paper; the design is chosen again at that fee).
     The remotely operated carrier pays the same fee and one operator each, so it is never cheaper than the robot of the same design, and it does not move this value. None when either side has no design within the limits.
+    With a required saving, H0 x wage is multiplied by (1 - saving): at the limit, automation costs exactly that much less.
     When that robot (hand) is left out, the carrier can be the cheapest way without robots. It pays the fee too, so there is no single limit: None."""
     ref = min(((o[1], str(x[2]), x) for x, o in opt.items() if o[0] and stage(x) != "automated" and x[1] != "remote"), default=None)
     if ref is None: return None
-    top = max((((ref[0] - o[1]) / o[2] * wage, str(x[2]), x) for x, o in opt.items() if o[0] and stage(x) == "automated"), default=None)
+    highest = lambda h0: max((((h0 - o[1]) / o[2] * wage, str(x[2]), x) for x, o in opt.items() if o[0] and stage(x) == "automated"), default=None)
+    top = highest(ref[0])
     if top and "hand" not in q["kinds"]:
         at = min(q["fee"], top[0]) / wage
         if any(o[1] + o[2] * at < ref[0] for x, o in opt.items() if o[0] and x[1] == "remote"): return None
+    if q["saving"]: top = highest(ref[0] * (1 - q["saving"] / 100))
     return top and dict(fee=float(top[0]), without=show(ref[2], opt, rows), robot=show(top[2], opt, rows))
 
 
