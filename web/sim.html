@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>畑の中の動きを見て比べる</title>
+<style>
+:root { --bg:#f7f7f4; --card:#ffffff; --ink:#191919; --sub:#5c5c5c; --line:#dcdcd6; --main:#2d5b3f; --main-ink:#ffffff; --robot:#257de0; --hand:#c4500f; --good:#0b6b2b; --bad:#b3261e; --soft:#eef3ee; --vine:#7fa87f; --picked:#d9ddd3; --crate:#8a5a00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121412; --card:#191919; --ink:#efefef; --sub:#a8a8a8; --line:#363a36; --main:#7fc197; --main-ink:#10160f; --robot:#4a9ff5; --hand:#f0853f; --good:#6fd08c; --bad:#ff9a90; --soft:#1f2620; --vine:#4f8059; --picked:#2f342f; --crate:#e4b45a; } }
+* { box-sizing:border-box; }
+a { color:var(--robot); }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif; }
+header, main, footer { max-width:1180px; margin:0 auto; padding:0 16px; }
+header { padding-top:20px; } footer { padding-bottom:40px; }
+.top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+h1 { font-size:1.5rem; line-height:1.4; margin:0 0 6px; text-wrap:balance; }
+h2 { font-size:1.1rem; margin:0 0 10px; }
+p { margin:0 0 10px; }
+.sub, small { color:var(--sub); font-size:.88rem; }
+button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:9px 14px; min-height:44px; }
+#lang { white-space:nowrap; flex:none; }
+button:hover { border-color:var(--main); } button[aria-pressed=true] { border:2px solid var(--main); background:var(--soft); padding:8px 13px; }
+button.go { width:100%; background:var(--main); color:var(--main-ink); border-color:var(--main); font-weight:700; }
+button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:3px solid var(--robot); outline-offset:2px; }
+.cols { display:grid; grid-template-columns:minmax(0,370px) minmax(0,1fr); gap:20px; align-items:start; padding-bottom:30px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:20px; }
+fieldset { border:0; padding:0; margin:0 0 18px; min-width:0; } legend { font-weight:700; padding:0; margin-bottom:6px; }
+.row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:6px 0; border-top:1px solid var(--line); }
+.num { display:flex; align-items:center; gap:6px; } .num b { font-weight:400; font-size:.85rem; color:var(--sub); min-width:3.2em; }
+input[type=number] { width:92px; font:inherit; font-size:1.05rem; text-align:right; padding:8px; border:1px solid var(--sub); border-radius:8px; background:var(--card); color:var(--ink); min-height:44px; }
+select { font:inherit; padding:8px; min-height:44px; border:1px solid var(--sub); border-radius:8px; background:var(--card); color:var(--ink); max-width:230px; }
+.bad input { border:2px solid var(--bad); } .err { grid-column:1/-1; color:var(--bad); font-size:.88rem; margin:0; }
+.tools { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+#map { width:100%; display:block; touch-action:manipulation; cursor:crosshair; border-radius:8px; background:var(--soft); }
+.films { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.film h3 { font-size:1rem; margin:0 0 6px; } .film canvas { width:100%; display:block; border-radius:8px; background:var(--soft); }
+.dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; }
+.play { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; } .play input { flex:1; min-width:160px; min-height:44px; }
+.key { display:flex; flex-wrap:wrap; gap:2px 16px; font-size:.88rem; color:var(--sub); }
+.key i { display:inline-block; width:11px; height:11px; margin-right:5px; vertical-align:-1px; }
+.wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th, td { border-top:1px solid var(--line); padding:8px; text-align:left; vertical-align:top; line-height:1.5; } thead th { border-top:0; } tbody th { font-weight:400; color:var(--sub); font-size:.9rem; width:32%; }
+.total td { font-weight:700; font-size:1.1rem; } .g { color:var(--good); font-weight:700; } .b { color:var(--bad); font-weight:700; }
+.verdict { border-left:6px solid var(--main); padding:2px 0 2px 14px; margin:0 0 14px; } .verdict strong { font-size:1.35rem; line-height:1.4; display:block; text-wrap:balance; }
+progress { width:100%; height:12px; accent-color:var(--main); }
+@media (max-width:900px) { .cols { grid-template-columns:minmax(0,1fr); } } @media (max-width:560px) { .films { grid-template-columns:minmax(0,1fr); } h1 { font-size:1.25rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1 data-t="title"></h1><button id="lang" type="button"></button></div>
+  <p class="sub" data-t="lead"></p>
+  <p><a id="back" href="./" data-t="back"></a></p>
+</header>
+<main class="cols">
+  <form class="card" id="form" novalidate></form>
+  <div>
+    <section class="card"><h2 data-t="mapT"></h2><div class="tools" id="tools" role="group"></div><p class="sub" id="hint"></p><svg id="map" role="img"></svg><p class="sub" id="moveNote"></p><p class="err" id="mapErr"></p></section>
+    <section class="card" id="answer" aria-live="polite"><p class="sub" id="state"></p><progress id="bar" max="1" value="0" hidden></progress><div id="body"></div></section>
+  </div>
+</main>
+<footer><p class="sub" data-t="foot"></p></footer>
+<script>
+"use strict";
+const T = {
+ja: { title: "畑の中の動きを見て比べる", lead: "畑の形、集荷場、始める場所、通れない所を決めると、今のやり方と運搬ロボットの収穫を、同じ畑・同じ人で 1 回ずつ動かして比べます。入力した内容は、この端末の外に送りません。", back: "← 計算だけのページに戻る", lang: "English",
+  foot: `1 回のシミュレーションの値です。人の速さや仕事の順で変わります。畑の中の混雑、天候、傾斜、故障、休憩は入れていません。実際の畑での成果を保証するものではありません。<a href="https://github.com/YoungmanCH/vineyard-harvest-transport-design">計算の中身（プログラム）を見る</a>`,
+  g1: "畑", g2: "人と時間", g3: "今のやり方", g4: "ロボット", g5: "お金", W: "畑の幅", H: "左の端の畝の長さ", HR: "右の端の畝の長さ", spacing: "畝の間隔", y: "収量", training: "仕立て", overhead: "棚（隣の畝へ抜けられる）", overhead_nocross: "棚（抜けられない）", vsp: "垣根",
+  people: "収穫する人数", rate: "1 人が 1 時間に摘む量", due: "収穫に使える時間", crate: "箱", kg10: "10 kg の箱", kg20: "20 kg の箱", hand: "運び方", way: "種類", robots: "台数", load: "1 回に運ぶ箱", wage: "時給", fee: "1 台 1 時間の料金", cur: "お金の単位", jpy: "円", usd: "ドル",
+  handcart: "手押しの運搬車", self1: "手で運ぶ", mech: "自律（積み下ろしも自動）", hand_r: "自律（人が積む）", follow_f2: "1 人に 1 台つく", um: "m", uy: "kg/10a", up: "人", ukg: "kg", uh: "時間", un: "台", ub: "箱", ujpy: "円", uusd: "ドル", go: "動かして比べる", stop: "止める",
+  mapT: "畑の図", near: "手前", far: "奥", tDepot: "集荷場を置く", tStart: "始める場所を置く", tBlock: "通れない所を置く", tClear: "通れない所を全部消す", kind: "通れない所", robot: "ロボットだけ通れない", both: "人もロボットも通れない",
+  hDepot: "図の手前か奥の端を押すと、そこに集荷場を置きます。", hStart: "図の手前か奥の端を押すと、全員がそこから収穫を始めます。", hBlock: "畝の間を押すと、通れない所を置きます。もう一度押すと消えます。", mDepot: "集荷場", mStart: "始める所",
+  range: (a, b) => `${a}〜${b} の間で入れてください`, int: "整数で入れてください", rows: (n) => `この畑では ${n} 人までです`, big: "1 枚 2 ha までです", empty: "数字を入れてください",
+  moving: "集荷場は、収穫に合わせて 50 a ごとに移します。図の端を押すと、その場所に固定します。",
+  noCart: "通れない所がある畑では、手押しの運搬車は計算できません。今のやり方は「手で運ぶ」にしました。", e: { handcart_blocks: "通れない所がある畑では、手押しの運搬車は計算できません。", block_edge: "通れない所は、畑の端から 0.5 m より内側に置いてください。", block_two: "「人もロボットも通れない所」は、1 つの畝間に 1 つまでです。", block_all: "通れない所の無い畝間を、1 本は残してください。", unfinished: "この条件では、最後まで収穫と運搬が終わりませんでした。", move: "この置き方は計算できません。" },
+  loading: "準備をしています（初めは 20 秒ほどかかります）", ready: "畑を決めて「動かして比べる」を押してください。", run: (n) => `${n}を動かしています`, est: (s) => `（2 つで約 ${s}）`, sec: (x) => x < 90 ? `${x} 秒` : `${Math.round(x / 60)} 分`, fail: "計算できませんでした。通信を確かめて、開き直してください。", stale: "条件が変わりました。もう一度「動かして比べる」を押してください。", done: (a, k) => `${a} a、葡萄 ${k} kg を収穫しました`,
+  only: (n) => `${n}だけが、期限に間に合いました`, over: (n, h) => `${n}は、期限を約 ${h} 時間過ぎました。`,
+  faster: (n, h) => `${n}の方が、約 ${h} 時間早く終わりました`, same: "終わる時間は、ほとんど同じでした", cheap: (n, d, p) => `費用は${n}の方が約 ${d}（${p}%）安くなりました。`, sameCost: (d, p) => `費用の差は約 ${d}（${p}%）と小さく、人の速さなどが少し違えば、入れ替わることがあります。`,
+  rTime: "終わるまで", rDue: "期限", rPH: "人の作業時間の合計", rWalk: "1 人が歩いた距離", rLab: "人件費", rRent: "ロボットの料金", rTot: "合計", rCr: "運んだ箱", ok: "間に合う", late: "間に合わない", hours: (x) => `${x} 時間`, box: (x) => `${x} 箱`,
+  play: "再生", pause: "止める", speed: "速さ", clock: (h) => `始めてから ${h} 時間`, slider: "時刻", kP: "摘む人", kW: "待つ人", kR: "ロボット", kV: "まだ摘んでいない", kD: "摘み終えた", kC: "畝に置いた箱", kB: "通れない所", money: (x, c) => c === "usd" ? `${x} ドル` : `${x} 円`, prog: (p) => `${p}% を運び終えた` },
+en: { title: "Watch and compare the harvest in your field", lead: "Set the shape of the field, the collection point, the starting point and impassable spots. The present way of working and the transport robot are each simulated once, in the same field with the same people. Your inputs do not leave this device.", back: "← Back to the page that only calculates", lang: "日本語",
+  foot: `Values of a single simulation; they vary with the pace of the people and the order of the work. Congestion, weather, slopes, breakdowns and breaks are not included. The results do not guarantee results in a real field. <a href="https://github.com/YoungmanCH/vineyard-harvest-transport-design">See the program</a>`,
+  g1: "Field", g2: "People and time", g3: "Present way", g4: "Robot", g5: "Money", W: "Field width", H: "Row length, left edge", HR: "Row length, right edge", spacing: "Row spacing", y: "Yield", training: "Trellis system", overhead: "Overhead (rows can be crossed)", overhead_nocross: "Overhead (cannot be crossed)", vsp: "Hedgerow",
+  people: "People picking", rate: "Picking per person per hour", due: "Time available", crate: "Crates", kg10: "10 kg", kg20: "20 kg", hand: "Means", way: "Type", robots: "Number of robots", load: "Crates per trip", wage: "Hourly wage", fee: "Fee per robot per hour", cur: "Currency", jpy: "Yen", usd: "US dollars",
+  handcart: "Hand carts", self1: "Carrying by hand", mech: "Autonomous (loads and unloads)", hand_r: "Autonomous (pickers load)", follow_f2: "One robot follows each picker", um: "m", uy: "t/ha", up: "people", ukg: "kg", uh: "h", un: "", ub: "", ujpy: "yen", uusd: "USD", go: "Run and compare", stop: "Stop",
+  mapT: "Map of the field", near: "Near", far: "Far", tDepot: "Place the collection point", tStart: "Place the starting point", tBlock: "Place an impassable spot", tClear: "Remove all impassable spots", kind: "Impassable for", robot: "robots only", both: "people and robots",
+  hDepot: "Press the near or far edge of the map to place the collection point.", hStart: "Press the near or far edge of the map. Everybody starts picking from there.", hBlock: "Press between the rows to place an impassable spot. Press it again to remove it.", mDepot: "Collection", mStart: "Start",
+  range: (a, b) => `Enter ${a} to ${b}`, int: "Enter a whole number", rows: (n) => `Up to ${n} people in this field`, big: "Up to 2 ha per field", empty: "Enter a number",
+  moving: "The collection point is moved every 0.5 ha as the harvest proceeds. Press an edge of the map to fix it there.",
+  noCart: "Hand carts cannot be simulated in a field with impassable spots. The present way was set to carrying by hand.", e: { handcart_blocks: "Hand carts cannot be simulated in a field with impassable spots.", block_edge: "Place impassable spots at least 0.5 m inside the field.", block_two: "Only one spot per alley can be impassable for people and robots.", block_all: "Leave at least one alley without an impassable spot.", unfinished: "Under these conditions the harvest was not completed.", move: "This arrangement cannot be simulated." },
+  loading: "Preparing (about 20 seconds the first time)", ready: "Set the field and press “Run and compare”.", run: (n) => `Running: ${n}`, est: (s) => ` (about ${s} for both)`, sec: (x) => x < 90 ? `${x} seconds` : `${Math.round(x / 60)} minutes`, fail: "The calculation failed. Check the connection and reload the page.", stale: "The conditions have changed. Press “Run and compare” again.", done: (a, k) => `${(a / 100).toFixed(2)} ha, ${k} kg of grapes harvested`,
+  only: (n) => `Only this option finished in time: ${n.toLowerCase()}`, over: (n, h) => `${n}: about ${h} hours past the deadline.`,
+  faster: (n, h) => `${n}: finished about ${h} hours earlier`, same: "Both finished at almost the same time", cheap: (n, d, p) => `${n} cost about ${d} (${p}%) less.`, sameCost: (d, p) => `The difference in cost is only about ${d} (${p}%); it may be reversed if the pace of the people is slightly different.`,
+  rTime: "Time to finish", rDue: "Deadline", rPH: "Total person-hours", rWalk: "Walked per person", rLab: "Labour", rRent: "Robot fee", rTot: "Total", rCr: "Crates carried", ok: "In time", late: "Too late", hours: (x) => `${x} h`, box: (x) => `${x}`,
+  play: "Play", pause: "Pause", speed: "Speed", clock: (h) => `${h} h after the start`, slider: "Time", kP: "Picker", kW: "Waiting", kR: "Robot", kV: "Not yet picked", kD: "Picked", kC: "Crate left in the row", kB: "Impassable", money: (x, c) => c === "usd" ? `$${x}` : `${x} yen`, prog: (p) => `${p}% delivered` } };
+
+const $ = (s) => document.querySelector(s), nf = (x, d = 0) => Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const LIM = { W: [20, 200], H: [15, 155], HR: [15, 155], spacing: { overhead: [2.5, 6], overhead_nocross: [2.5, 6], vsp: [2, 3.5] }, y: { overhead: [.96, 2.56], overhead_nocross: [.96, 2.56], vsp: [.78, 2.08] }, people: [1, 20], rate: [30, 170], due: [1, 1000], robots: [1, 20], load: [1, 9], wage: [0, 1000000], fee: [0, 1000000] };
+let lang = (navigator.language || "ja").startsWith("ja") ? "ja" : "en";
+let v = { W: 60, H: 30, HR: 45, training: "overhead", spacing: 4, y: 1.6, people: 5, rate: 70, due: 40, crate: "kg20", hand: "handcart", way: "mech", robots: 1, load: 2, wage: 1177, fee: 100, cur: "jpy", depot: { x: 0, side: "near" }, start: null, kind: "robot", blocks: [], move: false };
+let tool = "depot", res = null, resV = null, note = "", id = 0, worker = null, ready = false, busy = null, frame = 0, playing = false, share = [0, 0];
+const t = () => T[lang], yU = () => (lang === "ja" ? 1000 : 10), css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const edge = (x, q = v) => q.H + (q.HR - q.H) * Math.min(Math.max(x / q.W, 0), 1), nRows = (q = v) => Math.floor(q.W / q.spacing + 1e-9);
+const lanes = (q = v) => { const n = nRows(q), w = q.W / n; return q.training === "vsp" ? Array.from({ length: n + 1 }, (_, k) => k * w) : Array.from({ length: n }, (_, k) => (k + .5) * w); };
+const nearest = (x, q = v) => lanes(q).reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
+const place = (s, q = v) => { const x = s.side === "near" && s.x <= 1e-9 ? 0 : nearest(s.x, q); return [x, s.side === "near" ? 0 : edge(x, q)]; };
+
+// ---------- inputs ----------
+const NUM = { W: "um", H: "um", HR: "um", spacing: "um", y: "uy", people: "up", rate: "ukg", due: "uh", robots: "un", load: "ub", wage: "money", fee: "money" };
+function drawForm() {
+  const c = t(), n = (k) => `<div class="row" id="r-${k}"><label for="i-${k}">${c[k]}</label><div class="num"><input type="number" inputmode="decimal" step="any" id="i-${k}"><b>${NUM[k] === "money" ? c["u" + v.cur] : c[NUM[k]]}</b></div></div>`;
+  const s = (k, o) => `<div class="row"><label for="i-${k}">${c[k]}</label><select id="i-${k}">${o.map((x) => `<option value="${x}">${c[x === "hand" ? "hand_r" : x]}</option>`).join("")}</select></div>`, f = (h, ...x) => `<fieldset><legend>${h}</legend>${x.join("")}</fieldset>`;
+  $("#form").innerHTML = f(c.g1, s("training", ["overhead", "overhead_nocross", "vsp"]), n("W"), n("H"), n("HR"), n("spacing"), n("y")) + f(c.g2, n("people"), n("rate"), n("due"), s("crate", ["kg10", "kg20"])) + f(c.g3, s("hand", ["handcart", "self1"])) + f(c.g4, s("way", ["mech", "hand", "follow_f2"]), n("robots"), n("load")) + f(c.g5, s("cur", ["jpy", "usd"]), n("wage"), n("fee")) + `<button type="submit" class="go" id="go">${c.go}</button>`;
+  fill();
+}
+function fill() {
+  for (const k in NUM) $("#i-" + k).value = v[k] === null ? "" : k === "y" ? +(v.y * yU()).toFixed(3) : v[k];
+  for (const k of ["training", "crate", "hand", "way", "cur"]) $("#i-" + k).value = v[k];
+  $("#r-robots").hidden = v.way === "follow_f2";
+}
+function read() {
+  for (const k in NUM) { const s = $("#i-" + k).value.trim(); v[k] = s === "" || !isFinite(+s) ? null : k === "y" ? +s / yU() : +s; }
+  for (const k of ["training", "crate", "hand", "way"]) v[k] = $("#i-" + k).value;
+}
+function check() {
+  const c = t(); let ok = true; document.querySelectorAll(".row .err").forEach((e) => e.remove()); document.querySelectorAll(".row.bad").forEach((e) => e.classList.remove("bad"));
+  const say = (k, s) => { ok = false; const r = $("#r-" + k); r.classList.add("bad"); r.insertAdjacentHTML("beforeend", `<p class="err">${s}</p>`); };
+  for (const k in NUM) {
+    if (k === "robots" && v.way === "follow_f2") continue;
+    const l = Array.isArray(LIM[k]) ? LIM[k] : LIM[k][v.training], m = k === "y" ? yU() : 1;
+    if (v[k] === null) say(k, c.empty); else if (v[k] < l[0] - 1e-9 || v[k] > l[1] + 1e-9) say(k, c.range(nf(+(l[0] * m).toFixed(2), l[0] * m % 1 ? 1 : 0), nf(+(l[1] * m).toFixed(2), l[1] * m % 1 ? 1 : 0)));
+    else if (["people", "robots", "load"].includes(k) && v[k] % 1) say(k, c.int);
+  }
+  if (ok) { const n = nRows() * (v.training === "vsp" ? 2 : 1); if (v.people > n) say("people", c.rows(n)); if (v.W * (v.H + v.HR) / 2 > 20000) say("W", c.big); }
+  return ok;
+}
+const shaped = () => ["W", "H", "HR", "spacing"].every((k) => v[k] > 0) && nRows() >= 1;
+function changed(e) {
+  const before = v.cur; read(); v.cur = $("#i-cur").value;
+  if (v.cur !== before) { v.wage = v.fee = null; drawForm(); }                       // another currency: the amounts are entered again, not converted
+  $("#r-robots").hidden = v.way === "follow_f2";
+  if (e?.target?.id === "i-hand" && v.hand === "handcart" && v.blocks.length) { v.hand = "self1"; note = t().noCart; } else if (!v.blocks.length) note = "";
+  if (v.H !== v.HR) v.move = false;
+  if (shaped()) v.blocks = v.blocks.filter((b) => b.y < edge(nearest(b.x)) - .5);
+  fill(); if (e) check(); map(); stale();
+}
+const key = () => JSON.stringify(v);
+function stale() { if (res && !busy) state(key() === resV ? "" : t().stale); }
+const state = (s) => { $("#state").textContent = s; };
+
+// ---------- map ----------
+function drawTools() {
+  const c = t(); $("#tools").innerHTML = ["depot", "start", "block"].map((k) => `<button type="button" data-tool="${k}" aria-pressed="${tool === k}">${c["t" + k[0].toUpperCase() + k.slice(1)]}</button>`).join("") + (tool === "block" ? `<select id="kind" aria-label="${c.kind}"><option value="robot">${c.robot}</option><option value="both">${c.both}</option></select><button type="button" data-tool="clear">${c.tClear}</button>` : "");
+  if ($("#kind")) { $("#kind").value = v.kind; $("#kind").onchange = (e) => { v.kind = e.target.value; map(); stale(); }; }
+  $("#hint").textContent = c["h" + tool[0].toUpperCase() + tool.slice(1)];
+}
+const PAD = 9; let view = null;
+function map() {
+  if (!shaped()) return; const c = t(), top = Math.max(v.H, v.HR), Y = (y) => top + PAD - y, X = (x) => x + PAD, fs = Math.max((v.W + 2 * PAD) / 700, (top + 2 * PAD) / 430) * 15; view = { top };
+  const svg = $("#map"); svg.setAttribute("viewBox", `0 0 ${v.W + 2 * PAD} ${top + 2 * PAD}`); svg.setAttribute("aria-label", c.mapT); svg.style.maxHeight = "430px";
+  const n = nRows(), w = v.W / n; let g = `<polygon points="${X(0)},${Y(0)} ${X(v.W)},${Y(0)} ${X(v.W)},${Y(v.HR)} ${X(0)},${Y(v.H)}" fill="var(--card)" stroke="var(--sub)" stroke-width=".4"/>`;
+  for (let k = 0; k < n; k++) { const x = (k + .5) * w; g += `<line x1="${X(x)}" x2="${X(x)}" y1="${Y(.6)}" y2="${Y(edge(x) - .6)}" stroke="var(--vine)" stroke-width="${Math.min(w * .35, 1.4)}"/>`; }
+  const tag = (s, name, col, up) => { const [x, y] = place(s), below = y === 0, ty = below ? Y(0) + fs * (up ? 2.5 : 1.35) : Y(y) - fs * (up ? 1.75 : .6), a = x > v.W * .8 ? "end" : x < v.W * .2 ? "start" : "middle"; return `<rect x="${X(x) - fs * .4}" y="${Y(y) - fs * .4}" width="${fs * .8}" height="${fs * .8}" rx="${up ? fs * .4 : 0}" fill="${col}" stroke="var(--card)" stroke-width=".3"/><text x="${X(x)}" y="${ty}" font-size="${fs}" text-anchor="${a}" fill="var(--ink)">${name}</text>`; };
+  for (const b of v.blocks) { const x = X(nearest(b.x)), y = Y(b.y), r = fs * .4; g += `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}" stroke="var(--bad)" stroke-width="${fs * .22}"/>`; }
+  g += (v.move ? "" : tag(v.depot, c.mDepot, "var(--crate)", false)) + (v.start ? tag(v.start, c.mStart, "var(--main)", true) : ""); svg.innerHTML = g; $("#mapErr").textContent = note; $("#moveNote").textContent = v.move ? c.moving : "";
+}
+$("#map").onclick = (e) => {
+  if (!view) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($("#map").getScreenCTM().inverse()), x = Math.min(Math.max(p.x - PAD, 0), v.W), y = view.top + PAD - p.y;
+  if (tool === "block") {
+    const lx = nearest(x), old = v.blocks.findIndex((b) => Math.abs(nearest(b.x) - lx) < 1e-6 && Math.abs(b.y - y) < Math.max(v.W, view.top) / 30);
+    if (old >= 0) { v.blocks.splice(old, 1); if (!v.blocks.length) note = ""; } else if (y > .5 && y < edge(lx) - .5) { v.blocks.push({ x: +lx.toFixed(3), y: +y.toFixed(1) }); if (v.hand === "handcart") { v.hand = "self1"; note = t().noCart; fill(); } }
+  } else { const s = { x: x < v.W / nRows() * .4 && y < edge(x) / 2 ? 0 : +nearest(x).toFixed(3), side: y < edge(x) / 2 ? "near" : "far" }; v[tool] = s; v.move = false; }
+  map(); stale();
+};
+$("#tools").onclick = (e) => { const k = e.target.dataset?.tool; if (!k) return; if (k === "clear") { v.blocks = []; note = ""; map(); stale(); } else tool = k; drawTools(); };
+
+// ---------- simulation (in sim_worker.js) ----------
+const query = (side) => ({ W: v.W, H: v.H, H_right: v.HR, training: v.training, spacing: v.spacing, yield_kg_m2: v.y, rate_kg_h: v.rate, crate: v.crate, people: v.people, way: side ? v.way : v.hand, robots: v.robots, load: side ? v.load : 1, depot: v.depot, start: v.start, block_kind: v.kind, blocks: v.blocks, move: v.move });
+const name = (side, q = v) => { const c = t(); return side ? c.g4 : c[q.hand]; };
+function open() {
+  ready = false; worker = new Worker("sim_worker.js", { type: "module" });
+  worker.onmessage = ({ data }) => {
+    if (data.type === "ready") { ready = true; if (!busy) state(res ? "" : t().ready); else say(); return; }
+    if (data.id !== undefined && data.id !== id) return;
+    if (data.type === "progress") { share[data.side] = data.share; say(); }
+    if (data.type === "error") { console.error(data.text); end(); state(t().fail); }
+    if (data.type === "done") { busy.out[data.side] = data.out; share[data.side] = 1; if (data.side === 0) { busy.side = 1; worker.postMessage({ id, side: 1, q: busy.q[1] }); say(); } else { res = busy.out; resV = busy.v; end(); state(""); show(); } }
+  };
+  worker.onerror = () => { end(); state(t().fail); };
+}
+const guess = () => Math.max(5, Math.round(v.W * (v.H + v.HR) / 2 * v.y / (v.rate * v.people) / 5) * 5);     // seconds for both runs, from measurements in fields of 0.2 to 1 ha
+function say() { state(ready ? t().run(name(busy.side)) + t().est(t().sec(busy.s)) : t().loading); $("#bar").value = (share[0] + share[1]) / 2; }
+function end() { busy = null; $("#bar").hidden = true; $("#go").textContent = t().go; }
+function go() {
+  if (busy) { id++; worker.terminate(); end(); open(); state(t().loading); return; }
+  read(); if (!check()) return; id++; share = [0, 0]; busy = { side: 0, out: [], q: [query(0), query(1)], v: key(), s: guess() }; $("#body").innerHTML = ""; res = null; playing = false; $("#bar").hidden = false; $("#go").textContent = t().stop; say(); worker.postMessage({ id, side: 0, q: busy.q[0] });
+  if (innerWidth <= 900) $("#answer").scrollIntoView();
+}
+
+// ---------- answer ----------
+const COL = () => [css("--hand"), css("--robot")];
+function show() {
+  if (!res) return; const c = t(), q = JSON.parse(resV), nm = [name(0, q), name(1, q)], ok = res.map((r) => !r.refused);
+  if (!ok[0] && !ok[1]) { $("#body").innerHTML = res.map((r, i) => `<p><b>${nm[i]}</b>: ${c.e[r.refused] || c.fail}</p>`).join(""); return; }
+  const cost = res.map((r) => (r.refused ? null : q.wage * r.person_h + q.fee * r.machine_h)), m = (x) => c.money(nf(q.cur === "usd" ? x : Math.round(x / 100) * 100), q.cur), cell = (f, cls = "") => res.map((r, i) => `<td class="${cls}">${r.refused ? "—" : f(r, i)}</td>`).join(""), line = (h, f, cls = "") => `<tr class="${cls}"><th scope="row">${h}</th>${cell(f)}</tr>`;
+  let head = "";
+  if (ok[0] && ok[1]) { const d = res[0].hours - res[1].hours, dc = cost[0] - cost[1], low = Math.min(...cost), p = low ? 100 * Math.abs(dc) / low : 0, i = dc > 0 ? 1 : 0, late = res.map((r) => r.hours > q.due), one = late[0] !== late[1], z = late[0] ? 0 : 1; head = `<div class="verdict"><strong>${one ? c.only(nm[1 - z]) : Math.abs(d) < .02 * res[0].hours ? c.same : c.faster(nm[d > 0 ? 1 : 0], nf(Math.abs(d), 1))}</strong>${one ? `<p>${c.over(nm[z], nf(res[z].hours - q.due, 1))}</p>` : ""}<p>${p < 3 ? c.sameCost(m(Math.abs(dc)), nf(p, 1)) : c.cheap(nm[i], m(Math.abs(dc)), nf(p, p < 10 ? 1 : 0))}</p></div>`; }
+  else head = res.map((r, i) => (r.refused ? `<p class="b">${nm[i]}: ${c.e[r.refused] || c.fail}</p>` : "")).join("");
+  const one = res.find((r) => !r.refused);
+  $("#body").innerHTML = `${head}<div class="films">${res.map((r, i) => `<div class="film"><h3><span class="dot" style="background:${COL()[i]}"></span>${nm[i]}</h3>${r.refused ? "" : `<canvas id="c${i}"></canvas><p class="sub" id="p${i}"></p>`}</div>`).join("")}</div>
+    <div class="play"><button type="button" id="play">${c.play}</button><input type="range" id="time" min="0" max="1000" value="0" aria-label="${c.slider}"><span id="clock" class="sub"></span></div>
+    <div class="key"><span><i style="background:var(--ink);border-radius:50%"></i>${c.kP}</span><span><i style="border:2px solid var(--bad);border-radius:50%"></i>${c.kW}</span><span><i style="background:var(--robot)"></i>${c.kR}</span><span><i style="background:var(--crate);width:7px;height:7px"></i>${c.kC}</span><span><i style="background:var(--crate)"></i>${c.mDepot}</span><span><i style="background:var(--vine)"></i>${c.kV}</span><span><i style="background:var(--picked)"></i>${c.kD}</span>${q.blocks.length ? `<span class="b">✕ </span><span>${c.kB}</span>` : ""}</div>
+    <div class="wrap" style="margin-top:16px"><table><thead><tr><th></th>${nm.map((x, i) => `<th scope="col"><span class="dot" style="background:${COL()[i]}"></span>${x}</th>`).join("")}</tr></thead><tbody>${line(c.rTime, (r) => c.hours(nf(r.hours, 1)))}${line(`${c.rDue} (${c.hours(nf(q.due))})`, (r) => (r.hours <= q.due ? `<span class="g">○ ${c.ok}</span>` : `<span class="b">✕ ${c.late}</span>`))}${line(c.rPH, (r) => c.hours(nf(r.person_h, 1)))}${line(c.rWalk, (r) => nf(r.walk_km, 1) + " km")}${line(c.rCr, (r) => c.box(nf(r.crates)))}${line(c.rLab, (r) => m(q.wage * r.person_h))}${line(c.rRent, (r) => m(q.fee * r.machine_h))}${line(c.rTot, (r, i) => m(cost[i]), "total")}</tbody></table></div><p class="sub" style="margin-top:8px">${c.done(nf(q.W * (q.H + q.HR) / 200), nf(one.kg))}</p>`;
+  frame = 0; $("#play").onclick = () => { if (!playing && frame >= 1) frame = 0; playing = !playing; $("#play").textContent = playing ? c.pause : c.play; if (playing) { last = 0; requestAnimationFrame(tick); } };
+  $("#time").oninput = (e) => { frame = e.target.value / 1000; paint(q); }; paint(q);
+}
+let last = 0;
+function tick(now) { if (!playing || !res || !$("#time")) return; if (last) frame = Math.min(1, frame + (now - last) / 45000); last = now; $("#time").value = frame * 1000; paint(JSON.parse(resV)); if (frame >= 1) { playing = false; $("#play").textContent = t().play; } else requestAnimationFrame(tick); }
+function paint(q) {
+  const c = t(), end = Math.max(...res.map((r) => (r.refused ? 0 : r.hours))) * 3600, now = frame * end, top = Math.max(q.H, q.HR); $("#clock").textContent = c.clock(nf(now / 3600, 1));
+  res.forEach((r, i) => {
+    if (r.refused) return; const cv = $("#c" + i), W = q.W + 2 * PAD / 1.6, Ht = top + 2 * PAD / 1.6, px = cv.clientWidth || 300, dpr = devicePixelRatio || 1, k = px / W; if (cv.width !== Math.round(px * dpr)) { cv.width = Math.round(px * dpr); cv.height = Math.round(Ht * k * dpr); }
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, px, Ht * k); const o = PAD / 1.6, X = (x) => (x + o) * k, Y = (y) => (top + o - y) * k;
+    g.fillStyle = css("--card"); g.beginPath(); [[0, 0], [q.W, 0], [q.W, q.HR], [0, q.H]].forEach(([x, y]) => g.lineTo(X(x), Y(y))); g.closePath(); g.fill(); g.save(); g.clip();
+    const w = Math.max(2, Math.min(q.W / nRows(q) * .3, 1.2) * k); let a = css("--picked"), b = css("--vine"); for (const [x, y, s] of r.cells) { g.fillStyle = s <= now ? a : b; g.fillRect(X(x) - w / 2, Y(y + 2), w, 2 * k + .5); } g.restore();
+    let j = r.t.findIndex((s) => s > now); j = j < 0 ? r.t.length - 1 : Math.max(0, j - 1); const f = r.frames[j], n = r.frames[Math.min(j + 1, r.frames.length - 1)], dt = (r.t[Math.min(j + 1, r.t.length - 1)] - r.t[j]) || 1, u = Math.min(1, Math.max(0, (now - r.t[j]) / dt)), mid = (p, z) => (Math.abs(p[0] - z[0]) > .01 && Math.abs(p[1] - z[1]) > .01 ? p : [p[0] + (z[0] - p[0]) * u, p[1] + (z[1] - p[1]) * u]);
+    g.fillStyle = css("--crate"); for (const [x, y] of f.g) g.fillRect(X(x) - 2.5, Y(y) - 2.5, 5, 5); g.fillRect(X(f.d[0]) - 6, Y(f.d[1]) - 6, 12, 12);
+    g.strokeStyle = css("--bad"); g.lineWidth = 2; for (const z of q.blocks) { const x = X(nearest(z.x, q)), y = Y(z.y); g.beginPath(); g.moveTo(x - 4, y - 4); g.lineTo(x + 4, y + 4); g.moveTo(x + 4, y - 4); g.lineTo(x - 4, y + 4); g.stroke(); }
+    if (r.machines && r.machine_h) f.r.forEach((p, z) => { const [x, y] = mid(p, n.r[z]); g.fillStyle = css("--robot"); g.fillRect(X(x) - 6, Y(y) - 6, 12, 12); if (p[2]) { g.fillStyle = "#fff"; g.font = "bold 10px sans-serif"; g.textAlign = "center"; g.fillText(p[2], X(x), Y(y) + 3.5); } });
+    f.p.forEach((p, z) => { if (p[2] === 0) return; const [x, y] = mid(p, n.p[z]); g.beginPath(); g.arc(X(x), Y(y), 4.2, 0, 7); g.fillStyle = css("--ink"); g.fill(); if (p[2] === 2) { g.strokeStyle = css("--bad"); g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), 7, 0, 7); g.stroke(); } });
+    $("#p" + i).textContent = c.prog(nf(100 * Math.min(1, f.kg / r.kg)));
+  });
+}
+
+// ---------- page ----------
+function page() { const c = t(); document.documentElement.lang = lang; document.title = c.title; document.querySelectorAll("[data-t]").forEach((e) => { e.innerHTML = c[e.dataset.t]; }); $("#lang").textContent = c.lang; if (v.blocks.length && note) note = c.noCart; drawForm(); drawTools(); map(); if (busy) { say(); $("#go").textContent = c.stop; } else state(ready ? (res ? "" : c.ready) : c.loading); if (res) { playing = false; show(); stale(); } }
+$("#lang").onclick = () => { read(); lang = lang === "ja" ? "en" : "ja"; page(); };
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); go(); });
+$("#form").addEventListener("change", changed);
+addEventListener("resize", () => { if (res && $("#c0,#c1")) paint(JSON.parse(resV)); });
+for (const [k, x] of new URLSearchParams(location.hash.slice(1))) {                  // values handed over by the other page
+  if (k === "W" || k === "H" || k === "HR" || (k in NUM)) { if (x !== "" && isFinite(+x)) v[k] = +x; } else if ({ training: ["overhead", "overhead_nocross", "vsp"], crate: ["kg10", "kg20"], hand: ["handcart", "self1"], way: ["mech", "hand", "follow_f2"], cur: ["jpy", "usd"] }[k]?.includes(x)) v[k] = x;
+  if (k === "H" && !location.hash.includes("HR=")) v.HR = v.H; if (k === "lang" && T[x]) lang = x; if (k === "move") v.move = x === "1";
+}
+$("#back").onclick = (e) => { if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); } };      // the other page keeps its inputs
+page(); open();
+</script>
+</body>
+</html>

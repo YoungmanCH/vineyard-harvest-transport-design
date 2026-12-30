@@ -33,13 +33,18 @@ uv run pytest                   # all tests (more than an hour; run files side b
 
 ### Estimate page / 目安を計算するページ
 
-`web/` is a page that gives estimates, for one field, to help decide whether to rent a transport robot or to keep the hand carts: the cost and the completion time of both, whether each meets the deadline, and the highest rental fee worth paying. It runs `model/`, `pick6.py` and `run_final_a.py` as they are, in the browser; empty modules take the place of the simulator (`web/tool.py`). The inputs are not sent anywhere. The Python runtime (Pyodide 314.0.8, with its numpy and pandas) is downloaded from the jsDelivr CDN when the page is opened.
+`web/` is a page that gives estimates, for one field, to help decide whether to rent a transport robot or to keep the hand carts: the cost and the completion time of both, whether each meets the deadline, and the highest rental fee worth paying. It runs `model/`, `pick6.py` and `run_final_a.py` as they are, in the browser; empty modules take the place of the simulator (`web/tool.py`). Amounts can be in yen or dollars (nothing is converted), and the collection point and the means of transport can be restricted. The inputs are not sent anywhere. The Python runtime (Pyodide 314.0.8, with its numpy and pandas) is downloaded from the jsDelivr CDN when the page is opened.
 
-`web/` は、1 枚の畑について、運搬ロボットを借りるか、手押しの運搬車のままかを比べる目安を計算するページです。両方の費用と完了時間、期限に間に合うか、いくらまでなら借りてよいかを示します。`model/`・`pick6.py`・`run_final_a.py` をそのままブラウザの中で動かします（シミュレーターの代わりに空のモジュールを使います。`web/tool.py`）。入力は外に送りません。Python を動かす部品（Pyodide 314.0.8 と、その numpy・pandas）は、ページを開いた時に配信元（jsDelivr の CDN）から読み込みます。
+`web/` は、1 枚の畑について、運搬ロボットを借りるか、手押しの運搬車のままかを比べる目安を計算するページです。両方の費用と完了時間、期限に間に合うか、いくらまでなら借りてよいかを示します。`model/`・`pick6.py`・`run_final_a.py` をそのままブラウザの中で動かします（シミュレーターの代わりに空のモジュールを使います。`web/tool.py`）。金額は円かドルで入れます（換算はしません）。箱の置き場と、使える運び方を絞れます。入力は外に送りません。Python を動かす部品（Pyodide 314.0.8 と、その numpy・pandas）は、ページを開いた時に配信元（jsDelivr の CDN）から読み込みます。
+
+`web/sim.html` runs the simulator itself in the browser and shows the movement of people and robots. The far edge of the field can be slanted (different row lengths at the two sides), and the collection point, the starting point and impassable spots can be placed on a map. The simulator is not changed (`web/simulate.py` passes these settings from outside; with a rectangular field and everything at the corner, the values are those of `run_final_a.run_one`). Each result is a single run without congestion. The accuracy reported in the paper does not cover slanted fields or impassable spots.
+
+`web/sim.html` は、シミュレーターそのものをブラウザの中で動かし、人とロボットの動きを見せます。左右で畝の長さが違う畑にでき、集荷場、始める場所、通れない所を図の上で置けます。シミュレーターは変えていません（`web/simulate.py` が外から設定を渡します。長方形の畑で全部を隅に置いた時は、`run_final_a.run_one` と同じ値です）。結果は、混雑なしの 1 回の値です。論文の精度は、斜めの畑や通れない所には当てはまりません。
 
 ```bash
 python -m http.server 8790      # then open http://127.0.0.1:8790/web/
 uv run pytest tests/test_web_tool.py    # the page chooses the same designs as model/validate.py
+uv run pytest tests/test_web_sim.py     # the page runs the same simulation as run_final_a.run_one
 ```
 
 ## Layout

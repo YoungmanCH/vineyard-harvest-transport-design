@@ -56,3 +56,42 @@ def test_short_crew_counts_the_grapes_left():
     old = r["without"]
     assert old["hours"] > 40 > r["robot"]["hours"] and abs(r["left_kg"] - 24000 * (1 - 40 / old["hours"])) < 1e-6
     assert abs(r["fee"] - (r["left_kg"] * 100 + 1177 * (r["person_h0"] - r["robot"]["person_h"])) / r["robot"]["machine_h"]) < 1e-6
+
+
+BIG = dict(W=100, H=150, people=8, crew="all")                                      # 1.5 ha: 置き場を移す形も候補に入る
+
+
+def test_the_currency_does_not_change_the_design():
+    yen = dict(BIG, wage=1200, fee=240, price=120); usd = dict(BIG, wage=20, fee=4, price=2, fee_step=0.2)       # 比が同じ
+    late = dict(H=150, rate_kg_h=170, people=4, crew="all", due_h=40)
+    a, b, c, d = page("[tool.evaluate(x) for x in q]", [yen, usd, dict(yen, **late), dict(usd, **late)])
+    for x, y in ((a, b), (c, d)):
+        assert x["best"]["design"] == y["best"]["design"] and x["designs"] == y["designs"]
+        assert {k: m["design"] for k, m in x["means"].items()} == {k: m["design"] for k, m in y["means"].items()}
+        assert abs(x["best"]["cost"] / y["best"]["cost"] - 60) < 1e-6 and abs(x["best"]["hours"] - y["best"]["hours"]) < 1e-9
+    assert abs(a["limit"]["fee"] / b["limit"]["fee"] - 60) < 1e-6 and abs(c["short"]["fee"] / d["short"]["fee"] - 60) < 1e-6
+    assert len(b["curve"]) == 101 and abs(b["curve"][-1][0] - 20) < 1e-9
+
+
+def test_the_collection_point_and_the_means_are_kept():
+    kinds = ["self", "handcart", "mech"]
+    free, corner, move, few = page("[tool.evaluate(x) for x in q]", [BIG, dict(BIG, depot="corner"), dict(BIG, depot="move"), dict(BIG, kinds=kinds)])
+    assert {m["depot"] for m in corner["means"].values()} == {"corner"} and {m["depot"] for m in move["means"].values()} == {"move"}
+    assert set(few["means"]) <= set(kinds) and few["means"] == {k: m for k, m in free["means"].items() if k in kinds}
+    for k, m in free["means"].items():                                               # 安い方を選ぶ ＝ 2 つを別々に計算した時の安い方
+        assert m["cost"] == min(x["means"][k]["cost"] for x in (corner, move) if k in x["means"])
+    assert page("tool.evaluate(q)", dict(H=50, depot="move")) == {"outside": {"depot": [1.0, None]}}
+    assert page("tool.evaluate(q)", dict(kinds=[])) == {"outside": {"kinds": [1, 7]}}
+
+
+def test_one_side_left_out_gives_no_fee_limit():
+    robots, none, remote = page("[tool.evaluate(x) for x in q]", [dict(BIG, kinds=k) for k in (["mech"], ["handcart"], ["remote", "mech"])])
+    assert robots["best"] and not robots["stages"]["manual"]["best"] and none["best"] and not none["stages"]["automated"]["best"]
+    assert [r["limit"] for r in (robots, none, remote)] == [None] * 3 and [r["short"] for r in (robots, none, remote)] == [None] * 3
+    need = page("[tool.crew_needed(x) for x in q]", [dict(BIG, kinds=k) for k in (["mech"], ["self", "hand"], list(tool.KINDS))])
+    assert [(n["manual_by"], n["automated_by"]) for n in need] == [(None, "mech"), ("self", "hand"), ("handcart", "mech")]
+
+
+def test_constants_are_the_ones_of_the_experiments():
+    import pick6
+    assert tool.KINDS == pick6.KINDS and tool.MOVE_FROM_HA * 1e4 == A.MOVE_FROM_M2
