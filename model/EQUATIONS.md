@@ -26,6 +26,7 @@ R = M.need(d)                                 # machines
 | `screen.py` | Narrowing the candidates for the required number with the model and settling the number with the simulation |
 | `validate.py` | Scoring of Experiment 1 (the model against the simulation records of the 72 validation fields made by `run_validation.py`) |
 | `baseline_compare.py` | The three equations compared with the proposed model in Experiment 1 (capacity calculation, finite-source queue, conference-paper equation) and their scoring against the same records |
+| `drop_gap.py` | Accuracy of the model when the distance between crates, g, is set to 0 (analysis added after the validation; needs the output of `validate.py score`) |
 | `fitted.py` | Earlier version of the model with four fitted coefficients. It supplies the parts shared with `model.py` (field geometry, constants, dwell-time estimates of the other means of transport) |
 
 ## The numbered equation and the main quantities

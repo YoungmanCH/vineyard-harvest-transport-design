@@ -83,6 +83,7 @@ uv run python run_final_a.py run machine 8 0 1  # Experiment 4: performance of t
 | `Q_balance.csv` | Not used in a figure of the current manuscript. Source of the values of the worked example of Eq. (1) in the text: times at which crates are placed and arrive at the collection depot with sufficient and with insufficient machines (values of the mathematical model; recomputed by `figures/fig_balance.py`) |
 | `R_sim.csv` | Fig. 6: simulation snapshots of three harvesting procedures (the selected times and the progress of the harvest) |
 | `tab_baseline.csv` | Table 9: shares of the predictions of the proposed model and of three equations (capacity calculation, finite-source queue, conference-paper equation) that agree with the simulation (Experiment 1; shares as fractions). The rows of the proposed model for the required number are also the source of Table 8 |
+| `drop_gap.csv` | Text (accuracy of the model): shares of agreement with the simulation of the full model and of the model without the distance between crates, for each harvesting procedure (Experiment 1; shares as fractions; an analysis added after the validation results had been obtained; written by `model/drop_gap.py`) |
 | `validation_fee.csv` | Table 8, rows of the break-even rental fee: one row per validation field (Experiment 1) with the break-even rental fee of the mathematical model (`式`) and of the simulation (`記録`; `記録_引いた速さのまま` is the value without the correction of the completion time described under "Notes on the validation"), the lowest cost without transport robots (`相手_記録`, `相手_式`) and the designs (`設計_記録`, `設計_式`) |
 | `P_feediff.csv` | Not used in a figure of the current manuscript. Distribution of the difference in the break-even rental fee between the mathematical model and the simulation, from which the shares within 50 and 100 yen/h in Table 8 are counted (Experiment 1) |
 | `V_rho.csv` | Fig. 7: relation between the human–machine load ratio ρ and the completion time, and prediction error (the errors are not drawn; their values are quoted in the text) (Experiment 1, procedure in which crates are placed in the row; drawn by `figures/fig_rho.py`) |
@@ -204,6 +205,19 @@ uv run python model/baseline_compare.py results/validation out/ out_base/   # wr
 - Rows "between replicates": agreement of the required number between two replicates of the simulation on the 72 development fields (same level in 83.3% of the pairs for the procedure in which crates are handed to a machine and 89.3% for the procedure in which crates are placed in the row; same or adjacent level in 99.4% for both). These values were aggregated from the per-run records of the development fields. Neither these records nor the scripts that produce and aggregate them are in this repository, and the values are not in the csv file.
 
 集計済みの表 `figures_data/tab_baseline.csv` が、表の値（割合は小数）です。提案するモデルの行は、`model/validate.py score` が書く `need.csv`・`time.csv` を、収穫の手順（`way` が `hand`・`mech`）ごとに数えた値です（記録が要ります）。単純な容量の計算、有限の客の待ち行列、会議論文の式の行は、`model/baseline_compare.py` が、数理モデルと同じ入力の値からこれらの式を計算し、`model/validate.py` の採点の関数で記録と比べて出します（記録が要ります。式は台本の冒頭に記しています）。`model/validate.py score` を先に実行し、その出力のフォルダを渡すと、`figures_data/tab_baseline.csv` と同じ形の `tab_baseline.csv` を書きます。「反復の間」の 2 行（検討用の 72 圃場で、2 つの反復の必要台数が同じ水準であった組は、機械に箱を渡す手順で 83.3%、箱を畝に置く手順で 89.3%、同じか隣の水準であった組は、どちらも 99.4%）は、検討用の圃場の 1 試行ごとの記録から集計した値です。その記録も、記録を作る台本・集計する台本も、このリポジトリに含まれておらず、csv にも入っていません。
+
+#### Model without the distance between crates / 箱の間の距離を除いたモデル
+
+The text that accompanies Table 9 gives the accuracy of the model when the distance between crates, g, is removed. This analysis was added after the validation results had been obtained. `model/drop_gap.py` sets g (`gap` in `model/machine.py`) to 0, leaves the other expressions, the input values and the scoring unchanged, and recalculates the completion time and the required number (records needed; about 10 minutes with 8 processes). It stops if the full model does not reproduce `time.csv` and `need.csv`. The margin along the rows that `dwell` in `model/model.py` adds when the crate dwell time is compared with its upper limit is not part of `gap` and remains.
+
+```bash
+uv run python model/validate.py score results/validation out/   # first
+uv run python model/drop_gap.py out/ 8                           # writes out/drop_gap.csv, the same as figures_data/drop_gap.csv
+```
+
+Without g, the share of sets with the same required number falls from 67.3% to 41.9% when crates are handed to a machine. When crates are placed in the row, the share of completion times with an error within 10% falls from 98.5% to 52.8%, the share of sets with the same required number rises from 69.7% to 81.7%, and the share in which the number given by the model satisfies the constraints falls from 98.0% to 94.1%.
+
+表 9 に続く本文の、箱の間の距離 g を除いた場合の値です。検証の結果を得た後に加えた分析です。`model/drop_gap.py` は、g（`model/machine.py` の `gap`）を 0 に置き換え、ほかの式、入力の値、採点の方法は変えずに、完了時間と必要台数を計算し直します（記録が要ります。8 並列で約 10 分）。元のモデルの値が `time.csv`・`need.csv` と一致しなければ止まります。箱の滞留時間を上限と比べる時に `model/model.py` の `dwell` が加える、畝に沿う方向の余裕は、`gap` に含まれないため残ります。g を除くと、機械に箱を渡す手順では、必要台数が同じ組の割合が 67.3% から 41.9% に下がります。箱を畝に置く手順では、完了時間の誤差が 10% 以内の割合が 98.5% から 52.8% に下がり、必要台数が同じ組の割合は 69.7% から 81.7% に上がり、モデルの台数で制約を満たす組の割合は 98.0% から 94.1% に下がります。
 
 ### Required number of machines / 必要台数
 

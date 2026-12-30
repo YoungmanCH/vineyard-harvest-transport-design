@@ -1,0 +1,5 @@
+model,procedure,trials,time_within_10pct,sets,same,constraints_met
+full,handed,69192,0.9901,3192,0.672932,0.816933
+full,placed,68655,0.985289,3191,0.696647,0.980166
+without the distance between crates,handed,69192,0.902821,3192,0.419486,0.400138
+without the distance between crates,placed,68655,0.528104,3191,0.816985,0.940594
