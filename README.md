@@ -98,7 +98,7 @@ uv run python run_final_a.py run machine 8 0 1  # Experiment 4: performance of t
 |---|---|
 | `Q_balance.csv` | Not used in a figure of the current manuscript. Source of the values of the worked example of Eq. (1) in the text: times at which crates are placed and arrive at the collection depot with sufficient and with insufficient machines (values of the mathematical model; recomputed by `figures/fig_balance.py`) |
 | `R_sim.csv` | Fig. 6: simulation snapshots of three harvesting procedures (the selected times and the progress of the harvest) |
-| `tab_baseline.csv` | Table 9: shares of the predictions of the proposed model and of three equations (capacity calculation, finite-source queue, conference-paper equation) that agree with the simulation (Experiment 1; shares as fractions). The rows of the proposed model for the required number are also the source of Table 8 |
+| `tab_baseline.csv` | Table 9: shares of the predictions of the proposed model and of three equations (capacity calculation, finite-source queue, conference-paper equation) that agree with the simulation, and of the proposed model with one quantity simplified (Experiment 1; shares as fractions). The rows of the proposed model for the required number are also the source of Table 8 |
 | `drop_gap.csv` | Text (accuracy of the model): shares of agreement with the simulation of the full model and of the model without the distance between crates, for each harvesting procedure (Experiment 1; shares as fractions; an analysis added after the validation results had been obtained; written by `model/drop_gap.py`) |
 | `validation_fee.csv` | Table 8, rows of the break-even rental fee: one row per validation field (Experiment 1) with the break-even rental fee of the mathematical model (`式`) and of the simulation (`記録`; `記録_引いた速さのまま` is the value without the correction of the completion time described under "Notes on the validation"), the lowest cost without transport robots (`相手_記録`, `相手_式`) and the designs (`設計_記録`, `設計_式`) |
 | `P_feediff.csv` | Not used in a figure of the current manuscript. Distribution of the difference in the break-even rental fee between the mathematical model and the simulation, from which the shares within 50 and 100 yen/h in Table 8 are counted (Experiment 1) |
@@ -215,12 +215,13 @@ The aggregated table `figures_data/tab_baseline.csv` holds the values of the tab
 - Rows of the capacity calculation, the finite-source queue and the conference-paper equation: `model/baseline_compare.py` computes these equations from the same input values as the model and scores them against the records with the scoring functions of `model/validate.py` (records needed). The equations are written out at the head of the script.
 ```bash
 uv run python model/validate.py score results/validation out/               # first: need.csv and time.csv of the proposed model
-uv run python model/baseline_compare.py results/validation out/ out_base/   # writes out_base/tab_baseline.csv in the format of figures_data/tab_baseline.csv
+uv run python model/baseline_compare.py results/validation out/ out_base/   # writes out_base/tab_baseline.csv in the format of figures_data/tab_baseline.csv (without the four rows of the simplified model)
 ```
 
+- Rows "Proposed model, distance averaged" and "Proposed model, no distance between crates": the proposed model with one quantity simplified, an analysis added after the validation results had been obtained. In the first, the distance from each crate to the collection depot is replaced by its mean over all crates; the script for this case is not in this repository. In the second, the distance between crates g is set to 0 (`model/drop_gap.py`, below). Everything else, including the scoring, is unchanged, and nothing was fitted again.
 - Rows "between replicates": agreement of the required number between two replicates of the simulation on the 72 development fields (same level in 83.3% of the pairs for the procedure in which crates are handed to a machine and 89.3% for the procedure in which crates are placed in the row; same or adjacent level in 99.4% for both). These values were aggregated from the per-run records of the development fields. Neither these records nor the scripts that produce and aggregate them are in this repository, and the values are not in the csv file.
 
-集計済みの表 `figures_data/tab_baseline.csv` が、表の値（割合は小数）です。提案するモデルの行は、`model/validate.py score` が書く `need.csv`・`time.csv` を、収穫の手順（`way` が `hand`・`mech`）ごとに数えた値です（記録が要ります）。単純な容量の計算、有限の客の待ち行列、会議論文の式の行は、`model/baseline_compare.py` が、数理モデルと同じ入力の値からこれらの式を計算し、`model/validate.py` の採点の関数で記録と比べて出します（記録が要ります。式は台本の冒頭に記しています）。`model/validate.py score` を先に実行し、その出力のフォルダを渡すと、`figures_data/tab_baseline.csv` と同じ形の `tab_baseline.csv` を書きます。「反復の間」の 2 行（検討用の 72 圃場で、2 つの反復の必要台数が同じ水準であった組は、機械に箱を渡す手順で 83.3%、箱を畝に置く手順で 89.3%、同じか隣の水準であった組は、どちらも 99.4%）は、検討用の圃場の 1 試行ごとの記録から集計した値です。その記録も、記録を作る台本・集計する台本も、このリポジトリに含まれておらず、csv にも入っていません。
+集計済みの表 `figures_data/tab_baseline.csv` が、表の値（割合は小数）です。提案するモデルの行は、`model/validate.py score` が書く `need.csv`・`time.csv` を、収穫の手順（`way` が `hand`・`mech`）ごとに数えた値です（記録が要ります）。単純な容量の計算、有限の客の待ち行列、会議論文の式の行は、`model/baseline_compare.py` が、数理モデルと同じ入力の値からこれらの式を計算し、`model/validate.py` の採点の関数で記録と比べて出します（記録が要ります。式は台本の冒頭に記しています）。`model/validate.py score` を先に実行し、その出力のフォルダを渡すと、`figures_data/tab_baseline.csv` と同じ形の `tab_baseline.csv` を書きます（次の 4 行は含みません）。「Proposed model, distance averaged」と「Proposed model, no distance between crates」の 4 行は、数理モデルの 1 つの量を簡単にした場合の値で、検証の結果を得た後に加えた分析です。前者は、箱ごとの集荷拠点までの距離を、全部の箱の平均に置き換えた場合です（この計算の台本は、このリポジトリに含まれていません）。後者は、箱の間の距離 g を 0 とした場合です（下の `model/drop_gap.py`）。ほかの式と採点の方法は変えず、係数の合わせ直しもしていません。「反復の間」の 2 行（検討用の 72 圃場で、2 つの反復の必要台数が同じ水準であった組は、機械に箱を渡す手順で 83.3%、箱を畝に置く手順で 89.3%、同じか隣の水準であった組は、どちらも 99.4%）は、検討用の圃場の 1 試行ごとの記録から集計した値です。その記録も、記録を作る台本・集計する台本も、このリポジトリに含まれておらず、csv にも入っていません。
 
 #### Model without the distance between crates / 箱の間の距離を除いたモデル
 
@@ -256,6 +257,12 @@ The model is used to narrow the candidates for the required number to the level 
 Version used in the paper: tag `____` (to be set at release).
 
 論文に対応する版: タグ `____`（公開の時に記入）。
+
+### Verification of the simulator / シミュレーターの検証
+
+`VERIFICATION.md` lists the conditions for which the result is known without the simulator, with the tests and the counts over the runs of Experiment 1.
+
+`VERIFICATION.md` は、シミュレーターを使わずに結果が分かる条件と、対応するテスト、実験 1 の試行で数えた結果の一覧です。
 
 ## Scope / 使える範囲
 
