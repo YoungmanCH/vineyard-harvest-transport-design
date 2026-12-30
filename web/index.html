@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>葡萄の収穫：運搬ロボットを借りるか、手押しのままか</title>
+<style>
+:root { --bg:#f7f7f4; --card:#ffffff; --ink:#191919; --sub:#5c5c5c; --line:#dcdcd6; --main:#2d5b3f; --main-ink:#ffffff; --robot:#257de0; --hand:#f47230; --good:#0b6b2b; --warn:#8a5a00; --bad:#b3261e; --soft:#eef3ee; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121412; --card:#191919; --ink:#efefef; --sub:#a8a8a8; --line:#363a36; --main:#7fc197; --main-ink:#10160f; --robot:#338ced; --hand:#e76624; --good:#6fd08c; --warn:#e4b45a; --bad:#ff9a90; --soft:#1f2620; } }
+* { box-sizing:border-box; }
+a { color:var(--robot); }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif; }
+main, header { max-width:1120px; margin:0 auto; padding:0 16px; }
+header { padding-top:20px; }
+.top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+h1 { font-size:1.55rem; line-height:1.4; margin:0 0 6px; text-wrap:balance; }
+h2 { font-size:1.15rem; margin:0 0 12px; }
+h3 { font-size:1rem; margin:22px 0 8px; }
+p { margin:0 0 10px; }
+.sub, small { color:var(--sub); font-size:.88rem; }
+button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:9px 14px; min-height:44px; }
+button:hover { border-color:var(--main); }
+:focus-visible { outline:3px solid var(--robot); outline-offset:2px; }
+.examples { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 18px; align-items:center; }
+.cols { display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); gap:20px; align-items:start; padding-bottom:40px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+fieldset { border:0; padding:0; margin:0 0 20px; }
+legend { font-weight:700; padding:0; margin-bottom:8px; }
+.row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; align-items:center; padding:7px 0; border-top:1px solid var(--line); }
+.row label span { display:block; color:var(--sub); font-size:.8rem; line-height:1.45; }
+.num { display:flex; align-items:center; gap:6px; }
+.num b { font-weight:400; font-size:.85rem; color:var(--sub); min-width:3.4em; }
+input[type=number] { width:96px; font:inherit; font-size:1.1rem; text-align:right; padding:8px; border:1px solid var(--sub); border-radius:8px; background:var(--card); color:var(--ink); min-height:44px; }
+select { font:inherit; padding:8px; min-height:44px; border:1px solid var(--sub); border-radius:8px; background:var(--card); color:var(--ink); max-width:100%; }
+.bad input { border:2px solid var(--bad); }
+.err { grid-column:1/-1; color:var(--bad); font-size:.88rem; }
+.pick { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
+.pick label { border:1px solid var(--line); border-radius:8px; padding:8px 6px; text-align:center; font-size:.85rem; line-height:1.4; cursor:pointer; }
+.pick label:has(input:checked) { border:2px solid var(--main); background:var(--soft); padding:7px 5px; }
+.pick input { position:absolute; opacity:0; }
+.pick label:has(input:focus-visible) { outline:3px solid var(--robot); outline-offset:2px; }
+.pick svg { display:block; margin:0 auto 4px; width:64px; height:44px; }
+.radio label { display:block; padding:6px 0; }
+#answer { min-height:320px; }
+#answer.busy .body { opacity:.45; }
+.state { color:var(--sub); font-size:.92rem; min-height:1.7em; }
+.verdict { border-left:6px solid var(--main); padding:4px 0 4px 16px; margin:0 0 18px; }
+.verdict strong { display:block; font-size:1.6rem; line-height:1.4; text-wrap:balance; }
+.wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th, td { border-top:1px solid var(--line); padding:9px 8px; text-align:left; vertical-align:top; line-height:1.5; }
+thead th { border-top:0; font-size:1.02rem; }
+tbody th { font-weight:400; color:var(--sub); font-size:.9rem; width:27%; }
+td.n, th.n { text-align:right; white-space:nowrap; }
+.dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; }
+.total td { font-weight:700; font-size:1.12rem; }
+.g { color:var(--good); font-weight:700; } .w { color:var(--warn); font-weight:700; } .b { color:var(--bad); font-weight:700; }
+.calc { background:var(--soft); border-radius:10px; padding:8px 14px 14px; } .calc tr:first-child > * { border-top:0; }
+.calc .big { font-size:1.35rem; font-weight:700; }
+details { border-top:1px solid var(--line); margin-top:18px; padding-top:12px; }
+summary { cursor:pointer; font-weight:700; min-height:32px; }
+.chart { position:relative; margin-top:6px; }
+.chart svg { width:100%; height:auto; display:block; }
+.chart text { fill:var(--sub); font-size:13px; }
+.tip { position:absolute; pointer-events:none; background:var(--card); border:1px solid var(--sub); border-radius:8px; padding:6px 10px; font-size:.85rem; line-height:1.5; display:none; white-space:nowrap; }
+.key { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:.9rem; }
+footer { max-width:1120px; margin:0 auto; padding:0 16px 40px; }
+@media (max-width:860px) { .cols { grid-template-columns:minmax(0,1fr); } h1 { font-size:1.3rem; } .verdict strong { font-size:1.35rem; } tbody th { width:25%; } }
+@media print { form, .examples, .top button { display:none; } .cols { display:block; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1 data-t="title"></h1><button id="lang" type="button"></button></div>
+  <p class="sub" data-t="lead"></p>
+  <div class="examples" id="examples"></div>
+</header>
+<main class="cols">
+  <form class="card" id="form" novalidate></form>
+  <section class="card" id="answer" aria-live="polite"><p class="state" id="state"></p><div class="body" id="body"></div></section>
+</main>
+<footer><p class="sub" data-t="foot"></p></footer>
+<script>
+"use strict";
+const MODEL = "a8ac0f2";                       // commit of the model files that were checked against the paper
+const NEAR = 0.03;                             // below this difference in cost, the model and the simulation often disagree on the cheapest stage
+const BAND = 100;                              // yen/h: difference of the fee limit from the simulation
+const T = {
+ja: {
+  title: "葡萄の収穫：運搬ロボットを借りるか、手押しのままか",
+  lead: "畑と人数、見積もりの料金を入れると、どちらが安いか、期限に間に合うか、いくらまでなら借りてよいかを答えます。入力した内容は、この端末の外に送りません。",
+  foot: `手で収穫する葡萄園を対象にした研究の数理モデル（版 ${MODEL}）で計算しています。仮想の圃場のシミュレーションで確かめた目安で、実際の畑での成果を保証するものではありません。<a href="https://github.com/YoungmanCH/vineyard-harvest-transport-design">計算の中身（プログラム）を見る</a>`,
+  lang: "English", ex: "例を入れる", ex1: "棚 50 a・5 人", ex2: "棚 1.5 ha・4 人・5 日", ex3: "垣根 20 a・4 人",
+  g1: "畑（1 枚ずつ）", g2: "人と時間", g3: "箱と料金",
+  W: "畑の幅", Wh: "畝が並ぶ向きの長さ", H: "畝の長さ", Hh: "", spacing: "畝の間隔", spacingh: "", y: "収量", yh: "", yu: "kg/10a",
+  tr: "仕立て", overhead: "棚<br>（隣の畝へ抜けられる）", overhead_nocross: "棚<br>（抜けられない）", vsp: "垣根",
+  people: "来てもらえる人数", peopleh: "自分も入れて", all: "全員で収穫する", upto: "人数を減らしてもよい（一番安い人数を探す）",
+  rate: "1 人が 1 時間に摘む量", rateh: "運ぶ時間は入れない。20 kg の箱で 3.5 箱なら 70", days: "収穫に使える日数", daysh: "", hours: "1 日の作業時間", hoursh: "", wage: "時給", wageh: "",
+  crates: "使う箱", c10: "10 kg の箱", c20: "20 kg の箱", cboth: "どちらでもよい", fee: "ロボット 1 台の見積もり", feeh: "", perh: "円 / 1 時間", perd: "円 / 1 日", price: "葡萄の受取価格", priceh: "期限に間に合わない時の計算に使う",
+  um: "m", up: "人", ukg: "kg", ud: "日", uh: "時間", uy: "円", uykg: "円/kg", go: "答えを出す",
+  range: (a, b, u) => `${a}〜${b} ${u} の間で入れてください（計算を確かめた範囲）`, rows: (b) => `畝の数より多い人数は計算できません（この畑では ${b} 人まで）`, empty: "数字を入れてください", dueLow: "日数 × 1 日の作業時間を 10 時間以上にしてください",
+  loading: "計算の準備をしています（初めは 10〜30 秒かかります）", busy: "計算しています…", done: (n, a, k) => `${n} 通りの運び方を比べました（${a} a、葡萄 ${k} kg）`, fix: "赤い所を直すと計算します", fail: "計算できませんでした。通信を確かめて、開き直してください。",
+  vRobot: "ロボットを借りる方が安く済みます", vHand: (m) => `${m}の方が安く済みます`, vNear: "費用はほとんど変わりません", vOnly: "ロボットを借りると、期限に間に合います", vMargin: "ロボットを借りると、期限に余裕ができます", vNone: "この人数では、期限に間に合いません", vNoneT: "この人数では、期限に余裕がありません", vOnlyHand: (m) => `${m}なら、期限に間に合います`,
+  sCheaper: (d, p) => `この畑の収穫で、約 ${d} 円（${p}%）の差です。`, sNear: (d, p, w) => `差は約 ${d} 円（${p}%）で、計算の誤差と区別できません。計算の上では${w}がわずかに安くなります。人を確保できるかも合わせて決めてください。`,
+  sLate: (m, h, l) => `${m}では約 ${h} 時間かかり、期限の ${l} 時間を過ぎます。`, sTight: (m, h, l) => `${m}では約 ${h} 時間の見込みで、期限の ${l} 時間に余裕がありません。`, sDwell: (m) => `${m}では、摘んだ箱が 4 時間以内に置き場へ着きません。`,
+  sPay: (f) => `見積もりは、払える上限の目安（約 ${f}）より安い料金です。`, sNoPay: (f) => `ただし見積もりは、払える上限の目安（約 ${f}）より高い料金です。`, need: (a, b) => `期限に間に合う最少の人数：手押し ${a}、荷役機構つきロボット ${b}`, np: (n) => n ? `${n} 人` : "20 人でも足りない",
+  h2: "2 つのやり方を並べる", hRobot: "運搬ロボット",
+  rWho: "だれが何をするか", rPick: "摘む人", rMach: "機械", rCrate: "箱と置き場", rTime: "終わるまで", rDue: "期限", rDwell: "箱が置き場に着くまで（4 時間以内）", rPH: "人の作業時間の合計", rLab: "人件費", rRent: "ロボットの料金", rTot: "合計", rKg: "葡萄 1 kg あたり",
+  who: { self: "摘む人が、箱を持って運ぶ", handcart: "摘む人が、手押しの運搬車で箱を運ぶ", cart: "運転する人が、運搬車で箱を集める", remote: "人が操作する運搬車に、摘む人が箱を渡す", follow_f1: "1 人に 1 台のロボットがつく。摘む人が載せる", follow_f2: "1 人に 1 台のロボットがつく。積み下ろしもロボット", hand: "摘む人がロボットに箱を渡す。置き場では人が降ろす", mech: "摘む人は箱を畝に置くだけ。積み下ろしと運搬はロボット" },
+  name: { self: "手で運ぶ", handcart: "手押しの運搬車", cart: "人が運転する運搬車", remote: "遠隔操作の運搬車", follow: "ついて来るロボット", hand: "自律走行ロボット（人が積む）", mech: "自律走行ロボット（荷役機構つき）" },
+  drv: (n, k) => `${n} 人${k ? `（ほかに運転・操作 ${k} 人）` : ""}`, m0: "なし", mCart: (n) => `手押し ${n} 台`, mDrive: (n) => `運搬車 ${n} 台`, mRobot: (n) => `ロボット ${n} 台<br><small>目安。前後 1 台も確かめる</small>`,
+  crate: (c, k, m) => `${c} kg の箱を 1 回に ${k} 箱<br><small>${m ? "置き場は 50 a ごとに移す" : "置き場は畑の隅"}</small>`, t: (h, d) => `約 ${h} 時間<br><small>${d} 日</small>`,
+  dOk: "間に合う", dTight: (kg) => kg > 0 ? `余裕がない<br><small>見込みどおりなら約 ${nf(kg)} kg が残る</small>` : "余裕がない", dLate: (p, kg) => `間に合わない<br><small>期限までに ${p}%。約 ${kg} kg が残る</small>`, sOk: (h) => `最長 ${h} 時間`, sNo: (h) => `✕ 最長 ${h} 時間`, ph: (h) => `${h} 時間`, yen: (y) => `${y} 円`, ykg: (y) => `${y} 円/kg`,
+  h3: "いくらまでなら借りてよいか", stLab: "減る人件費", stLabF: (a, b, w, y) => `（<b>${a}</b> − <b>${b}</b>）時間 × 時給 <b>${w}</b> 円 ＝ <b>${y}</b> 円`, stSave: "残さずに済む葡萄", stSaveF: (kg, p, y) => `<b>${kg}</b> kg × <b>${p}</b> 円 ＝ <b>${y}</b> 円`, stMach: "ロボットを使う時間", stMachF: (n, h, y) => `<b>${n}</b> 台 × <b>${h}</b> 時間 ＝ <b>${y}</b> 時間`, stDiv: "払える上限",
+  calcEq: (y, h, f) => `<b>${y}</b> 円 ÷ <b>${h}</b> 時間 ＝ <span class="big">1 台 1 時間あたり 約 ${f} 円</span>`, calcDay: (d) => `1 日にすると約 ${d} 円`, calcNeg: "料金が 0 円でも、ロボットの方が安くなりません", quote: (q) => `見積もり：1 時間あたり ${q} 円`,
+  cmpUnder: "→ 上限より安いので、借りる方が安く済みます。", cmpOver: "→ 上限より高いので、借りない方が安く済みます。", nearUnder: "→ 上限より安い料金です。ただし、費用の差は小さく、計算の誤差と区別できません。", shortUnder: "→ 上限より安いので、借りる価値があります。", shortOver: "→ 上限より高いので、費用の面では見合いません。", nearOver: "→ 上限より高い料金です。ただし、費用の差は小さく、計算の誤差と区別できません。",
+  limNote: (n, r) => `摘む人 ${n} 人、ロボット ${r} 台で使った時の値です。人数と台数を選び直した、支払える最も高い料金を示しています。上限は目安で、前後 ${BAND} 円ほどの幅を見てください（低めに出ることが多い）。運送費などを別に払う場合は、見積もりに足してください。`, shortBand: (p, s, f) => `この上限は、人の摘む速さで大きく変わります。見込みより ${p}% 遅ければ約 ${s} 円、${p}% 速ければ約 ${f} 円です。`, limNoteS: (n, r) => `摘む人 ${n} 人、ロボット ${r} 台で使った時の値です。収穫できる量は時間に比例するものとし、残る葡萄をすべて受取価格で数えています。運送費などを別に払う場合は、見積もりに足してください。`,
+  hc: "料金が変わると、合計の費用はどうなるか", ax: "ロボット 1 台 1 時間の料金（円）", ay: "縦：人件費と料金の合計（万円）", you: "見積もり", lim: "上限", tip: (x) => `料金 ${x} 円/時間`, man: (y) => (y / 1e4).toFixed(1), unit: "万円",
+  ho: "ほかの運び方とも比べる", oMeans: "運び方", oCrew: "人", oMach: "台数", oTime: "時間", oCost: "合計", oNone: "表に無い運び方は、この条件では期限か箱の時間（4 時間）を守れません。",
+  hs: "この答えの確かさ", sure: `<p>このページの答えを、仮想の畑のシミュレーションと比べました。</p><table><thead><tr><th></th><th scope="col">混雑なし<br><small>72 枚の畑、3〜20 人</small></th><th scope="col">混雑あり<br><small>407 枚の畑、20 人まで</small></th></tr></thead><tbody><tr><th scope="row">「ロボットが安い」「手押しが安い」と答えた時（差が 3% を超える）</th><td>99.7% が一致</td><td>「ロボットが安い」は 100%、「手押しが安い」は 93% が一致</td></tr><tr><th scope="row">「ほとんど変わりません」と答えた時（差が 3% 以下）</th><td>85% が一致</td><td>78% が一致</td></tr><tr><th scope="row">払える上限の差が 100 円以内</th><td>96%</td><td>74%（100 円を超えて高く出たのは 3%、低く出たのは 23%）</td></tr></tbody></table><p>完了時間は、98.6% で差が 10% 以内でした（混雑なし）。ロボットの台数は目安で、計算どおりの台数で期限などを守れたのは 90% です。</p><p>計算に入れていないもの：畑の中の混雑、天候、傾斜、機械の故障、体への負担。実際の畑での検証は、まだ行っていません。</p>`,
+  rHand: "手押しの運搬車" },
+en: {
+  title: "Grape harvest: rent a transport robot, or keep the hand carts?",
+  lead: "Enter your field, crew and quotation. The page tells you which costs less, whether the harvest finishes in time, and the highest fee worth paying. Your inputs do not leave this device.",
+  foot: `Calculated with the mathematical model (version ${MODEL}) of a study on hand-harvested vineyards. The results are estimates checked against simulations of virtual fields; they do not guarantee results in a real field. <a href="https://github.com/YoungmanCH/vineyard-harvest-transport-design">See the program</a>`,
+  lang: "日本語", ex: "Try an example", ex1: "Overhead, 0.5 ha, 5 people", ex2: "Overhead, 1.5 ha, 4 people, 5 days", ex3: "Hedgerow, 0.2 ha, 4 people",
+  g1: "Field (one block at a time)", g2: "People and time", g3: "Crates and prices",
+  W: "Block width", Wh: "across the rows", H: "Row length", Hh: "", spacing: "Row spacing", spacingh: "", y: "Yield", yh: "", yu: "t/ha",
+  tr: "Trellis system", overhead: "Overhead<br>(rows can be crossed)", overhead_nocross: "Overhead<br>(cannot be crossed)", vsp: "Hedgerow",
+  people: "People available", peopleh: "including yourself", all: "Everybody harvests", upto: "A smaller crew is fine (find the cheapest)",
+  rate: "Picking per person per hour", rateh: "without carrying; 3.5 crates of 20 kg = 70", days: "Days available", daysh: "", hours: "Working hours per day", hoursh: "", wage: "Hourly wage", wageh: "",
+  crates: "Crates", c10: "10 kg", c20: "20 kg", cboth: "Either", fee: "Quotation per robot", feeh: "", perh: "yen / hour", perd: "yen / day", price: "Price you receive for grapes", priceh: "used when the harvest would miss the deadline",
+  um: "m", up: "people", ukg: "kg", ud: "days", uh: "h", uy: "yen", uykg: "yen/kg", go: "Get the answer",
+  range: (a, b, u) => `Enter ${a} to ${b} ${u} (the range that was checked)`, rows: (b) => `The crew cannot exceed the number of rows (up to ${b} in this field)`, empty: "Enter a number", dueLow: "Days × hours per day must be at least 10 hours",
+  loading: "Preparing (10 to 30 seconds the first time)", busy: "Calculating…", done: (n, a, k) => `Compared ${n} ways of working (${(a / 100).toFixed(2)} ha, ${k} kg of grapes)`, fix: "Correct the inputs marked in red", fail: "The calculation failed. Check the connection and reload the page.",
+  vRobot: "Renting the robot costs less", vHand: (m) => `${m} cost less`, vNear: "The costs are almost the same", vOnly: "With a robot, the harvest finishes in time", vMargin: "A robot gives you a margin before the deadline", vNone: "This crew cannot finish in time", vNoneT: "This crew has no margin before the deadline", vOnlyHand: (m) => `${m} can finish in time`,
+  sCheaper: (d, p) => `The difference is about ${d} yen (${p}%) for this field.`, sNear: (d, p, w) => `The difference is about ${d} yen (${p}%), too small for the model to tell apart. The lower of the two is: ${w.toLowerCase()}. Also consider whether you can secure the people.`,
+  sLate: (m, h, l) => `${m} need about ${h} hours, past the deadline of ${l} hours.`, sTight: (m, h, l) => `${m} need about ${h} hours, with no margin before the deadline of ${l} hours.`, sDwell: (m) => `With ${m}, crates do not reach the collection point within 4 hours.`,
+  sPay: (f) => `The quotation is below the highest fee worth paying (about ${f}).`, sNoPay: (f) => `However, the quotation is above the highest fee worth paying (about ${f}).`, need: (a, b) => `Smallest crew that finishes in time: hand carts ${a}, robots with a loading and unloading mechanism ${b}`, np: (n) => n ? `${n}` : "more than 20",
+  h2: "The two options side by side", hRobot: "Transport robot",
+  rWho: "Who does what", rPick: "Pickers", rMach: "Machines", rCrate: "Crates and collection point", rTime: "Time to finish", rDue: "Deadline", rDwell: "Crate to collection point (within 4 h)", rPH: "Total person-hours", rLab: "Labour", rRent: "Robot fee", rTot: "Total", rKg: "Per kg of grapes",
+  who: { self: "Pickers carry the crates by hand", handcart: "Pickers carry the crates with hand carts", cart: "A driver collects the crates with a cart", remote: "Pickers hand crates to a carrier operated by a person", follow_f1: "One robot follows each picker, who loads it", follow_f2: "One robot follows each picker and loads and unloads by itself", hand: "Pickers hand crates to the robot; people unload it at the collection point", mech: "Pickers leave crates in the row; the robot loads, carries and unloads them" },
+  name: { self: "Carrying by hand", handcart: "Hand carts", cart: "Operator-driven cart", remote: "Remotely operated carrier", follow: "Following robot", hand: "Autonomous robot (pickers load)", mech: "Autonomous robot (loads and unloads itself)" },
+  drv: (n, k) => `${n}${k ? ` (plus ${k} driving or operating)` : ""}`, m0: "None", mCart: (n) => `${n} hand cart${n > 1 ? "s" : ""}`, mDrive: (n) => `${n} cart`, mRobot: (n) => `${n} robot${n > 1 ? "s" : ""}<br><small>estimate; also check one more and one fewer</small>`,
+  crate: (c, k, m) => `${k} crate${k > 1 ? "s" : ""} of ${c} kg per trip<br><small>${m ? "collection point moved every 0.5 ha" : "collection point at a corner"}</small>`, t: (h, d) => `about ${h} h<br><small>${d} days</small>`,
+  dOk: "In time", dTight: (kg) => kg > 0 ? `No margin<br><small>about ${nf(kg)} kg left at the expected pace</small>` : "No margin", dLate: (p, kg) => `Too late<br><small>${p}% by the deadline; about ${kg} kg left</small>`, sOk: (h) => `at most ${h} h`, sNo: (h) => `✕ at most ${h} h`, ph: (h) => `${h} h`, yen: (y) => `${y} yen`, ykg: (y) => `${y} yen/kg`,
+  h3: "The highest fee worth paying", stLab: "Labour saved", stLabF: (a, b, w, y) => `(<b>${a}</b> − <b>${b}</b>) h × wage <b>${w}</b> yen = <b>${y}</b> yen`, stSave: "Grapes saved", stSaveF: (kg, p, y) => `<b>${kg}</b> kg × <b>${p}</b> yen = <b>${y}</b> yen`, stMach: "Robot hours", stMachF: (n, h, y) => `<b>${n}</b> robot${n > 1 ? "s" : ""} × <b>${h}</b> h = <b>${y}</b> h`, stDiv: "Highest fee",
+  calcEq: (y, h, f) => `<b>${y}</b> yen ÷ <b>${h}</b> h = <span class="big">about ${f} yen per robot per hour</span>`, calcDay: (d) => `about ${d} yen per day`, calcNeg: "The robot does not cost less even at a fee of 0 yen", quote: (q) => `Quotation: ${q} yen per hour`,
+  cmpUnder: "→ Below the limit: renting costs less.", cmpOver: "→ Above the limit: not renting costs less.", nearUnder: "→ Below the limit, but the difference in cost is too small for the model to tell apart.", shortUnder: "→ Below the limit: renting is worthwhile.", shortOver: "→ Above the limit: the cost is not covered.", nearOver: "→ Above the limit, but the difference in cost is too small for the model to tell apart.",
+  limNote: (n, r) => `Value for ${n} picker${n > 1 ? "s" : ""} and ${r} robot${r > 1 ? "s" : ""}. It is the highest payable fee after choosing the crew and the number of robots again. Treat it as an estimate and allow about ${BAND} yen either way (it tends to be on the low side). If delivery or other charges are separate, add them to the quotation.`, shortBand: (p, s, f) => `This limit depends strongly on the picking pace: about ${s} yen if ${p}% slower than expected, about ${f} yen if ${p}% faster.`, limNoteS: (n, r) => `Value for ${n} picker${n > 1 ? "s" : ""} and ${r} robot${r > 1 ? "s" : ""}. The harvested amount is taken as proportional to time, and all remaining grapes are counted at the price you receive. If delivery or other charges are separate, add them to the quotation.`,
+  hc: "How the total cost changes with the fee", ax: "Fee per robot per hour (yen)", ay: "Vertical: labour and fee (thousand yen)", you: "Quotation", lim: "Limit", tip: (x) => `Fee ${x} yen/h`, man: (y) => (y / 1e3).toFixed(0), unit: "thousand yen",
+  ho: "Compare the other ways of carrying", oMeans: "Means", oCrew: "People", oMach: "Machines", oTime: "Hours", oCost: "Total", oNone: "Means not listed cannot meet the deadline or the 4-hour limit for crates under these conditions.",
+  hs: "How reliable is this answer?", sure: `<p>The answers of this page were compared with simulations of virtual fields.</p><table><thead><tr><th></th><th scope="col">Without congestion<br><small>72 fields, 3 to 20 people</small></th><th scope="col">With congestion<br><small>407 fields, up to 20 people</small></th></tr></thead><tbody><tr><th scope="row">Page says that one option costs less (difference over 3%)</th><td>99.7% agree</td><td>“robot costs less”: 100% agree; “hand carts cost less”: 93% agree</td></tr><tr><th scope="row">Page says that the costs are almost the same (3% or less)</th><td>85% agree on the cheapest</td><td>78% agree on the cheapest</td></tr><tr><th scope="row">Highest fee within 100 yen</th><td>96%</td><td>74% (more than 100 yen too high: 3%; too low: 23%)</td></tr></tbody></table><p>The completion time is within 10% in 98.6% of the cases (without congestion). The number of robots is an estimate: with the calculated number, the limits were met in 90% of the cases.</p><p>Not included: congestion in the field, weather, slopes, breakdowns and physical strain. The calculation has not yet been tested in real fields.</p>`,
+  rHand: "Hand carts" } };
+
+const EX = [{ W: 100, H: 50, training: "overhead", spacing: 4, y: 2.56, people: 5, crew: "all", rate: 70, days: 10, hours: 8, wage: 1177, crates: "both", fee: 100, per: "h", price: 100 },
+            { W: 100, H: 150, training: "overhead", spacing: 4, y: 1.6, people: 4, crew: "all", rate: 170, days: 5, hours: 8, wage: 1177, crates: "both", fee: 500, per: "h", price: 100 },
+            { W: 40, H: 50, training: "vsp", spacing: 2, y: 1.3, people: 4, crew: "all", rate: 70, days: 5, hours: 8, wage: 1177, crates: "both", fee: 300, per: "h", price: 100 }];
+const LIM = { W: [40, 200], H: [25, 155], spacing: { overhead: [2.5, 6], overhead_nocross: [2.5, 6], vsp: [2, 3.5] }, y: { overhead: [.96, 2.56], overhead_nocross: [.96, 2.56], vsp: [.78, 2.08] }, people: [1, 20], rate: [30, 170], days: [1, 60], hours: [1, 24], wage: [1, 100000], fee: [0, 1000000], price: [0, 100000] };
+const FIELDS = { g1: [["W", "um"], ["H", "um"], ["spacing", "um"], ["y", "yu"]], g2: [["people", "up"], ["rate", "ukg"], ["days", "ud"], ["hours", "uh"], ["wage", "uy"]], g3: [["fee", "per"], ["price", "uykg"]] };
+const PIC = { overhead: `<path d="M4 10H60M12 10V40M52 10V40" /><path class="v" d="M20 10v7M28 10v7M36 10v7M44 10v7"/><path d="M24 34h16m-5-4 5 4-5 4"/>`, overhead_nocross: `<path d="M4 10H60M12 10V40M52 10V40M32 10V40"/><path class="v" d="M20 10v7M26 10v7M38 10v7M45 10v7"/>`, vsp: `<path d="M16 6V40M48 6V40M10 14h12M10 22h12M42 14h12M42 22h12"/><path class="v" d="M13 28v6M19 28v6M45 28v6M51 28v6"/>` };
+const $ = (s) => document.querySelector(s), nf = (x, d = 0) => Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+let lang = (navigator.language || "ja").startsWith("ja") ? "ja" : "en", v = { ...EX[0] }, last = null, need = null, ready = false, id = 0, shown = 0, timer = 0;
+const t = () => T[lang], yUnit = () => (lang === "ja" ? 1000 : 10);
+
+// ---------- inputs ----------
+function limits(k) { const l = LIM[k]; return Array.isArray(l) ? l : l[v.training]; }
+function drawForm() {
+  const c = t(), box = (k, u) => `<div class="row" id="r-${k}"><label for="i-${k}">${c[k]}${c[k + "h"] ? `<span>${c[k + "h"]}</span>` : ""}</label><div class="num"><input type="number" inputmode="decimal" step="any" id="i-${k}">${u === "per" ? `<select id="i-per" aria-label="${c.fee}"><option value="h">${c.perh}</option><option value="d">${c.perd}</option></select>` : `<b>${c[u]}</b>`}</div></div>`;
+  $("#form").innerHTML = `<fieldset><legend>${c.g1}</legend><div class="pick" role="radiogroup" aria-label="${c.tr}">${Object.keys(PIC).map((k) => `<label><input type="radio" name="training" value="${k}"><svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">${PIC[k].replaceAll('class="v"', 'stroke="var(--main)" stroke-width="4"')}</svg>${c[k]}</label>`).join("")}</div>${FIELDS.g1.map((f) => box(...f)).join("")}</fieldset>
+  <fieldset><legend>${c.g2}</legend>${box("people", "up")}<div class="radio"><label><input type="radio" name="crew" value="all"> ${c.all}</label><label><input type="radio" name="crew" value="upto"> ${c.upto}</label></div>${FIELDS.g2.slice(1).map((f) => box(...f)).join("")}<p class="err" id="e-due"></p></fieldset>
+  <fieldset><legend>${c.g3}</legend><div class="row"><label for="i-crates">${c.crates}</label><select id="i-crates"><option value="both">${c.cboth}</option><option value="kg10">${c.c10}</option><option value="kg20">${c.c20}</option></select></div>${FIELDS.g3.map((f) => box(...f)).join("")}</fieldset>
+  <button type="submit" style="width:100%;background:var(--main);color:var(--main-ink);border-color:var(--main);font-weight:700">${c.go}</button>`;
+  fill();
+}
+function fill() {
+  for (const k of ["W", "H", "spacing", "people", "rate", "days", "hours", "wage", "fee", "price"]) $("#i-" + k).value = v[k] ?? "";
+  $("#i-y").value = v.y === null ? "" : +(v.y * yUnit()).toFixed(3); $("#i-per").value = v.per; $("#i-crates").value = v.crates;
+  for (const n of ["training", "crew"]) document.querySelector(`[name=${n}][value=${v[n]}]`).checked = true;
+}
+function read() {
+  const get = (k) => { const s = $("#i-" + k).value.trim(); return s === "" || !isFinite(+s) ? null : +s; };
+  for (const k of ["W", "H", "spacing", "people", "rate", "days", "hours", "wage", "fee", "price"]) v[k] = get(k);
+  const y = get("y"); v.y = y === null ? null : y / yUnit(); v.per = $("#i-per").value; v.crates = $("#i-crates").value;
+  for (const n of ["training", "crew"]) v[n] = document.querySelector(`[name=${n}]:checked`).value;
+}
+function check() {                             // returns true when every input is within the checked range
+  let ok = true; const c = t(), units = Object.fromEntries(Object.values(FIELDS).flat());
+  document.querySelectorAll(".row .err").forEach((e) => e.remove()); document.querySelectorAll(".row.bad").forEach((e) => e.classList.remove("bad"));
+  const say = (k, text) => { ok = false; const r = $("#r-" + k); r.classList.add("bad"); r.insertAdjacentHTML("beforeend", `<p class="err">${text}</p>`); };
+  for (const k of Object.keys(units)) {
+    let [lo, hi] = limits(k); const m = k === "y" ? yUnit() : 1;
+    if (v[k] === null) say(k, c.empty);
+    else if (v[k] < lo - 1e-9 || v[k] > hi + 1e-9) say(k, c.range(nf(+(lo * m).toFixed(2), lo * m % 1 ? 1 : 0), nf(+(hi * m).toFixed(2), hi * m % 1 ? 1 : 0), units[k] === "per" ? c.uy : c[units[k]]));
+    else if (k === "people" && (v.people % 1 || (v.crew === "all" && v.people > rowsOf()))) say(k, v.people % 1 ? c.range(1, 20, c.up) : c.rows(rowsOf()));
+  }
+  const low = ok && v.days * v.hours < 10; $("#e-due").textContent = low ? c.dueLow : ""; return ok && !low;
+}
+const rowsOf = () => Math.floor(v.W / v.spacing + 1e-9) * (v.training === "vsp" ? 2 : 1), due = () => Math.min(80, v.days * v.hours), feeH = () => (v.per === "d" ? v.fee / v.hours : v.fee);
+const query = () => ({ W: v.W, H: v.H, training: v.training, spacing: v.spacing, yield_kg_m2: v.y, rate_kg_h: v.rate, crates: v.crates === "both" ? ["kg10", "kg20"] : [v.crates], people: v.people, crew: v.crew, due_h: due(), fee: feeH(), wage: v.wage, price: v.price });
+
+// ---------- calculation (in worker.js, so that the page stays responsive) ----------
+const worker = new Worker("worker.js", { type: "module" }); let waiting = null, running = false;
+worker.onmessage = ({ data }) => {
+  if (data.type === "ready") { ready = true; return; }
+  if (data.type === "error") { running = false; $("#answer").classList.remove("busy"); state(t().fail); console.error(data.text); return; }
+  if (data.type === "evaluate") { if (data.id === id) { last = { r: data.out, v: { ...v }, q: query() }; need = null; shown = id; draw(); } next(); }
+  if (data.type === "crew_needed") { if (data.id === id) { need = data.out; drawNeed(); } next(); }
+};
+worker.onerror = () => state(t().fail);
+const state = (s) => { $("#state").textContent = s; };
+let jobs = [];
+function next() { running = false; if (jobs.length) { running = true; worker.postMessage(jobs.shift()); } }
+function run() {
+  read(); if (!check()) { state(t().fix); id++; jobs = []; $("#answer").classList.add("busy"); return; }
+  id++; const q = query(); jobs = [{ what: "evaluate", id, q }, { what: "crew_needed", id, q }]; $("#answer").classList.add("busy"); state(ready ? t().busy : t().loading);
+  history.replaceState(null, "", "#" + new URLSearchParams(Object.entries(v).map(([k, x]) => [k, x])).toString()); if (!running) next();
+}
+
+// ---------- answer ----------
+const both = (r) => { const a = [r.stages.manual, r.stages.mechanised], b = a.map((s) => s.best).filter(Boolean).sort((x, y) => x.cost - y.cost)[0], l = a.map((s) => s.late).filter(Boolean).sort((x, y) => x.hours - y.hours)[0]; return [b || l, r.stages.automated.best || r.stages.automated.late]; };
+const r100 = (x) => nf(Math.round(x / 100) * 100), r10 = (x) => nf(Math.round(x / 10) * 10);
+function verdict(r, q) {
+  const c = t(), [m, a] = both(r), nm = m ? c.name[m.kind] : c.rHand, out = [];
+  const why = (x, n) => x.time === "late" ? c.sLate(n, nf(x.hours), nf(q.due_h)) : !x.dwell_ok ? c.sDwell(n) : c.sTight(n, nf(x.hours), nf(q.due_h));
+  if (m?.ok && a?.ok) {
+    const d = m.cost - a.cost, p = Math.abs(d) / Math.min(m.cost, a.cost), pt = nf(100 * p, p < .1 ? 1 : 0);
+    if (p < NEAR) return [c.vNear, [c.sNear(r100(Math.abs(d)), pt, d > 0 ? c.hRobot : nm)]];
+    return [d > 0 ? c.vRobot : c.vHand(nm), [c.sCheaper(r100(Math.abs(d)), pt)]];
+  }
+  if (a?.ok) { out.push(why(m, nm)); if (r.short) out.push(q.fee < r.short.fee ? c.sPay(r10(r.short.fee) + " " + c.perh) : c.sNoPay(r10(Math.max(0, r.short.fee)) + " " + c.perh)); return [m.time === "tight" && m.dwell_ok ? c.vMargin : c.vOnly, out]; }
+  if (m?.ok) { if (a) out.push(why(a, c.hRobot)); return [c.vOnlyHand(nm), out]; }
+  for (const [x, n] of [[m, nm], [a, c.hRobot]]) if (x) out.push(why(x, n)); return [[m, a].some((x) => x && x.time === "tight" && x.dwell_ok) ? c.vNoneT : c.vNone, out];
+}
+function draw() {
+  if (!last) return; const c = t(), { r, q } = last, fresh = shown === id;
+  if (fresh) { $("#answer").classList.remove("busy"); state(c.done(nf(r.designs), nf(r.area_ha * 100), nf(r.kg))); }
+  const [m, a] = both(r), [head, subs] = verdict(r, q), col = (f, cls = "") => [m, a].map((x) => `<td class="${cls}">${x ? f(x) : "—"}</td>`).join(""), line = (h, f, cls) => `<tr class="${cls || ""}"><th scope="row">${h}</th>${col(f)}</tr>`;
+  const who = (x) => c.who[x.kind === "follow" ? x.way : x.kind], mach = (x) => x.kind === "self" ? c.m0 : x.kind === "handcart" ? c.mCart(x.machines) : x.kind === "cart" ? c.mDrive(x.machines) : c.mRobot(x.machines), days = (h) => nf(h / last.v.hours, 1);
+  const dueCell = (x) => x.time === "late" ? `<span class="b">✕ ${c.dLate(nf(100 * x.done), nf(r.kg * (1 - x.done)))}</span>` : x.time === "tight" ? `<span class="w">△ ${c.dTight(Math.round(r.kg * (1 - x.done)))}</span>` : `<span class="g">○ ${c.dOk}</span>`, money = (f) => (x) => x.done < 1 ? "—" : f(x);
+  const table = `<h3>${c.h2}</h3><div class="wrap"><table><thead><tr><th></th><th scope="col"><span class="dot" style="background:var(--hand)"></span>${m ? c.name[m.kind] : c.rHand}</th><th scope="col"><span class="dot" style="background:var(--robot)"></span>${c.hRobot}</th></tr></thead><tbody>
+    ${line(c.rWho, who)}${line(c.rPick, (x) => c.drv(x.pickers, x.people - x.pickers))}${line(c.rMach, mach)}${line(c.rCrate, (x) => c.crate(x.crate.slice(2), x.load, x.depot === "move"))}${line(c.rTime, (x) => c.t(nf(x.hours, 1), days(x.hours)))}${line(`${c.rDue} (${c.ph(nf(q.due_h))})`, dueCell)}${line(c.rDwell, (x) => x.dwell_ok ? c.sOk(nf(x.dwell_h, 1)) : `<span class="b">${c.sNo(nf(x.dwell_h, 1))}</span>`)}
+    ${line(c.rPH, money((x) => c.ph(nf(x.person_h, 1))))}${line(c.rLab, money((x) => c.yen(r100(x.labour))))}${line(c.rRent, money((x) => c.yen(r100(x.rent))))}${line(c.rTot, money((x) => c.yen(r100(x.cost))), "total")}${line(c.rKg, money((x) => c.ykg(nf(x.cost / r.kg, 1))))}</tbody></table></div>`;
+  let calc = ""; const lim = r.limit || r.short;
+  if (lim) {
+    const short = !r.limit, x = lim.robot, h0 = short ? lim.person_h0 : lim.without.person_h, near = !short && Math.abs(m.cost - a.cost) / Math.min(m.cost, a.cost) < NEAR, lab = (h0 - x.person_h) * q.wage, step = (h, f) => `<tr><th scope="row">${h}</th><td>${f}</td></tr>`;
+    calc = `<h3>${c.h3}</h3><div class="calc"><table><tbody>${short ? step(c.stSave, c.stSaveF(nf(lim.left_kg), nf(q.price), nf(lim.worth))) : ""}${step(c.stLab, c.stLabF(nf(h0, 1), nf(x.person_h, 1), nf(q.wage), nf(lab)))}${step(c.stMach, c.stMachF(x.machines, nf(x.hours, 1), nf(x.machine_h, 1)))}${step(c.stDiv, lim.fee <= 0 ? `<span class="big">${c.calcNeg}</span>` : c.calcEq(nf(lab + (short ? lim.worth : 0)), nf(x.machine_h, 1), r10(lim.fee)) + `<br><small>${c.calcDay(r100(lim.fee * last.v.hours))}</small>`)}</tbody></table>
+      <p style="margin:10px 0 0">${c.quote(nf(q.fee))} ${q.fee < lim.fee ? (short ? c.shortUnder : near ? c.nearUnder : c.cmpUnder) : short ? c.shortOver : near ? c.nearOver : c.cmpOver}</p></div><p class="sub" style="margin-top:8px">${short ? c.shortBand(nf(100 * lim.vary), r10(Math.max(0, lim.slow)), r10(Math.max(0, lim.fast))) + " " + c.limNoteS(x.pickers, x.machines) : c.limNote(x.pickers, x.machines)}</p>`;
+  }
+  const others = Object.entries(r.means).sort((x, y) => x[1].cost - y[1].cost).map(([k, x]) => `<tr><td>${c.name[k]}</td><td class="n">${x.people}</td><td class="n">${k === "self" ? "—" : x.machines}</td><td class="n">${nf(x.hours, 1)}</td><td class="n">${r100(x.cost)}</td></tr>`).join("");
+  $("#body").innerHTML = `<div class="verdict"><strong>${head}</strong>${subs.map((s) => `<p>${s}</p>`).join("")}<p class="sub" id="need"></p></div>${table}${calc}${r.limit && r.curve.length ? `<h3>${c.hc}</h3><div class="key"><span><span class="dot" style="background:var(--hand)"></span>${c.name[m.kind]}</span><span><span class="dot" style="background:var(--robot)"></span>${c.hRobot}</span><span class="sub">${c.ay}</span></div><div class="chart" id="chart"></div>` : ""}
+    ${others ? `<details><summary>${c.ho}</summary><div class="wrap"><table><thead><tr><th scope="col">${c.oMeans}</th><th scope="col" class="n">${c.oCrew}</th><th scope="col" class="n">${c.oMach}</th><th scope="col" class="n">${c.oTime}</th><th scope="col" class="n">${c.oCost}</th></tr></thead><tbody>${others}</tbody></table></div><p class="sub">${c.oNone}</p></details>` : ""}<details><summary>${c.hs}</summary>${c.sure}</details>`;
+  if ($("#chart")) chart(r, q, m); drawNeed();
+}
+const drawNeed = () => { if (need && shown === id && $("#need")) $("#need").textContent = t().need(t().np(need.manual), t().np(need.automated)); };
+function chart(r, q, m) {
+  const c = t(), top = Math.min(1000, Math.max(200, Math.ceil(Math.max(1.6 * r.limit.fee, 1.25 * Math.min(q.fee, 800)) / 100) * 100)), pts = r.curve.filter((p) => p[0] <= top), base = r.limit.without.cost, W = 640, H = 270, L = 62, R = 18, Tp = 26, B = 46;
+  const ys = [...pts.map((p) => p[1]), base], lo0 = Math.min(...ys), hi0 = Math.max(...ys), raw = (hi0 - lo0) / 3 || 1, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw), lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step + .15) * step;
+  const X = (x) => L + (W - L - R) * x / top, Y = (y) => Tp + (H - Tp - B) * (hi - y) / (hi - lo), dec = lang === "ja" ? (step < 1e4 ? 1 : 0) : 0, lab = (y) => nf(lang === "ja" ? y / 1e4 : y / 1e3, dec); let g = "";
+  for (let y = lo; y <= hi + 1; y += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${lab(y)}</text>`;
+  const xs = top <= 400 ? 50 : top <= 600 ? 100 : 200; for (let x = 0; x <= top; x += xs) g += `<text x="${X(x)}" y="${H - B + 20}" text-anchor="middle">${nf(x)}</text>`;
+  const mark = (x, s, up) => x < 0 || x > top ? "" : `<line x1="${X(x)}" x2="${X(x)}" y1="${Tp}" y2="${H - B}" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${X(x) + (x > .8 * top ? -5 : 5)}" y="${up ? Tp - 10 : Tp + 8}" text-anchor="${x > .8 * top ? "end" : "start"}">${s} ${nf(x)}</text>`;
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.hc}">${g}${mark(Math.round(r.limit.fee / 10) * 10, c.lim, true)}${mark(q.fee, c.you, false)}<line x1="${X(0)}" x2="${X(top)}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--hand)" stroke-width="2"/><polyline points="${pts.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="none" stroke="var(--robot)" stroke-width="2" stroke-linejoin="round"/><line id="cross" y1="${Tp}" y2="${H - B}" stroke="var(--ink)" visibility="hidden"/><text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${c.ax}</text></svg><div class="tip"></div>`;
+  const svg = $("#chart svg"), tip = $("#chart .tip"), cross = $("#cross");
+  svg.onpointermove = (e) => { const b = svg.getBoundingClientRect(), x = Math.min(top, Math.max(0, ((e.clientX - b.left) * W / b.width - L) / (W - L - R) * top)), p = pts[Math.round(x / 10)]; if (!p) return; cross.setAttribute("x1", X(p[0])); cross.setAttribute("x2", X(p[0])); cross.setAttribute("visibility", "visible"); const u = (y) => `${nf(lang === "ja" ? y / 1e4 : y / 1e3, 1)} ${c.unit}`;
+    tip.innerHTML = `${c.tip(p[0])}<br><span class="dot" style="background:var(--hand)"></span>${c.name[m.kind]} ${u(base)}<br><span class="dot" style="background:var(--robot)"></span>${c.hRobot} ${u(p[1])}`; tip.style.display = "block"; const px = X(p[0]) * b.width / W; tip.style.left = (px > b.width / 2 ? px - tip.offsetWidth - 10 : px + 10) + "px"; tip.style.top = "40px"; };
+  svg.onpointerleave = () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); };
+}
+
+// ---------- page ----------
+function page() {
+  const c = t(); document.documentElement.lang = lang; document.title = c.title; document.querySelectorAll("[data-t]").forEach((e) => { e.innerHTML = c[e.dataset.t]; }); $("#lang").textContent = c.lang;
+  $("#examples").innerHTML = `<span class="sub">${c.ex}</span>` + EX.map((_, i) => `<button type="button" data-ex="${i}">${c["ex" + (i + 1)]}</button>`).join(""); drawForm(); draw(); if (shown !== id) state(ready ? c.busy : c.loading);
+}
+$("#lang").onclick = () => { read(); lang = lang === "ja" ? "en" : "ja"; page(); };
+$("#examples").onclick = (e) => { const i = e.target.dataset?.ex; if (i !== undefined) { v = { ...EX[i] }; fill(); run(); } };
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); run(); if (innerWidth <= 860) $(".row.bad") ? $(".row.bad").scrollIntoView({ block: "center" }) : $("#answer").scrollIntoView(); });
+$("#form").addEventListener("change", () => { clearTimeout(timer); timer = setTimeout(run, 300); });
+for (const [k, x] of new URLSearchParams(location.hash.slice(1))) if (Object.hasOwn(v, k)) { if (typeof v[k] === "number") { if (x !== "" && isFinite(+x)) v[k] = +x; } else if ({ training: PIC, crew: { all: 1, upto: 1 }, crates: { both: 1, kg10: 1, kg20: 1 }, per: { h: 1, d: 1 } }[k][x]) v[k] = x; }
+page(); run();
+</script>
+</body>
+</html>

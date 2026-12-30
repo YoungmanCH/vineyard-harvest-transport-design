@@ -31,6 +31,17 @@ uv run pytest                   # all tests (more than an hour; run files side b
 
 画面で圃場、作業者、運搬手段、料金、上限を決めると、シミュレーションを実行せずに、数理モデルの値が数秒以内に出ます。同じ条件でシミュレーションを動かし、設計を並べて比べ、csv に保存できます。条件は yaml で読み書きできます。計算は手元の PC の中だけで行います。画面の右上で日本語と英語を切り替えられ、`app/static/text.json` に列を足せばほかの言葉も加えられます。
 
+### Estimate page / 目安を計算するページ
+
+`web/` is a page that gives estimates, for one field, to help decide whether to rent a transport robot or to keep the hand carts: the cost and the completion time of both, whether each meets the deadline, and the highest rental fee worth paying. It runs `model/`, `pick6.py` and `run_final_a.py` as they are, in the browser; empty modules take the place of the simulator (`web/tool.py`). The inputs are not sent anywhere. The Python runtime (Pyodide 314.0.8, with its numpy and pandas) is downloaded from the jsDelivr CDN when the page is opened.
+
+`web/` は、1 枚の畑について、運搬ロボットを借りるか、手押しの運搬車のままかを比べる目安を計算するページです。両方の費用と完了時間、期限に間に合うか、いくらまでなら借りてよいかを示します。`model/`・`pick6.py`・`run_final_a.py` をそのままブラウザの中で動かします（シミュレーターの代わりに空のモジュールを使います。`web/tool.py`）。入力は外に送りません。Python を動かす部品（Pyodide 314.0.8 と、その numpy・pandas）は、ページを開いた時に配信元（jsDelivr の CDN）から読み込みます。
+
+```bash
+python -m http.server 8790      # then open http://127.0.0.1:8790/web/
+uv run pytest tests/test_web_tool.py    # the page chooses the same designs as model/validate.py
+```
+
 ## Layout
 
 | Path | Contents |
